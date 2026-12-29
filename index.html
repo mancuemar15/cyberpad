@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CyberPad en directo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#120d0b,#fff4ef);--soft:light-dark(#5d5450,#b9aaa3);--line:light-dark(#120d0b22,#fff4ef2e);--hot:#ff4a1c;--on:#120d0b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
+.w{max-width:760px;margin:0 auto;padding-inline:18px}
+.num,h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0}
+.num{font-variant-numeric:tabular-nums}
+button{font:600 17px/1 "Instrument Sans",system-ui,sans-serif;min-height:48px;padding:0 22px;border:0;border-radius:6px;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.link{background:none;color:inherit;padding:0 4px;text-decoration:underline;text-underline-offset:4px;font-size:15px;min-height:44px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--hot);color:var(--on);overflow:hidden}
+header .w{padding-top:18px}
+h1{font-size:26px}
+#msg{margin:6px 0 0;min-height:3em;max-width:46ch}
+.speed{display:flex;align-items:baseline;gap:12px;margin-top:8px}
+#kmh{font-size:clamp(120px,38vw,230px);line-height:.85;letter-spacing:-.02em}
+.speed span:last-child{font-weight:600;font-size:22px}
+#pad{display:block;width:100%;height:auto;margin-top:10px;overflow:visible}
+#lost{background:var(--on);color:#fff;font-weight:600}
+#lost .w{padding-block:14px}
+.act{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding-block:18px 6px}
+#go{background:var(--ink);color:var(--bg);flex:1 1 200px}
+</style>
+<header>
+  <div class="w">
+    <h1>CyberPad en directo</h1>
+    <p id="msg" role="status">Enciende la cinta, cierra la app de Urevo y pulsa Conectar.</p>
+    <div class="speed"><span id="kmh" class="num">–</span><span>km/h</span></div>
+    <svg id="pad" viewBox="0 0 360 112" role="img" aria-label="Vista lateral de la cinta con su inclinación actual">
+      <g id="tilt">
+        <rect x="20" y="86" width="306" height="16" rx="8" fill="#120d0b"/>
+        <line id="belt" x1="30" y1="91" x2="314" y2="91" stroke="#ff4a1c" stroke-width="3" stroke-dasharray="16 14"/>
+        <rect x="318" y="82" width="24" height="20" rx="5" fill="#120d0b"/>
+      </g>
+      <text id="pct" x="342" y="70" text-anchor="end" font-size="19" font-weight="600" fill="#120d0b"></text>
+      <rect x="-1000" y="103" width="2400" height="9" fill="#120d0b"/>
+    </svg>
+  </div>
+</header>
+<div id="lost" role="alert" hidden><div class="w">Se ha cortado el Bluetooth. La cinta puede seguir en marcha: contrólala con el mando.</div></div>
+<div class="w act">
+  <button id="go">Conectar</button>
+  <button id="all" class="link">No aparece mi cinta</button>
+  <button id="demo" class="link">Ver demo</button>
+</div>
+
+<style>
+#stats{display:flex;flex-wrap:wrap;gap:0 24px;margin-block:0;padding-block:8px 22px}
+#stats div{flex:1 1 120px;border-top:1px solid var(--line);padding-block:12px 14px}
+#stats dt{color:var(--soft);font-size:15px}
+#stats dd{margin:2px 0 0;font-size:42px}
+</style>
+<dl id="stats" class="w">
+  <div><dt>Tiempo</dt><dd id="s" class="num">–</dd></div>
+  <div><dt>Distancia (km)</dt><dd id="m" class="num">–</dd></div>
+  <div><dt>Calorías (kcal)</dt><dd id="kcal" class="num">–</dd></div>
+  <div><dt>Pasos</dt><dd id="steps" class="num">–</dd></div>
+  <div><dt>Inclinación (%)</dt><dd id="inc" class="num">–</dd></div>
+</dl>
+
+<style>
+.info{border-top:1px solid var(--line);padding-block:22px 44px}
+h2{font-size:28px}
+.info p{max-width:62ch;margin:8px 0 14px}
+#card{margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:6px;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#copy{background:var(--hot);color:var(--on)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<section class="info"><div class="w">
+  <h2>Ficha de tu cinta</h2>
+  <p>Se rellena al conectar. Muestra qué funciones ofrece tu modelo por Bluetooth, que es lo que hace falta saber para añadir el control. No incluye el número de serie.</p>
+  <pre id="card">Aún sin datos.</pre>
+  <button id="copy" hidden>Copiar ficha</button>
+  <p>Esta página solo lee. No puede arrancar ni parar la cinta, ni cambiar la velocidad o la inclinación.</p>
+</div></section>
+
+<script>
+{
+// ---------- Bluetooth: identificadores ----------
+// Siempre como texto completo: algunos navegadores (Bluefy en iPhone) no aceptan números.
+const U = x => `0000${x}-0000-1000-8000-00805f9b34fb`;
+const FTMS = U('1826'), INFO = U('180a');
+const SERVICES = { [FTMS]: '1826 FTMS', [INFO]: '180a información', [U('fff0')]: 'fff0 propio de Urevo', [U('fee0')]: 'fee0 propio de Urevo' };
+const FILTERS = [{ services: [FTMS] }, { namePrefix: 'URTM' }, { namePrefix: 'UREVO' }, { namePrefix: 'CyberPad' }];
+
+// ---------- Datos de la cinta (característica 2ACD) ----------
+// Los dos primeros bytes son indicadores: dicen qué campos vienen después, en este orden.
+function decode(v) {
+  const flags = v.getUint16(0, true), o = {};
+  let p = 2;
+  const has = b => flags >> b & 1;
+  const take = n => {
+    if (p + n > v.byteLength) throw new RangeError('mensaje incompleto');
+    let x = 0;
+    for (let i = 0; i < n; i++) x += v.getUint8(p + i) * 2 ** (8 * i);
+    p += n;
+    return x;
+  };
+  const signed = x => x > 32767 ? x - 65536 : x;
+  try {
+    if (!has(0)) o.kmh = take(2) / 100;
+    if (has(1)) take(2);                                   // velocidad media
+    if (has(2)) o.m = take(3);                             // metros
+    if (has(3)) { const i = take(2); take(2); if (i !== 0x7fff) o.inc = signed(i) / 10; }
+    if (has(4)) take(4);                                   // desnivel
+    if (has(5)) take(1);                                   // ritmo
+    if (has(6)) take(1);                                   // ritmo medio
+    if (has(7)) { const k = take(2); take(3); if (k !== 0xffff) o.kcal = k; }
+    if (has(8)) take(1);                                   // pulso
+    if (has(9)) take(1);                                   // MET
+    if (has(10)) o.s = take(2);                            // segundos
+    if (has(11)) take(2);                                  // tiempo restante
+    if (has(12)) take(4);                                  // fuerza y potencia
+    if (has(13)) o.steps = take(3);                        // pasos
+  } catch (e) { if (!(e instanceof RangeError)) throw e; } // se queda con lo que sí llegó
+  return o;
+}
+const hex = v => [...new Uint8Array(v.buffer, v.byteOffset, v.byteLength)].map(b => b.toString(16).padStart(2, '0')).join(' ');
+
+// ---------- Pantalla ----------
+const $ = id => document.getElementById(id);
+const say = t => { $('msg').textContent = t; };
+const dec = (x, n) => x.toLocaleString('es-ES', { minimumFractionDigits: n, maximumFractionDigits: n });
+const clock = s => {
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, r = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`;
+};
+let live = {}, card = {}, lastPacket = 0;
+function draw() {
+  const show = (id, x, f) => { $(id).textContent = x === undefined ? '–' : f(x); };
+  show('kmh', live.kmh, x => dec(x, 1));
+  show('s', live.s, clock);
+  show('m', live.m, x => dec(x / 1000, 2));
+  show('kcal', live.kcal, x => dec(x, 0));
+  show('steps', live.steps || undefined, x => dec(x, 0));  // 0 = la cinta no los envía, o aún no hay
+  show('inc', live.inc, x => dec(x, 0));
+  const inc = live.inc || 0;
+  $('tilt').setAttribute('transform', `rotate(${-Math.atan(inc / 100) * 180 / Math.PI} 28 94)`);
+  $('pct').setAttribute('y', 70 - inc * 3.1);
+  $('pct').textContent = live.inc === undefined ? '' : `${dec(inc, 0)} %`;
+}
+function drawCard() {
+  const rows = Object.entries(card).map(([k, x]) => `${k}: ${x}`);
+  $('card').textContent = rows.length ? rows.join('\n') : 'Aún sin datos.';
+  $('copy').hidden = !rows.length;
+}
+let offset = 0, before = 0;
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+function roll(t) {                                         // 290 unidades del dibujo = 1 m de banda
+  const dt = Math.min(.1, (t - before) / 1000); before = t;
+  if (live.kmh && !still.matches) { offset = (offset + live.kmh / 3.6 * 290 * dt) % 30; $('belt').setAttribute('stroke-dashoffset', offset); }
+  requestAnimationFrame(roll);
+}
+requestAnimationFrame(roll);
+
+function packet(v) {
+  lastPacket = Date.now();
+  Object.assign(live, decode(v));
+  card['Último mensaje (2acd)'] = hex(v);
+  draw(); drawCard();
+}
+
+// ---------- Conexión ----------
+let device, wanted = false, busy = false, demo, lock;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function awake() {
+  try { navigator.bluetooth.setScreenDimEnabled?.(true); } catch {}  // Bluefy: mantiene la pantalla encendida
+  try { lock = await navigator.wakeLock?.request('screen'); } catch {}
+}
+document.addEventListener('visibilitychange', () => { if (wanted && !document.hidden) awake(); });
+
+async function open() {
+  const gatt = await device.gatt.connect();
+  let ftms;
+  try { ftms = await gatt.getPrimaryService(FTMS); }
+  catch (e) { if (gatt.connected) e.noFtms = true; throw e; }
+
+  const data = await ftms.getCharacteristic(U('2acd'));
+  data.addEventListener('characteristicvaluechanged', e => packet(e.target.value));
+  await data.startNotifications();
+  $('lost').hidden = true;
+  $('go').textContent = 'Desconectar';
+  $('all').hidden = $('demo').hidden = true;
+  say('Conectado. Arranca la cinta con el mando.');
+  await profile(gatt, ftms);
+}
+
+// Lecturas de una en una: el Bluetooth no admite varias a la vez.
+async function profile(gatt, ftms) {
+  card = { Nombre: device.name || 'sin nombre' };
+  const read = async (service, id, label, f) => {
+    try { card[label] = f(await (await service.getCharacteristic(U(id))).readValue()); } catch { card[label] = 'no disponible'; }
+    drawCard();
+  };
+  const text = v => new TextDecoder().decode(v).replace(/\0/g, '').trim();
+  try {
+    const info = await gatt.getPrimaryService(INFO);
+    await read(info, '2a24', 'Modelo', text);
+    await read(info, '2a26', 'Firmware', text);
+  } catch { card.Modelo = 'no disponible'; }
+  await read(ftms, '2acc', 'Funciones (2acc)', hex);
+  const range = (unit, div) => v => `${dec(v.getInt16(0, true) / div, 1)} a ${dec(v.getInt16(2, true) / div, 1)} ${unit}, pasos de ${dec(v.getUint16(4, true) / div, 1)}`;
+  await read(ftms, '2ad4', 'Velocidad', range('km/h', 100));
+  await read(ftms, '2ad5', 'Inclinación', range('%', 10));
+  const found = [];
+  for (const [id, label] of Object.entries(SERVICES)) { try { await gatt.getPrimaryService(id); found.push(label); } catch {} }
+  card.Servicios = found.join(', ');
+  try { await ftms.getCharacteristic(U('2ad9')); card['Control (2ad9)'] = 'sí, presente'; } catch { card['Control (2ad9)'] = 'no'; }
+  drawCard();
+}
+
+async function tryOpen(times, text) {
+  for (let i = 1; i <= times && wanted; i++) {
+    say(`${text} Intento ${i} de ${times}.`);
+    try { await open(); return true; }
+    catch (e) {
+      if (e.noFtms) { finish('Conecta, pero no ofrece el servicio estándar FTMS. ¿Has elegido la cinta y no otro aparato?'); return false; }
+      try { device.gatt.disconnect(); } catch {}
+      if (i < times) await wait(1500);
+    }
+  }
+  return false;
+}
+function finish(text) {
+  wanted = false;
+  lock?.release?.().catch(() => {});
+  clearInterval(demo); demo = null;
+  try { device?.gatt.disconnect(); } catch {}
+  live = {}; draw();
+  $('go').textContent = 'Conectar';
+  $('all').hidden = $('demo').hidden = false;
+  $('demo').textContent = 'Ver demo';
+  say(text);
+}
+async function dropped() {
+  if (!wanted || busy) return;
+  busy = true;
+  $('lost').hidden = !(live.kmh > 0);
+  delete live.kmh; draw();
+  const ok = await tryOpen(20, 'Conexión perdida, reconectando.');
+  busy = false;
+  if (!ok && wanted) finish('No he podido reconectar. Acércate a la cinta y pulsa Conectar.');
+}
+
+function whyNot() {
+  if (/iPhone|iPad/.test(navigator.userAgent)) return 'Safari y Chrome en iPhone no permiten Bluetooth. Copia la dirección de esta página y ábrela en la app Bluefy.';
+  return 'Este navegador no permite Bluetooth aquí. Abre la página con Chrome o Edge, en Android o en el ordenador.';
+}
+async function connect(any) {
+  if (busy) return;
+  if (demo) finish('');
+  if (!navigator.bluetooth) { say(whyNot()); return; }
+  busy = true;
+  try {
+    const extra = { optionalServices: Object.keys(SERVICES) };
+    const d = await navigator.bluetooth.requestDevice(any ? { acceptAllDevices: true, ...extra } : { filters: FILTERS, ...extra });
+    if (d !== device) { device = d; d.addEventListener('gattserverdisconnected', dropped); }
+    wanted = true; live = {}; draw(); awake();
+    if (!await tryOpen(3, 'Conectando.') && wanted) finish('No responde. Comprueba que la app de Urevo está cerrada y que la cinta está encendida, y prueba otra vez.');
+  } catch (e) {
+    // Bluefy puede rechazar con un número suelto o sin mensaje, por ejemplo al cancelar la lista.
+    if (/adapter/i.test(e?.message)) say('No encuentro el Bluetooth de este aparato. Actívalo y prueba otra vez.');
+    else if (e?.name === 'NotFoundError' || !e?.message) say('No se ha elegido ninguna cinta. Si no sale en la lista, pulsa «No aparece mi cinta» y búscala por su nombre.');
+    else if (e?.name === 'SecurityError') say('Esta vista previa bloquea el Bluetooth. Abre el archivo directamente en Chrome.');
+    else say(`No se ha podido buscar: ${e?.message || e}. Comprueba que el Bluetooth está encendido.`);
+  } finally { busy = false; }
+  if (wanted && device && !device.gatt.connected) dropped();
+}
+$('go').onclick = () => {
+  if (wanted) { $('lost').hidden = true; finish('Desconectado.'); } else connect(false);
+};
+$('all').onclick = () => { if (!wanted) connect(true); };
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('card').textContent); $('copy').textContent = 'Copiada'; }
+  catch { getSelection().selectAllChildren($('card')); $('copy').textContent = 'Seleccionada: cópiala'; }
+  setTimeout(() => { $('copy').textContent = 'Copiar ficha'; }, 2000);
+};
+setInterval(() => {
+  if (wanted && !busy && lastPacket && Date.now() - lastPacket > 6000) say('Conectado, pero la cinta no envía datos. Arráncala con el mando.');
+  else if (wanted && !busy && live.kmh > 0) say('Recibiendo datos.');
+}, 1000);
+
+// ---------- Demo: fabrica mensajes como los de la cinta y pasan por el mismo decodificador ----------
+$('demo').onclick = () => {
+  if (demo) { finish('Demo terminada.'); card = {}; drawCard(); return; }
+  if (wanted || busy) return;
+  let s = 754, m = 580, k = 48, st = 1130;
+  const tick = () => {
+    s++; const inc = Math.round(5 + 4 * Math.sin(s / 9)), kmh = 3.2 + .4 * Math.sin(s / 13);
+    m += kmh / 3.6; k += .07; st += 1.7;
+    const v = new DataView(new ArrayBuffer(26));
+    v.setUint16(0, 0x259c, true); v.setUint16(2, Math.round(kmh * 100), true);
+    v.setUint16(4, Math.round(m), true); v.setInt16(7, inc * 10, true);
+    v.setUint16(15, Math.round(k), true); v.setUint16(21, s, true); v.setUint16(23, Math.round(st), true);
+    packet(v);
+  };
+  card = { Nombre: 'demo, datos inventados' };
+  demo = setInterval(tick, 1000); tick();
+  $('demo').textContent = 'Salir de la demo';
+  say('Demo con datos inventados.');
+};
+
+// Se espera un poco: en iPhone el Bluetooth lo añade la app o extensión después de cargar.
+setTimeout(() => { if (!navigator.bluetooth && !demo) say(whyNot()); }, 1200);
+draw();
+}
+</script>
+</body>
+</html>
