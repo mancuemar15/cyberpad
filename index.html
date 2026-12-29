@@ -76,7 +76,13 @@ h1{font-size:26px}
 #train{border-top:1px solid var(--line);margin-top:12px;padding-block:22px 26px}
 #train p{margin:6px 0 0;max-width:62ch}
 #tmeta,.soft{color:var(--soft)}
-#bars{display:flex;align-items:flex-end;gap:2px;height:120px;margin-top:16px;border-bottom:2px solid var(--ink)}
+#prof{position:relative;margin-top:16px}#prof small{display:block;font-size:14px;color:var(--soft)}#hill{display:block;width:100%;height:58px}#hp{fill:var(--ink)}
+#mark{position:absolute;inset-block:0;width:3px;margin-left:-1px;background:light-dark(#b92b06,#fff)}
+#look{display:flex;gap:16px;align-items:center;margin-top:12px;min-height:78px}#mini{flex:0 0 112px;overflow:visible}#train #look p{margin:0}#pvt{font-size:18px}
+#scrub{width:100%;height:44px;margin:0;accent-color:var(--hot)}
+.spark{display:flex;align-items:flex-end;gap:1px;flex:0 0 84px;height:24px;margin-inline-start:auto}.spark i{background:var(--hot)}
+#plan button span:last-child{flex:0 0 58px;text-align:end}
+#bars{display:flex;align-items:flex-end;gap:1px;height:96px;margin-top:6px;border-bottom:2px solid var(--ink)}
 #bars i{background:var(--hot);border-radius:2px 2px 0 0}
 #bars i.done{opacity:.35}#bars i.now{background:var(--ink)}
 #now{margin-top:16px}
@@ -101,10 +107,15 @@ textarea{width:100%;min-height:92px;padding:12px;font:16px/1.4 ui-monospace,Menl
   <div class="tabs" id="tabs"><button data-m="train">Entrenar</button><button data-m="desk">Trabajar</button></div>
   <h2 id="tname">Tu entreno</h2>
   <p id="tmeta"></p>
-  <div id="bars" role="img" aria-label="Esfuerzo de cada tramo"></div>
+  <div id="desk" hidden><div class="tabs" id="kind"></div><div class="tabs" id="grade"></div><div class="tabs" id="mins"></div></div>
+  <div id="prof"><small>Subida acumulada</small><svg id="hill" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="hp"/></svg><small>Esfuerzo</small><div id="bars" role="img" aria-label="Esfuerzo de cada tramo"></div><div id="mark"></div></div>
+  <div id="pv">
+    <div id="look"><svg id="mini" viewBox="0 0 120 40" aria-hidden="true"><g id="mt"><rect x="6" y="28" width="104" height="9" rx="4.500" fill="currentColor"/><line id="mb" x1="12" y1="31" x2="102" y2="31" stroke="#ff4a1c" stroke-width="2" stroke-dasharray="8 7"/></g></svg><p><b id="pvt"></b><br><span id="pvs" class="soft"></span></p></div>
+    <input id="scrub" type="range" min="0" step="0.1" value="0" aria-label="Minuto del entreno">
+    <div class="btns"><button id="play" class="line">Previsualizar</button><span class="soft">o desliza la barra</span></div>
+  </div>
 
   <div id="idle">
-    <div id="desk" hidden><div class="tabs" id="kind"></div><div class="tabs" id="mins"></div></div>
     <p id="why"></p>
     <p id="kgrow"><label for="kg">Tu peso en kg, para las calorías (solo se guarda en este aparato)</label> <input id="kg" type="number" inputmode="decimal" min="35" max="250" step="0.5"></p>
     <div class="btns">
@@ -412,12 +423,25 @@ function build(i, off, seed) {
 }
 // Trabajar caminando: una sola velocidad, casi sin cuesta y sin avisos de voz.
 const DESK = [
-  { n: 'Programar con IA', k: 2, i: 0, why: 'Escribir prompts, leer respuestas y revisar cambios pequeños. Si puedes dictar los prompts, mejor: caminando se teclea algo más lento.' },
-  { n: 'Revisar a fondo', k: 1.6, i: 0, why: 'Para diffs largos, depurar o decidir la arquitectura. Si te atascas, para la cinta y resuélvelo quieto.' },
-  { n: 'Esperas y llamadas', k: 3, i: 1, why: 'Para cuando el agente tiene trabajo para rato, o estás en una reunión. Si se te nota la respiración al hablar, baja a 2,5.' },
+  { n: 'Programar con IA', k: 2, why: 'Escribir prompts, leer respuestas y revisar cambios pequeños. Si puedes dictar los prompts, mejor: caminando se teclea algo más lento.' },
+  { n: 'Revisar a fondo', k: 1.6, why: 'Para diffs largos, depurar o decidir la arquitectura. Si te atascas, para la cinta y resuélvelo quieto.' },
+  { n: 'Esperas y llamadas', k: 3, why: 'Para cuando el agente tiene trabajo para rato, o estás en una reunión. Si se te nota la respiración al hablar, baja a 2,5.' },
 ];
 const MINUTES = [20, 30, 45, 60];
-const buildDesk = (d, min) => ({ n: DESK[d].n, desk: true, why: `${DESK[d].why} Pantalla a la altura de los ojos y codos doblados en ángulo recto. Al acabar, siéntate o quédate de pie un rato antes de otra tanda.`, t: [[2, 1.5, 0], [min - 3, DESK[d].k, DESK[d].i], [1, 1.5, 0]] });
+// Cuesta al trabajar: 8 minutos arriba y 4 abajo, para que gemelos y espalda descansen.
+const GRADES = [
+  { n: 'Llano', hi: 0, lo: 0, why: '' },
+  { n: 'Cuesta suave', hi: 3, lo: 1, why: ' La cuesta va y viene cada pocos minutos: trabajas más las piernas sin perder el hilo.' },
+  { n: 'Cuesta fuerte', hi: 6, lo: 2, why: ' Para días de prompts cortos o dictados. Empieza con 20 o 30 minutos hasta que los gemelos se acostumbren.' },
+];
+function buildDesk(d, min, g) {
+  const { hi, lo, why } = GRADES[g], k = DESK[d].k, t = [[2, 1.5, 0]];
+  let left = min - 3;
+  if (hi === lo) t.push([left, k, hi]);
+  else for (let up = true; left > 0; up = !up) { let m = Math.min(up ? 8 : 4, left); if (left - m < 3) m = left; t.push([m, k, up ? hi : lo]); left -= m; }
+  t.push([1, 1.5, 0]);
+  return { n: DESK[d].n, desk: true, why: `${DESK[d].why}${why} Pantalla a la altura de los ojos y codos en ángulo recto. Al acabar, siéntate o quédate de pie un rato.`, t };
+}
 // Calorías totales por minuto (incluyen las que gastarías en reposo), con el peso en kg.
 const kcalMin = (kmh, inc, kg) => met(kmh, inc) * 3.5 * kg / 200;
 const kcalPlan = (t, kg) => t.reduce((a, x) => a + x[0] * kcalMin(x[1], x[2], kg), 0);
@@ -437,7 +461,7 @@ function parse(text) {
 }
 /*FIN*/
 const KEY = 'cyberpad.plan';
-let me = { i: 0, off: 0, seed: 7, snd: true, log: [], kg: 0, mode: 'train', d: 0, min: 30 };
+let me = { i: 0, off: 0, seed: 7, snd: true, log: [], kg: 0, mode: 'train', d: 0, min: 30, g: 0, bip: false };
 try { me = { ...me, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
 let view = me.i, custom = null, work, run = null, audio;
@@ -445,28 +469,59 @@ const goal = x => `${dec(x[1], 1)} km/h y ${x[2]} %`;
 
 function card2() {                                         // dibuja la sesión elegida
   const desk = me.mode === 'desk' && !custom;
-  work = run ? run.work : custom || (desk ? buildDesk(me.d, me.min) : build(view, me.off, me.seed));
+  work = run ? run.work : custom || (desk ? buildDesk(me.d, me.min, me.g) : build(view, me.off, me.seed));
   $('tname').textContent = work.n;
-  $('tmeta').textContent = `${custom ? 'A medida' : desk ? 'Trabajar caminando' : `Semana ${Math.floor(view / 5) % 4 + 1}, sesión ${view % 5 + 1} de 5`}. ${dec(total(work.t), 0)} min, ${dec(km(work.t), 1)} km${desk ? '' : ` y ${dec(climb(work.t), 0)} m de subida`}${me.kg ? `. Unas ${dec(kcalPlan(work.t, me.kg), 0)} kcal` : ''}.`;
-  $('desk').hidden = !desk; $('bars').hidden = desk; $('planbox').hidden = desk;
+  $('tmeta').textContent = `${custom ? 'A medida' : desk ? 'Trabajar caminando' : `Semana ${Math.floor(view / 5) % 4 + 1}, sesión ${view % 5 + 1} de 5`}. ${dec(total(work.t), 0)} min, ${dec(km(work.t), 1)} km${climb(work.t) < 5 ? '' : ` y ${dec(climb(work.t), 0)} m de subida`}${me.kg ? `. Unas ${dec(kcalPlan(work.t, me.kg), 0)} kcal` : ''}.`;
+  $('desk').hidden = !desk || !!run;  $('planbox').hidden = desk;
   document.querySelectorAll('#tabs button').forEach(b => { b.classList.toggle('on', b.dataset.m === me.mode); b.disabled = !!run; });
   chips('kind', DESK.map(x => x.n), me.d, j => { me.d = j; });
+  chips('grade', GRADES.map(x => x.n), me.g, j => { me.g = j; });
   chips('mins', MINUTES.map(x => `${x} min`), MINUTES.indexOf(me.min), j => { me.min = MINUTES[j]; });
   $('tgo').textContent = desk ? 'Empezar a caminar' : 'Empezar entreno';
   const mon = new Date(); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - (mon.getDay() + 6) % 7);
   const wk = me.log.filter(x => x.d >= mon.getTime()), add = k => wk.reduce((a, x) => a + (x[k] || 0), 0);
   $('week').textContent = wk.length ? `Esta semana: ${wk.length} ${wk.length === 1 ? 'sesión' : 'sesiones'}, ${dec(add('s') / 60, 0)} min, ${dec(add('km'), 1)} km${add('k') ? ` y unas ${dec(add('k'), 0)} kcal` : ''}.` : '';
   $('why').textContent = work.why;
-  $('bars').replaceChildren(...work.t.map(x => { const i = document.createElement('i'); i.style.cssText = `flex:${x[0]} 0 0;height:${clamp((met(x[1], x[2]) - 1.2) / 7.3 * 100, [6, 100])}%`; return i; }));
+  $('bars').replaceChildren(...bars(work.t));
+  terrain(); $('pv').hidden = !!run; if (!run) { stopPlay(); peek(0); }
   $('legs').replaceChildren(...work.t.map(x => row('li', `${dec(x[0], x[0] % 1 ? 1 : 0)} min a ${goal(x)}`, effort(x)[0])));
   $('reroute').hidden = !!custom || desk || view % 5 !== 4;
   $('back').hidden = !custom && (desk || view === me.i);
   $('plan').replaceChildren(...WEEKS.flatMap((name, w) => [Object.assign(document.createElement('h3'), { textContent: name }), ...SESSIONS.map((s, d) => {
     const i = w * 5 + d, b = row('button', s.n, i < me.i ? 'Hecha' : `${dec(total(build(i, me.off, me.seed).t), 0)} min`);
+    b.lastChild.before(Object.assign(document.createElement('span'), { className: 'spark' })); b.children[1].append(...bars(build(i, me.off, me.seed).t));
     b.classList.toggle('on', !custom && i === view);
     b.onclick = () => { if (run) return; custom = null; view = i; card2(); $('train').scrollIntoView(); };
     return b; })]));
-  $('snd').textContent = me.snd ? 'Avisos de voz: activados' : 'Avisos de voz: desactivados';
+  $('snd').textContent = desk || run?.work.desk ? `Pitido en cada cambio: ${me.bip ? 'activado' : 'desactivado'}` : me.snd ? 'Avisos de voz: activados' : 'Avisos de voz: desactivados';
+}
+const bars = t => t.map(x => { const i = document.createElement('i'); i.style.cssText = `flex:${x[0]} 0 0;height:${clamp((met(x[1], x[2]) - 1.2) / 7.3 * 100, [6, 100])}%`; return i; });
+// ---------- Vista previa ----------
+const upto = (t, m) => { const o = []; for (const x of t) { if (m <= 0) break; o.push([Math.min(x[0], m), x[1], x[2]]); m -= x[0]; } return o; };
+const at = (t, m) => { for (const x of t) { if (m < x[0]) return x; m -= x[0]; } return t[t.length - 1]; };
+function terrain() {                                       // subida acumulada, con el tiempo en horizontal
+  const T = total(work.t), H = Math.max(climb(work.t), 40); let m = 0, d = 'M0 100';
+  for (const x of [[0, 0, 0], ...work.t]) { m += x[0]; d += `L${m / T * 100} ${98 - climb(upto(work.t, m)) / H * 94}`; }
+  $('hp').setAttribute('d', `${d}L100 100Z`);
+}
+function peek(m) {
+  const T = total(work.t), x = at(work.t, m), done = upto(work.t, m);
+  $('mark').style.left = `${m / T * 100}%`; $('scrub').max = T; $('scrub').value = m;
+  $('mt').setAttribute('transform', `rotate(${-Math.atan(x[2] / 100) * 180 / Math.PI} 10 33)`);
+  $('pvt').textContent = goal(x);
+  $('pvs').textContent = `Minuto ${Math.floor(m)} de ${dec(T, 0)}. ${effort(x)[0]}. Llevas ${dec(climb(done), 0)}\u00a0m de subida${me.kg ? ` y ${dec(kcalPlan(done, me.kg), 0)}\u00a0kcal` : ''}.`;
+}
+let film = 0;
+function stopPlay() { cancelAnimationFrame(film); film = 0; $('play').textContent = 'Previsualizar'; }
+function playAll() {                                       // el entreno entero en 20 segundos
+  const T = total(work.t); let m = Number($('scrub').value) >= T ? 0 : Number($('scrub').value), last = 0, belt = 0;
+  $('play').textContent = 'Parar vista previa';
+  const frame = now => {
+    if (last) { const dt = Math.min(.1, (now - last) / 1000); m += dt * T / 20; if (!still.matches) $('mb').setAttribute('stroke-dashoffset', belt = (belt + at(work.t, m)[1] * 12 * dt) % 15); }
+    last = now; peek(Math.min(m, T));
+    if (m >= T) stopPlay(); else film = requestAnimationFrame(frame);
+  };
+  film = requestAnimationFrame(frame);
 }
 function chips(id, names, on, pick) { $(id).replaceChildren(...names.map((n, j) => { const b = document.createElement('button'); b.textContent = n; b.classList.toggle('on', j === on); b.onclick = () => { pick(j); keep(); card2(); }; return b; })); }
 function row(tag, a, b) { const e = document.createElement(tag); for (const x of [a, b]) e.append(Object.assign(document.createElement('span'), { textContent: x })); return e; }
@@ -474,7 +529,8 @@ function screen(id) { for (const x of ['idle', 'now', 'rate']) $(x).hidden = x !
 
 function beep() { try { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.value = .2; o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + .18); } catch {} }
 function speak(text) {
-  if (!me.snd || run?.work.desk) return;                   // en el modo trabajo no suena: puedes estar en una llamada
+  if (run?.work.desk) { if (me.bip) beep(); return; }      // trabajando nunca habla: puedes estar en una llamada
+  if (!me.snd) return;
   beep();
   try { const u = new SpeechSynthesisUtterance(text); u.lang = 'es-ES'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {}
 }
@@ -503,6 +559,7 @@ function tick() {
     $('gk').textContent = dec(x[1], 1); $('gi').textContent = x[2]; $('cue').textContent = `${effort(x)[0]}. ${effort(x)[1]}`;
   }
   if (left <= 10 && nx && run.warned !== i && !run.paused) { run.warned = i; speak(`En diez segundos, ${goal(nx)}`); }
+  $('mark').style.left = `${run.el / 60 / total(t) * 100}%`;
   $('left').textContent = clock(left);
   $('next').textContent = nx ? `y luego ${goal(nx)}` : 'y terminas';
   $('burn').textContent = `${dec(run.km, 2)} km${me.kg ? ` y ${dec(run.kcal, 0)} kcal` : ''}`;
@@ -525,6 +582,8 @@ function finishRun() {
   screen('rate');
 }
 $('tgo').onclick = () => begin();
+$('scrub').oninput = () => { if (film) stopPlay(); peek(Number($('scrub').value)); };
+$('play').onclick = () => { if (film) stopPlay(); else playAll(); };
 $('hold').onclick = () => { run.paused = !run.paused; tick(); };
 $('skip').onclick = () => { let a = 0; for (const x of run.work.t) { a += x[0] * 60; if (a > run.el) break; } run.el = a; tick(); };
 $('end').onclick = finishRun;
@@ -541,7 +600,7 @@ document.querySelectorAll('[data-r]').forEach(b => { b.onclick = () => {
 }; });
 $('reroute').onclick = () => { me.seed = Math.floor(Math.random() * 1e6); keep(); card2(); };
 $('back').onclick = () => { custom = null; view = me.i; card2(); };
-$('snd').onclick = () => { me.snd = !me.snd; keep(); card2(); };
+$('snd').onclick = () => { if (run ? run.work.desk : me.mode === 'desk' && !custom) me.bip = !me.bip; else me.snd = !me.snd; keep(); card2(); };
 $('load').onclick = () => {
   if (run) { $('codemsg').textContent = 'Termina antes el entreno en marcha.'; return; }
   try { custom = parse($('code').value); $('code').value = ''; $('codemsg').textContent = 'Cargado.'; card2(); $('train').scrollIntoView(); }
