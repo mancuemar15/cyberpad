@@ -3,170 +3,156 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CyberPad en directo</title>
+<title>CyberPad</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#120d0b,#fff4ef);--soft:light-dark(#5d5450,#b9aaa3);--line:light-dark(#120d0b22,#fff4ef2e);--hot:#ff4a1c;--on:#120d0b}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;padding-bottom:84px;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
 .w{max-width:760px;margin:0 auto;padding-inline:18px}
 .num,h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0}
-.num{font-variant-numeric:tabular-nums}
-button{font:600 17px/1 "Instrument Sans",system-ui,sans-serif;min-height:48px;padding:0 22px;border:0;border-radius:6px;cursor:pointer}
-button:focus-visible,summary:focus-visible{outline:3px solid currentColor;outline-offset:3px}
-.link{background:none;color:inherit;padding:0 4px;text-decoration:underline;text-underline-offset:4px;font-size:15px;min-height:44px}
-[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}h1{font-size:38px}h2{font-size:26px}h3{margin:22px 0 2px;font-size:17px}
+p{margin:8px 0 0;max-width:62ch}.soft{color:var(--soft)}
+button{font:600 16px/1.2 "Instrument Sans",system-ui,sans-serif;min-height:48px;padding:0 18px;border:0;border-radius:6px;cursor:pointer}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.hot{background:var(--hot);color:var(--on)}.line{background:none;color:inherit;border:2px solid currentColor}
+.link{background:none;color:inherit;padding:0 2px;text-decoration:underline;text-underline-offset:4px;min-height:44px}
+.btns{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:16px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.chips button{flex:1 1 auto;padding:0 10px;white-space:nowrap;background:none;color:inherit;border:2px solid var(--line)}
+.chips .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details{border-top:1px solid var(--line);margin-top:14px}summary{min-height:48px;padding-block:12px;font-weight:600;cursor:pointer}
+/* cabecera: conexión, datos en directo o tramo actual */
+header{background:var(--hot);color:var(--on);overflow:hidden}header .w{padding-block:12px}
+.bar{display:flex;align-items:center;gap:12px}.bar b{flex:1}#go{min-height:44px;background:var(--on);color:#fff}
+#msg:empty{display:none}#msg{font-size:15px}
+.speed{display:flex;align-items:baseline;gap:10px;margin-top:10px;font-weight:600;font-size:20px}#kmh{font-size:clamp(88px,28vw,170px);line-height:.85}
+#pad{display:block;width:100%;max-width:440px;height:auto;overflow:visible}
+#stats,#burn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 2px}#stats dt,#burn dt{font-size:14px}#stats dd,#burn dd{margin:0;font-size:28px}
+#target{display:flex;gap:32px;margin-top:10px;font-size:clamp(72px,22vw,140px);line-height:.95}#target small{display:block;margin-top:6px;font:600 17px "Instrument Sans",system-ui,sans-serif}
+#left{font-size:40px}#cue{font-weight:600}
+#lost{background:var(--on);color:#fff;font-weight:600}#lost .w{padding-block:14px}
+/* sesión */
+main{padding-top:22px}#kick{margin:0;color:var(--soft)}#tgo{width:100%;min-height:60px;margin-top:18px;font-size:20px}
+#warn,#fix{font-weight:600}#fix{font-size:20px}
+#prof{position:relative;margin-top:16px}#bars{display:flex;align-items:flex-end;gap:1px;height:96px;border-bottom:2px solid var(--ink)}
+#bars i{background:var(--hot);border-radius:2px 2px 0 0}#bars i.done{opacity:.35}#bars i.now{background:var(--ink)}
+#mark{position:absolute;inset-block:0;width:3px;margin-left:-1px;background:light-dark(#b92b06,#fff)}
+#hill{display:block;width:100%;height:64px;margin-top:4px}#hp{fill:var(--ink)}
+#look{display:flex;gap:16px;align-items:center;margin-top:8px;min-height:78px}#look p{margin:0}#mini{flex:0 0 112px;overflow:visible}#pvt{font-size:18px}
+#scrub{width:100%;height:44px;margin:0;accent-color:var(--hot)}#burn{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin-top:14px!important}
+/* listas */
+ul{margin:0;padding:0;list-style:none}#legs li,.rows button{display:flex;gap:12px;justify-content:space-between;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid var(--line)}
+.rows button{background:none;color:inherit;border-radius:0;min-height:52px;font-weight:400;text-align:start}.rows button>span:first-child{flex:1}.rows .on{font-weight:600;color:light-dark(#b92b06,#ff7a56)}
+.rows small{display:block;font-size:14px;color:var(--soft)}
+.spark{display:flex;align-items:flex-end;gap:1px;flex:0 0 84px;height:26px}.spark i{background:var(--hot)}
+/* ajustes */
+#more h2{margin-top:30px}#more h2:first-child{margin-top:0}
+#kg{width:104px;min-height:48px;padding:0 12px;font:16px/1 "Instrument Sans",system-ui,sans-serif;background:none;color:inherit;border:1px solid var(--soft);border-radius:6px}
+textarea{width:100%;min-height:92px;margin-top:10px;padding:12px;font:16px/1.4 ui-monospace,Menlo,monospace;background:none;color:inherit;border:1px solid var(--soft);border-radius:6px}
+#card{margin:10px 0 0;padding:14px;border:1px solid var(--line);border-radius:6px;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+nav{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{min-height:60px;padding:0;background:none;color:var(--soft);border-radius:0;border-top:3px solid transparent}nav .on{color:var(--ink);border-top-color:var(--hot)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<header><div class="w">
+  <div class="bar"><b id="st">Cinta sin conectar</b><button id="go">Conectar</button></div>
+  <p id="msg" role="status"></p>
+  <button id="all" class="link" hidden>No aparece mi cinta</button>
 
-<style>
-header{background:var(--hot);color:var(--on);overflow:hidden}
-header .w{padding-top:18px}
-h1{font-size:26px}
-#msg{margin:6px 0 0;min-height:3em;max-width:46ch}
-.speed{display:flex;align-items:baseline;gap:12px;margin-top:8px}
-#kmh{font-size:clamp(120px,38vw,230px);line-height:.85;letter-spacing:-.02em}
-.speed span:last-child{font-weight:600;font-size:22px}
-#pad{display:block;width:100%;height:auto;margin-top:10px;overflow:visible}
-#lost{background:var(--on);color:#fff;font-weight:600}
-#lost .w{padding-block:14px}
-.act{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding-block:18px 6px}
-#go{background:var(--ink);color:var(--bg);flex:1 1 200px}
-</style>
-<header>
-  <div class="w">
-    <h1>CyberPad en directo</h1>
-    <p id="msg" role="status">Enciende la cinta, cierra la app de Urevo y pulsa Conectar.</p>
+  <div id="live" hidden>
     <div class="speed"><span id="kmh" class="num">–</span><span>km/h</span></div>
     <svg id="pad" viewBox="0 0 360 112" role="img" aria-label="Vista lateral de la cinta con su inclinación actual">
       <g id="tilt">
-        <rect x="20" y="86" width="306" height="16" rx="8" fill="#120d0b"/>
-        <line id="belt" x1="30" y1="91" x2="314" y2="91" stroke="#ff4a1c" stroke-width="3" stroke-dasharray="16 14"/>
-        <rect x="318" y="82" width="24" height="20" rx="5" fill="#120d0b"/>
+        <rect x="6" y="86" width="306" height="16" rx="8" fill="#120d0b"/>
+        <line id="belt" x1="16" y1="91" x2="300" y2="91" stroke="#ff4a1c" stroke-width="3" stroke-dasharray="16 14"/>
+        <rect x="304" y="82" width="24" height="20" rx="5" fill="#120d0b"/>
       </g>
-      <text id="pct" x="342" y="70" text-anchor="end" font-size="19" font-weight="600" fill="#120d0b"></text>
-      <rect x="-1000" y="103" width="2400" height="9" fill="#120d0b"/>
+      <text id="pct" x="328" y="70" text-anchor="end" font-size="19" font-weight="600" fill="#120d0b"></text>
     </svg>
-  </div>
-</header>
-<div id="lost" role="alert" hidden><div class="w">Se ha cortado el Bluetooth. La cinta puede seguir en marcha: contrólala con el mando.</div></div>
-<div class="w act">
-  <button id="go">Conectar</button>
-  <button id="all" class="link">No aparece mi cinta</button>
-  <button id="demo" class="link">Ver demo</button>
-</div>
-
-<style>
-#stats{display:flex;flex-wrap:wrap;gap:0 24px;margin-block:0;padding-block:8px 22px}
-#stats div{flex:1 1 120px;border-top:1px solid var(--line);padding-block:12px 14px}
-#stats dt{color:var(--soft);font-size:15px}
-#stats dd{margin:2px 0 0;font-size:42px}
-</style>
-<dl id="stats" class="w">
-  <div><dt>Tiempo</dt><dd id="s" class="num">–</dd></div>
-  <div><dt>Distancia (km)</dt><dd id="m" class="num">–</dd></div>
-  <div><dt>Kcal según la cinta</dt><dd id="kcal" class="num">–</dd></div>
-  <div><dt>Pasos</dt><dd id="steps" class="num">–</dd></div>
-  <div><dt>Inclinación (%)</dt><dd id="inc" class="num">–</dd></div>
-</dl>
-
-
-<style>
-#train{border-top:1px solid var(--line);margin-top:12px;padding-block:22px 26px}
-#train p{margin:6px 0 0;max-width:62ch}
-#tmeta,.soft{color:var(--soft)}
-#prof{position:relative;margin-top:16px}#prof small{display:block;padding-inline-start:8px;font-size:14px;color:var(--soft)}#hill{display:block;width:100%;height:58px}#hp{fill:var(--ink)}
-#mark{position:absolute;inset-block:0;width:3px;margin-left:-1px;background:light-dark(#b92b06,#fff)}
-#look{display:flex;gap:16px;align-items:center;margin-top:12px;min-height:78px}#mini{flex:0 0 112px;overflow:visible}#train #look p{margin:0}#pvt{font-size:18px}
-#scrub{width:100%;height:44px;margin:0;accent-color:var(--hot)}
-.spark{display:flex;align-items:flex-end;gap:1px;flex:0 0 84px;height:24px;margin-inline-start:auto}.spark i{background:var(--hot)}
-#plan button span:last-child{flex:0 0 58px;text-align:end}
-#bars{display:flex;align-items:flex-end;gap:1px;height:96px;margin-top:6px;border-bottom:2px solid var(--ink)}
-#bars i{background:var(--hot);border-radius:2px 2px 0 0}
-#bars i.done{opacity:.35}#bars i.now{background:var(--ink)}
-#now{margin-top:16px}
-#target{display:flex;flex-wrap:wrap;gap:0 28px;font-size:64px}
-#target small{font:600 18px "Instrument Sans",system-ui,sans-serif}
-#left{font-size:34px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.tabs button{flex:1 1 auto;padding:0 10px;white-space:nowrap;font-size:16px;background:none;color:inherit;border:2px solid var(--line)}
-.tabs .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#kg{width:92px;min-height:44px;margin-inline-start:6px;padding:0 10px;font:16px/1 "Instrument Sans",system-ui,sans-serif;background:none;color:inherit;border:1px solid var(--soft);border-radius:6px}
-#burn{font-size:26px}#desk,#routes{margin-top:16px}select{display:block;width:100%;min-height:48px;margin:4px 0 12px;padding:0 12px;font:600 16px "Instrument Sans",system-ui,sans-serif;background:var(--bg);color:inherit;border:2px solid var(--line);border-radius:6px}#warn{font-weight:600}
-.btns{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:16px;align-items:center}
-.hot{background:var(--hot);color:var(--on)}.line{background:none;color:inherit;border:2px solid currentColor}
-#train details{border-top:1px solid var(--line);margin-top:16px}
-summary{min-height:48px;padding-block:12px;font-weight:600;cursor:pointer}
-#legs{margin:0;padding:0;list-style:none}
-#legs li,#plan button{display:flex;gap:12px;justify-content:space-between;width:100%;padding:9px 0;border-bottom:1px solid var(--line)}
-#plan button{background:none;color:inherit;border-radius:0;min-height:44px;font-size:16px;font-weight:400;text-align:start;align-items:center}
-#plan h3{margin:16px 0 2px;font-size:17px}#plan .on{font-weight:600;color:light-dark(#b92b06,#ff7a56)}
-textarea{width:100%;min-height:92px;padding:12px;font:16px/1.4 ui-monospace,Menlo,monospace;background:none;color:inherit;border:1px solid var(--soft);border-radius:6px}
-</style>
-<section id="train"><div class="w">
-  <div class="tabs" id="tabs"><button data-m="train">Entrenar</button><button data-m="route">Rutas</button><button data-m="desk">Trabajar</button></div>
-  <h2 id="tname">Tu entreno</h2>
-  <p id="tmeta"></p>
-  <div id="routes" hidden><label for="route" class="soft">Elige ruta o reto</label><select id="route"></select><div class="tabs" id="pace"></div></div>
-  <div id="desk" hidden><div class="tabs" id="kind"></div><div class="tabs" id="grade"></div><div class="tabs" id="mins"></div></div>
-  <div id="prof"><small>Subida acumulada</small><svg id="hill" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="hp"/></svg><small id="blab"></small><div id="bars" role="img" aria-label="Esfuerzo de cada tramo"></div><div id="mark"></div></div>
-  <div id="pv">
-    <div id="look"><svg id="mini" viewBox="0 0 120 40" aria-hidden="true"><g id="mt"><rect x="6" y="28" width="104" height="9" rx="4.500" fill="currentColor"/><line id="mb" x1="12" y1="31" x2="102" y2="31" stroke="#ff4a1c" stroke-width="2" stroke-dasharray="8 7"/></g></svg><p><b id="pvt"></b><br><span id="pvs" class="soft"></span></p></div>
-    <input id="scrub" type="range" min="0" step="0.1" value="0" aria-label="Minuto del entreno">
-    <div class="btns"><button id="play" class="line">Previsualizar</button><span class="soft">o desliza la barra</span></div>
-  </div>
-
-  <div id="idle">
-    <p id="why"></p>
-    <p id="warn"></p>
-    <p id="kgrow"><label for="kg">Tu peso en kg, para las calorías (solo se guarda en este aparato)</label> <input id="kg" type="number" inputmode="decimal" min="35" max="250" step="0.5"></p>
-    <div class="btns">
-      <button id="tgo" class="hot">Empezar entreno</button>
-      <button id="reroute" class="link">Cambiar recorrido</button>
-      <button id="back" class="link" hidden>Volver al plan</button>
-    </div>
+    <dl id="stats">
+      <div><dt>Tiempo</dt><dd id="s" class="num">–</dd></div>
+      <div><dt>Km</dt><dd id="m" class="num">–</dd></div>
+      <div><dt>Pasos</dt><dd id="steps" class="num">–</dd></div>
+      <div><dt>Kcal cinta</dt><dd id="kcal" class="num">–</dd></div>
+    </dl>
   </div>
 
   <div id="now" hidden>
     <div id="target" class="num"><span><b id="gk"></b> <small>km/h</small></span><span><b id="gi"></b> <small>% cuesta</small></span></div>
     <p id="cue"></p>
-    <p><span id="left" class="num"></span> <span id="next" class="soft"></span></p>
-    <p id="burn" class="num"></p>
-    <p id="fix" role="status"></p>
-    <div class="btns"><button id="hold" class="line">Pausa</button><button id="skip" class="line">Siguiente tramo</button><button id="end" class="link">Terminar</button></div>
-    <p class="soft">Pausa solo detiene el cronómetro. La cinta se para con el mando.</p>
+    <p><span id="left" class="num"></span> <span id="next"></span></p>
   </div>
+</div></header>
+<div id="lost" role="alert" hidden><div class="w">Se ha cortado el Bluetooth. La cinta puede seguir en marcha: contrólala con el mando.</div></div>
 
-  <div id="rate" hidden>
-    <p id="sum"></p>
-    <p id="ask"><b>¿Cómo ha ido?</b> Con tu respuesta ajusto las cuestas de las próximas sesiones.</p>
-    <div class="btns" id="saved" hidden><button data-r="0" class="hot">Guardar</button><button data-r="x" class="link">No guardar</button></div>
-    <div class="btns" id="rpe"><button data-r="1" class="line">Fácil</button><button data-r="0" class="hot">En su punto</button><button data-r="-1" class="line">Muy duro</button><button data-r="x" class="link">No contar esta sesión</button></div>
-  </div>
+<main class="w">
+  <section id="session">
+    <button id="back" class="link" hidden></button>
+    <p id="kick"></p>
+    <h1 id="tname"></h1>
+    <p id="tmeta"></p>
+    <p id="fix" role="status" hidden></p>
+    <div id="pick">
+      <div class="chips" id="pace"></div>
+      <div class="chips" id="kind"></div>
+    </div>
+    <div id="prof"><div id="bars" role="img" aria-label="Perfil de la sesión"></div><div id="mark"></div></div>
 
-  <p id="week" class="soft"></p><p id="peakline"></p>
-  <details><summary>Tramos de esta sesión</summary><ul id="legs"></ul></details>
-  <details id="planbox"><summary>Plan de 4 semanas</summary><p class="soft">Semana tipo: tres días seguidos, descanso, dos días y descanso. No pongas seguidas las cuestas y los intervalos.</p><div id="plan"></div></details>
-  <details><summary>Pegar un entreno de Claude</summary><p class="soft">Pídele a Claude un entreno para esta web y pega aquí el código que te dé.</p><textarea id="code" aria-label="Código del entreno" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><div class="btns"><button id="load" class="line">Cargar</button><span id="codemsg" role="status"></span></div></details>
-  <div class="btns"><button id="snd" class="link"></button></div>
-  <p class="soft">Baja el ritmo o para si te mareas, te duele el pecho o te falta el aire más de lo normal, y consúltalo con un médico.</p>
-</div></section>
+    <div id="idle">
+      <p id="warn"></p>
+      <button id="tgo" class="hot">Empezar</button>
+      <details id="deskbox"><summary id="desksum"></summary><div class="chips" id="grade"></div><div class="chips" id="mins"></div></details>
+      <details id="inside"><summary>Ver la sesión por dentro</summary>
+        <p id="why"></p>
+        <p id="nums" class="soft"></p>
+        <svg id="hill" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="hp"/></svg>
+        <div id="look"><svg id="mini" viewBox="0 0 120 40" aria-hidden="true"><g id="mt"><rect x="6" y="28" width="104" height="9" rx="4.500" fill="currentColor"/><line id="mb" x1="12" y1="31" x2="102" y2="31" stroke="#ff4a1c" stroke-width="2" stroke-dasharray="8 7"/></g></svg><p><b id="pvt"></b><br><span id="pvs" class="soft"></span></p></div>
+        <input id="scrub" type="range" min="0" step="0.1" value="0" aria-label="Minuto de la sesión">
+        <div class="btns"><button id="play" class="line">Previsualizar</button><button id="reroute" class="link">Cambiar recorrido</button></div>
+        <h3>Tramos</h3><ul id="legs"></ul>
+      </details>
+      <details id="planbox"><summary>Hacer otra sesión del plan</summary><p class="soft">Semana tipo: tres días seguidos, descanso, dos días y descanso. No juntes las cuestas y los intervalos.</p><div id="plan" class="rows"></div></details>
+      <p id="week"></p><p id="peakline" class="soft"></p>
+    </div>
 
-<style>
-.info{border-top:1px solid var(--line);padding-block:22px 44px}
-h2{font-size:28px}
-.info p{max-width:62ch;margin:8px 0 14px}
-#card{margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:6px;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-#copy{background:var(--hot);color:var(--on)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
-<section class="info"><div class="w">
-  <h2>Ficha de tu cinta</h2>
-  <p>Se rellena al conectar. Muestra qué funciones ofrece tu modelo por Bluetooth, que es lo que hace falta saber para añadir el control. No incluye el número de serie.</p>
-  <pre id="card">Aún sin datos.</pre>
-  <button id="copy" hidden>Copiar ficha</button>
-  <p>Esta página solo lee. No puede arrancar ni parar la cinta, ni cambiar la velocidad o la inclinación: en los entrenos te avisa y lo haces tú con el mando.</p>
-</div></section>
+    <div id="doing" hidden>
+      <dl id="burn"><div><dt>Km</dt><dd id="bk" class="num"></dd></div><div><dt>Subida (m)</dt><dd id="bu" class="num"></dd></div><div id="bkc"><dt>Kcal estimadas</dt><dd id="bc" class="num"></dd></div></dl>
+      <p id="real" class="soft"></p>
+      <div class="btns"><button id="hold" class="hot">Pausa</button><button id="skip" class="line">Siguiente tramo</button><button id="end" class="link">Terminar</button></div>
+      <p class="soft">Pausa solo detiene el cronómetro. La cinta se para con el mando.</p>
+    </div>
+
+    <div id="rate" hidden>
+      <p id="sum"></p>
+      <p id="ask"><b>¿Cómo ha ido?</b> Con tu respuesta ajusto las próximas cuestas.</p>
+      <div class="btns" id="saved" hidden><button data-r="0" class="hot">Guardar</button></div>
+      <div class="btns" id="rpe"><button data-r="1" class="line">Fácil</button><button data-r="0" class="hot">En su punto</button><button data-r="-1" class="line">Muy duro</button></div>
+      <button data-r="x" class="link">No guardar esta sesión</button>
+    </div>
+  </section>
+
+  <section id="list" hidden><h1>Rutas y retos</h1><p class="soft">Subidas reales por etapas. Una dura por semana como máximo.</p><div id="routes" class="rows"></div></section>
+
+  <section id="more" hidden>
+    <h2>Tu peso</h2><p class="soft">Sirve para estimar las calorías. Solo se guarda en este aparato.</p>
+    <div class="btns"><input id="kg" type="number" inputmode="decimal" min="35" max="250" step="0.5" aria-label="Tu peso en kilos"><span>kg</span></div>
+    <h2>Avisos</h2>
+    <div class="btns"><button id="snd" class="line"></button><button id="bip" class="line"></button></div>
+    <h2>Pegar un entreno</h2><p class="soft">Pídele a Claude un entreno para esta web y pega aquí el código.</p>
+    <textarea id="code" aria-label="Código del entreno" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+    <div class="btns"><button id="load" class="line">Cargar</button><span id="codemsg" role="status"></span></div>
+    <h2>Ficha de tu cinta</h2><p class="soft">Se rellena al conectar. No incluye el número de serie.</p>
+    <pre id="card">Aún sin datos.</pre>
+    <div class="btns"><button id="copy" class="hot" hidden>Copiar ficha</button><button id="demo" class="line">Ver demo</button></div>
+    <h2>Seguridad</h2>
+    <p>Esta web solo lee. No arranca ni para la cinta, ni cambia la velocidad o la inclinación: te avisa y lo haces tú con el mando.</p>
+    <p>Baja el ritmo o para si te mareas, te duele el pecho o te falta el aire más de lo normal, y consúltalo con un médico.</p>
+    <p><a href="https://github.com/mancuemar15/cyberpad" style="color:inherit">Para qué sirve y cómo está hecha</a></p>
+  </section>
+</main>
+<nav id="tabs" aria-label="Secciones"><button data-m="train">Hoy</button><button data-m="route">Rutas</button><button data-m="desk">Trabajar</button><button data-m="more">Ajustes</button></nav>
 
 <script>
 {
@@ -219,7 +205,7 @@ const clock = s => {
   const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, r = String(s % 60).padStart(2, '0');
   return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`;
 };
-let live = {}, card = {}, lastPacket = 0;
+let live = {}, card = {}, lastPacket = 0, run = null;
 function draw() {
   const show = (id, x, f) => { $(id).textContent = x === undefined ? '–' : f(x); };
   show('kmh', live.kmh, x => dec(x, 1));
@@ -227,11 +213,18 @@ function draw() {
   show('m', live.m, x => dec(x / 1000, 2));
   show('kcal', live.kcal, x => dec(x, 0));
   show('steps', live.steps || undefined, x => dec(x, 0));  // 0 = la cinta no los envía, o aún no hay
-  show('inc', live.inc, x => dec(x, 0));
   const inc = live.inc || 0;
-  $('tilt').setAttribute('transform', `rotate(${-Math.atan(inc / 100) * 180 / Math.PI} 28 94)`);
+  $('tilt').setAttribute('transform', `rotate(${-Math.atan(inc / 100) * 180 / Math.PI} 14 94)`);
   $('pct').setAttribute('y', 70 - inc * 3.1);
   $('pct').textContent = live.inc === undefined ? '' : `${dec(inc, 0)} %`;
+  status();
+}
+// Estado de la conexión, siempre visible. Los datos en directo solo salen si hay cinta y no hay sesión en marcha.
+let linked = false;
+function status() {
+  $('st').textContent = demo ? 'Demo, datos inventados' : linked ? 'Cinta conectada' : wanted ? 'Conectando…' : 'Cinta sin conectar';
+  $('go').textContent = wanted || demo ? 'Desconectar' : 'Conectar';
+  $('live').hidden = !(linked || demo) || !!run;
 }
 function drawCard() {
   const rows = Object.entries(card).map(([k, x]) => `${k}: ${x}`);
@@ -272,10 +265,8 @@ async function open() {
   const data = await ftms.getCharacteristic(U('2acd'));
   data.addEventListener('characteristicvaluechanged', e => packet(e.target.value));
   await data.startNotifications();
-  $('lost').hidden = true;
-  $('go').textContent = 'Desconectar';
-  $('all').hidden = $('demo').hidden = true;
-  say('Conectado. Arranca la cinta con el mando.');
+  $('lost').hidden = $('all').hidden = linked = true; me.seen = true; keep();
+  say('Arranca la cinta con el mando.'); status();
   await profile(gatt, ftms);
 }
 
@@ -308,7 +299,7 @@ async function tryOpen(times, text) {
     say(`${text} Intento ${i} de ${times}.`);
     try { await open(); return true; }
     catch (e) {
-      if (e.noFtms) { finish('Conecta, pero no ofrece el servicio estándar FTMS. ¿Has elegido la cinta y no otro aparato?'); return false; }
+      if (e.noFtms) { $('all').hidden = false; finish('Conecta, pero no ofrece el servicio estándar FTMS. ¿Has elegido la cinta y no otro aparato?'); return false; }
       try { device.gatt.disconnect(); } catch {}
       if (i < times) await wait(1500);
     }
@@ -316,13 +307,11 @@ async function tryOpen(times, text) {
   return false;
 }
 function finish(text) {
-  wanted = false;
+  wanted = linked = false;
   if (!run) lock?.release?.().catch(() => {});
   clearInterval(demo); demo = null;
   try { device?.gatt.disconnect(); } catch {}
   live = {}; draw();
-  $('go').textContent = 'Conectar';
-  $('all').hidden = $('demo').hidden = false;
   $('demo').textContent = 'Ver demo';
   say(text);
 }
@@ -330,7 +319,7 @@ async function dropped() {
   if (!wanted || busy) return;
   busy = true;
   $('lost').hidden = !(live.kmh > 0);
-  delete live.kmh; draw();
+  delete live.kmh; linked = false; draw();
   const ok = await tryOpen(20, 'Conexión perdida, reconectando.');
   busy = false;
   if (!ok && wanted) finish('No he podido reconectar. Acércate a la cinta y pulsa Conectar.');
@@ -350,18 +339,18 @@ async function connect(any) {
     const d = await navigator.bluetooth.requestDevice(any ? { acceptAllDevices: true, ...extra } : { filters: FILTERS, ...extra });
     if (d !== device) { device = d; d.addEventListener('gattserverdisconnected', dropped); }
     wanted = true; live = {}; draw(); awake();
-    if (!await tryOpen(3, 'Conectando.') && wanted) finish('No responde. Comprueba que la app de Urevo está cerrada y que la cinta está encendida, y prueba otra vez.');
+    if (!await tryOpen(3, 'Conectando.') && wanted) finish('La cinta no responde. Comprueba que la app de Urevo está cerrada y que la cinta está encendida, y prueba otra vez.');
   } catch (e) {
     // Bluefy puede rechazar con un número suelto o sin mensaje, por ejemplo al cancelar la lista.
     if (/adapter/i.test(e?.message)) say('No encuentro el Bluetooth de este aparato. Actívalo y prueba otra vez.');
-    else if (e?.name === 'NotFoundError' || !e?.message) say('No se ha elegido ninguna cinta. Si no sale en la lista, pulsa «No aparece mi cinta» y búscala por su nombre.');
+    else if (e?.name === 'NotFoundError' || !e?.message) { $('all').hidden = false; say('No se ha elegido ninguna cinta. Si no salía en la lista, prueba a ver todos los aparatos.'); }
     else if (e?.name === 'SecurityError') say('Esta vista previa bloquea el Bluetooth. Abre el archivo directamente en Chrome.');
     else say(`No se ha podido buscar: ${e?.message || e}. Comprueba que el Bluetooth está encendido.`);
   } finally { busy = false; }
   if (wanted && device && !device.gatt.connected) dropped();
 }
 $('go').onclick = () => {
-  if (wanted) { $('lost').hidden = true; finish('Desconectado.'); } else connect(false);
+  if (demo) $('demo').click(); else if (wanted) { $('lost').hidden = true; finish(''); } else connect(false);
 };
 $('all').onclick = () => { if (!wanted) connect(true); };
 $('copy').onclick = async () => {
@@ -370,13 +359,13 @@ $('copy').onclick = async () => {
   setTimeout(() => { $('copy').textContent = 'Copiar ficha'; }, 2000);
 };
 setInterval(() => {
-  if (wanted && !busy && lastPacket && Date.now() - lastPacket > 6000) say('Conectado, pero la cinta no envía datos. Arráncala con el mando.');
-  else if (wanted && !busy && live.kmh > 0) say('Recibiendo datos.');
+  if (wanted && !busy && lastPacket && Date.now() - lastPacket > 6000) say('La cinta no envía datos. Arráncala con el mando.');
+  else if (wanted && !busy && live.kmh > 0) say('');
 }, 1000);
 
 // ---------- Demo: fabrica mensajes como los de la cinta y pasan por el mismo decodificador ----------
 $('demo').onclick = () => {
-  if (demo) { finish('Demo terminada.'); card = {}; drawCard(); return; }
+  if (demo) { finish(''); card = {}; drawCard(); return; }
   if (wanted || busy) return;
   let s = 754, m = 580, k = 48, st = 1130;
   const tick = () => {
@@ -389,9 +378,8 @@ $('demo').onclick = () => {
     packet(v);
   };
   card = { Nombre: 'demo, datos inventados' };
-  demo = setInterval(tick, 1000); tick();
-  $('demo').textContent = 'Salir de la demo';
-  say('Demo con datos inventados.');
+  demo = setInterval(tick, 1000); tick(); scrollTo(0, 0);
+  $('demo').textContent = 'Salir de la demo'; say('');
 };
 
 
@@ -512,46 +500,52 @@ function parse(text) {
 }
 /*FIN*/
 const KEY = 'cyberpad.plan';
-let me = { i: 0, off: 0, seed: 7, snd: true, log: [], kg: 0, mode: 'train', d: 0, min: 30, g: 0, bip: false, r: 'c1', pace: 1 };
+let me = { i: 0, off: 0, seed: 7, snd: true, log: [], kg: 0, d: 0, min: 30, g: 0, bip: false, r: 'c1', pace: 1 };
 try { me = { ...me, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
-let view = me.i, custom = null, work, run = null, audio;
+let view = me.i, custom = null, work, audio;
+let page = 'train', open1 = false;                         // pestaña y, en Rutas, si hay una abierta
 const goal = x => `${dec(x[1], 1)} km/h y ${x[2]} %`;
 
-function card2() {                                         // dibuja la sesión elegida
-  const desk = me.mode === 'desk' && !custom, route = me.mode === 'route' && !custom;
-  work = run ? run.work : custom || (desk ? buildDesk(me.d, me.min, me.g) : route ? buildRoute(me.r, me.pace, me.off) : build(view, me.off, me.seed));
+// Dibuja la pestaña actual. Cada una tiene una sola acción principal: Empezar.
+function card2() {
+  const desk = page === 'desk', route = page === 'route', plan = page === 'train' && !custom, hide = (id, x) => { $(id).hidden = x; };
+  work = run ? run.work : custom && page === 'train' ? custom : desk ? buildDesk(me.d, me.min, me.g) : route ? buildRoute(me.r, me.pace, me.off) : build(view, me.off, me.seed);
+  hide('list', !!run || !route || open1); hide('more', !!run || page !== 'more'); hide('session', !run && (page === 'more' || route && !open1));
+  hide('tabs', !!run); hide('now', !run || !!run.over); hide('idle', !!run); hide('doing', !run || !!run.over); hide('rate', !run?.over); hide('fix', !run || !!run.over);
+  hide('pick', !!run); hide('pace', !route || !work.real); hide('kind', !desk); hide('deskbox', !desk); hide('planbox', !plan); hide('week', desk || route); hide('peakline', desk || route);
+  document.querySelectorAll('#tabs button').forEach(b => { b.classList.toggle('on', b.dataset.m === page); b.setAttribute('aria-current', b.dataset.m === page ? 'page' : 'false'); });
+  status();
+
+  const today = me.log.some(x => x.ok && !x.desk && new Date(x.d).toDateString() === new Date().toDateString()), hard = me.log.filter(x => x.hard).pop();
+  $('back').textContent = route ? '‹ Todas las rutas' : '‹ Volver a la sesión de hoy'; hide('back', !!run || !(route || page === 'train' && (custom || view !== me.i)));
+  $('kick').textContent = run ? '' : custom && page === 'train' ? 'Entreno a medida' : desk ? 'Trabajar caminando' : route ? 'Ruta' : `${view !== me.i ? 'Plan' : today ? 'Siguiente sesión' : 'Hoy te toca'}: semana ${Math.floor(view / 5) % 4 + 1}, sesión ${view % 5 + 1} de 5`;
   $('tname').textContent = work.n;
-  $('tmeta').textContent = `${custom ? 'A medida' : desk ? 'Trabajar caminando' : route ? level(work.t) : `Semana ${Math.floor(view / 5) % 4 + 1}, sesión ${view % 5 + 1} de 5`}. ${dec(total(work.t), 0)} min, ${dec(km(work.t), 1)} km${climb(work.t) < 5 ? '' : ` y ${dec(climb(work.t), 0)} m de subida`}${me.kg ? `. Unas ${dec(kcalPlan(work.t, me.kg), 0)} kcal` : ''}.`;
-  $('desk').hidden = !desk || !!run;  $('planbox').hidden = desk || route; $('routes').hidden = !route || !!run;
-  if (route) {
-    $('route').replaceChildren(...ROUTES.map(g => { const o = Object.assign(document.createElement('optgroup'), { label: g[0] }); o.append(...g[1].map(x => new Option(`${x.n}${me.log.some(l => l.id === x.id && l.ok) ? ' (hecha)' : ''}`, x.id, false, x.id === me.r))); return o; }));
-    chips('pace', PACES.map(x => x[0]), me.pace, j => { me.pace = j; }); $('pace').hidden = !work.real;
-  }
-  const lastHard = me.log.filter(x => x.hard).pop();
-  $('warn').textContent = !desk && tough(work.t) >= 65 && lastHard && Date.now() - lastHard.d < 40 * 36e5 ? 'Tu última sesión dura fue hace menos de dos días. Hoy te conviene más una suave.' : '';
-  document.querySelectorAll('#tabs button').forEach(b => { b.classList.toggle('on', b.dataset.m === me.mode); b.disabled = !!run; });
+  $('tmeta').textContent = run ? '' : `${dec(total(work.t), 0)} min${desk ? ` a ${dec(work.t[1][1], 1)} km/h` : `, ${level(work.t).toLowerCase()}`}${me.kg ? `, unas ${dec(kcalPlan(work.t, me.kg), 0)} kcal` : ''}`;
+  $('warn').textContent = desk ? '' : tough(work.t) >= 65 && hard && Date.now() - hard.d < 40 * 36e5 ? 'Tu última sesión dura fue hace menos de dos días. Hoy te conviene más una suave.' : plan && view === me.i && today ? 'Hoy ya has entrenado. Esta puede esperar a mañana.' : '';
+  chips('pace', PACES.map(x => x[0]), me.pace, j => { me.pace = j; });
   chips('kind', DESK.map(x => x.n), me.d, j => { me.d = j; });
   chips('grade', GRADES.map(x => x.n), me.g, j => { me.g = j; });
   chips('mins', MINUTES.map(x => `${x} min`), MINUTES.indexOf(me.min), j => { me.min = MINUTES[j]; });
-  $('tgo').textContent = desk ? 'Empezar a caminar' : 'Empezar entreno';
+  $('desksum').textContent = `Cuesta y duración: ${GRADES[me.g].n.toLowerCase()}, ${me.min} min`;
+
+  $('bars').replaceChildren(...bars(work.t, work.real)); hide('prof', desk && climb(work.t) < 5 && !run);
+  $('why').textContent = work.why;
+  $('nums').textContent = `${dec(km(work.t), 1)} km y ${dec(climb(work.t), 0)} m de subida.`;
+  hide('reroute', !plan || view % 5 !== 4);
+  terrain(); if (run) hide('mark', false); else { stopPlay(); peek(0); hide('mark', !$('inside').open); }
+  $('legs').replaceChildren(...work.t.map(x => row('li', `${dec(x[0], x[0] % 1 ? 1 : 0)} min a ${goal(x)}`, effort(x)[0])));
+
   const mon = new Date(); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - (mon.getDay() + 6) % 7);
   const wk = me.log.filter(x => x.d >= mon.getTime()), add = k => wk.reduce((a, x) => a + (x[k] || 0), 0);
-  $('week').textContent = wk.length ? `Esta semana: ${wk.length} ${wk.length === 1 ? 'sesión' : 'sesiones'}, ${dec(add('s') / 60, 0)} min, ${dec(add('km'), 1)} km, ${dec(add('up'), 0)} m de subida${add('k') ? ` y unas ${dec(add('k'), 0)} kcal` : ''}.` : '';
+  $('week').textContent = wk.length ? `Esta semana: ${dec(add('s') / 60, 0)} min, ${dec(add('km'), 1)} km, ${dec(add('up'), 0)} m de subida${add('k') ? ` y unas ${dec(add('k'), 0)} kcal` : ''}.` : me.kg ? '' : 'Pon tu peso en Ajustes para ver las calorías.';
   $('peakline').textContent = summit(me.log.reduce((a, x) => a + (x.up || 0), 0));
-  $('why').textContent = work.why;
-  $('bars').replaceChildren(...bars(work.t, work.real)); $('blab').textContent = work.real ? 'Inclinación de cada tramo' : 'Esfuerzo';
-  terrain(); $('pv').hidden = !!run; if (!run) { stopPlay(); peek(0); }
-  $('legs').replaceChildren(...work.t.map(x => row('li', `${dec(x[0], x[0] % 1 ? 1 : 0)} min a ${goal(x)}`, effort(x)[0])));
-  $('reroute').hidden = !!custom || desk || route || view % 5 !== 4;
-  $('back').hidden = !custom && (desk || route || view === me.i);
-  $('plan').replaceChildren(...WEEKS.flatMap((name, w) => [Object.assign(document.createElement('h3'), { textContent: name }), ...SESSIONS.map((s, d) => {
-    const i = w * 5 + d, b = row('button', s.n, i < me.i ? 'Hecha' : `${dec(total(build(i, me.off, me.seed).t), 0)} min`);
-    b.lastChild.before(Object.assign(document.createElement('span'), { className: 'spark' })); b.children[1].append(...bars(build(i, me.off, me.seed).t));
-    b.classList.toggle('on', !custom && i === view);
-    b.onclick = () => { if (run) return; custom = null; view = i; card2(); $('train').scrollIntoView(); };
-    return b; })]));
-  $('snd').textContent = desk || run?.work.desk ? `Pitido en cada cambio: ${me.bip ? 'activado' : 'desactivado'}` : me.snd ? 'Avisos de voz: activados' : 'Avisos de voz: desactivados';
+
+  const item = (name, sub, t, slope, on, go) => { const b = document.createElement('button'), a = document.createElement('span'), k = document.createElement('span'); a.append(name, Object.assign(document.createElement('small'), { textContent: sub })); k.className = 'spark'; k.append(...bars(t, slope)); b.append(a, k); b.classList.toggle('on', on); b.onclick = () => { go(); card2(); scrollTo(0, 0); }; return b; };
+  const title = text => Object.assign(document.createElement('h3'), { textContent: text }), info = t => `${dec(total(t), 0)} min, ${level(t).toLowerCase()}`;
+  $('plan').replaceChildren(...WEEKS.flatMap((name, w) => [title(name), ...SESSIONS.map((s, d) => { const i = w * 5 + d, t = build(i, me.off, me.seed).t; return item(s.n, i < me.i ? 'Hecha' : info(t), t, false, i === view && !custom, () => { custom = null; view = i; $('planbox').open = false; }); })]));
+  $('routes').replaceChildren(...ROUTES.flatMap(([name, all]) => [title(name), ...all.map(x => { const o = buildRoute(x.id, me.pace, me.off), short = x.n.replace(/^.*?: /, ''); return item(short[0].toUpperCase() + short.slice(1), `${me.log.some(l => l.id === x.id && l.ok) ? 'Hecha. ' : ''}${info(o.t)}`, o.t, o.real, false, () => { me.r = x.id; open1 = true; keep(); }); })]));
+  $('snd').textContent = `Voz al entrenar: ${me.snd ? 'sí' : 'no'}`; $('bip').textContent = `Pitido al trabajar: ${me.bip ? 'sí' : 'no'}`;
 }
 const bars = (t, slope) => t.map(x => { const i = document.createElement('i'); i.style.cssText = `flex:${x[0]} 0 0;height:${clamp(slope ? x[2] / 14 * 100 : (met(x[1], x[2]) - 1.2) / 7.3 * 100, [slope ? 2 : 6, 100])}%`; return i; });
 // ---------- Vista previa ----------
@@ -583,8 +577,6 @@ function playAll() {                                       // el entreno entero 
 }
 function chips(id, names, on, pick) { $(id).replaceChildren(...names.map((n, j) => { const b = document.createElement('button'); b.textContent = n; b.classList.toggle('on', j === on); b.onclick = () => { pick(j); keep(); card2(); }; return b; })); }
 function row(tag, a, b) { const e = document.createElement(tag); for (const x of [a, b]) e.append(Object.assign(document.createElement('span'), { textContent: x })); return e; }
-function screen(id) { for (const x of ['idle', 'now', 'rate']) $(x).hidden = x !== id; }
-
 function beep() { try { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.value = .2; o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + .18); } catch {} }
 function speak(text) {
   if (run?.work.desk) { if (me.bip) beep(); return; }      // trabajando nunca habla: puedes estar en una llamada
@@ -595,7 +587,7 @@ function speak(text) {
 function begin(el = 0) {
   try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
   run = { work, el, sec: 0, km: 0, up: 0, kcal: 0, last: Date.now(), seg: -1, warned: -1, custom: !!custom, i: view, paused: false };
-  awake(); screen('now'); card2(); tick();
+  $('all').hidden = true; awake(); card2(); tick(); scrollTo(0, 0);
 }
 function tick() {
   if (!run || run.over) return;
@@ -620,14 +612,15 @@ function tick() {
   $('mark').style.left = `${run.el / 60 / total(t) * 100}%`;
   $('left').textContent = clock(left);
   $('next').textContent = nx ? `y luego ${goal(nx)}` : 'y terminas';
-  $('burn').textContent = `${dec(run.km, 2)} km, ${dec(run.up, 0)} m de subida${me.kg ? ` y ${dec(run.kcal, 0)} kcal` : ''}`;
+  $('bk').textContent = dec(run.km, 2); $('bu').textContent = dec(run.up, 0); $('bc').textContent = dec(run.kcal, 0); $('bkc').hidden = !me.kg;
+  $('real').textContent = wanted && live.kmh !== undefined ? `La cinta marca ${dec(live.kmh, 1)} km/h${live.inc === undefined ? '' : ` y ${dec(live.inc, 0)} %`}${live.steps ? `, ${dec(live.steps, 0)} pasos` : ''}.` : '';
   $('hold').textContent = run.paused ? 'Seguir' : 'Pausa';
   const off = [];
   if (wanted && live.kmh > 0 && now - lastPacket < 6000) {
     if (Math.abs(live.kmh - x[1]) > .25) off.push(`${live.kmh < x[1] ? 'sube' : 'baja'} a ${dec(x[1], 1)} km/h`);
     if (live.inc !== undefined && Math.abs(live.inc - x[2]) > .6) off.push(`${live.inc < x[2] ? 'sube' : 'baja'} la cuesta al ${x[2]} %`);
   }
-  $('fix').textContent = run.paused ? 'En pausa.' : waiting ? 'La cinta está parada. Arráncala con el mando y sigo contando.' : off.length ? `Con el mando: ${off.join(' y ')}.` : '';
+  $('fix').textContent = run.paused ? 'En pausa.' : waiting ? 'Arranca la cinta con el mando y sigo contando.' : off.length ? `Con el mando: ${off.join(' y ')}.` : '';
 }
 setInterval(tick, 500);
 const half = () => run.sec >= total(run.work.t) * 30;                         // con menos de la mitad, el plan no avanza
@@ -638,7 +631,7 @@ function finishRun() {
   $('sum').textContent = `${run.sec >= planned * .9 ? 'Sesión completa' : 'Sesión acortada'}: ${clock(Math.round(run.sec))} caminando, ${dec(run.km, 2)} km, ${dec(run.up, 0)} m de subida${me.kg ? ` y unas ${dec(run.kcal, 0)} kcal` : ''}.${restDay() ? ' Cuenta como tu Paseo activo del plan.' : swaps() ? ` Cuenta como tu sesión de ${SESSIONS[me.i % 5].n} del plan.` : !run.work.desk && !half() ? ' Es menos de la mitad, así que esta sesión sigue pendiente.' : ''}`;
   const desk = !!run.work.desk; $('ask').hidden = $('rpe').hidden = desk; $('saved').hidden = !desk;
   if (run.el >= planned) speak('Entreno terminado. Buen trabajo.');
-  screen('rate');
+  card2(); $('kick').textContent = 'Terminado'; $('mark').hidden = true; scrollTo(0, 0);
 }
 $('tgo').onclick = () => begin();
 $('scrub').oninput = () => { if (film) stopPlay(); peek(Number($('scrub').value)); };
@@ -650,29 +643,29 @@ document.querySelectorAll('[data-r]').forEach(b => { b.onclick = () => {
   const r = b.dataset.r;
   if (r !== 'x') {
     if (half() && !run.work.real) me.off = clamp(me.off + Number(r), [-3, 2]);
-    me.log = [...me.log, { d: Date.now(), n: run.work.n, s: Math.round(run.sec), km: run.km, up: Math.round(run.up), k: Math.round(run.kcal), r: Number(r), id: run.work.id, ok: half(), hard: !run.work.desk && half() && tough(run.work.t) >= 65 }].slice(-300);
+    me.log = [...me.log, { d: Date.now(), n: run.work.n, s: Math.round(run.sec), km: run.km, up: Math.round(run.up), k: Math.round(run.kcal), r: Number(r), id: run.work.id, desk: !!run.work.desk, ok: half(), hard: !run.work.desk && half() && tough(run.work.t) >= 65 }].slice(-300);
     if (restDay()) me.i++;
     else if (swaps() || half() && !run.custom && !run.work.desk && !run.work.route && run.i === me.i) { me.i++; if (me.i >= 20) { me.i = 0; me.seed++; me.off = clamp(me.off + 1, [-3, 2]); } }
     keep();
   }
-  run = null; custom = null; view = me.i; screen('idle'); card2();
+  run = null; custom = null; open1 = false; view = me.i; page = 'train'; card2(); scrollTo(0, 0);
 }; });
 $('reroute').onclick = () => { me.seed = Math.floor(Math.random() * 1e6); keep(); card2(); };
-$('back').onclick = () => { custom = null; view = me.i; card2(); };
-$('snd').onclick = () => { if (run ? run.work.desk : me.mode === 'desk' && !custom) me.bip = !me.bip; else me.snd = !me.snd; keep(); card2(); };
+$('back').onclick = () => { if (page === 'route') open1 = false; else { custom = null; view = me.i; } card2(); };
+$('inside').ontoggle = () => { $('mark').hidden = !run && !$('inside').open; if (!$('inside').open) stopPlay(); };
+$('snd').onclick = () => { me.snd = !me.snd; keep(); card2(); };
+$('bip').onclick = () => { me.bip = !me.bip; keep(); card2(); };
 $('load').onclick = () => {
-  if (run) { $('codemsg').textContent = 'Termina antes el entreno en marcha.'; return; }
-  try { custom = parse($('code').value); $('code').value = ''; $('codemsg').textContent = 'Cargado.'; card2(); $('train').scrollIntoView(); }
+  try { custom = parse($('code').value); $('code').value = ''; $('codemsg').textContent = ''; page = 'train'; card2(); scrollTo(0, 0); }
   catch (e) { $('codemsg').textContent = e.message; }
 };
-$('route').onchange = () => { me.r = $('route').value; keep(); card2(); };
-document.querySelectorAll('#tabs button').forEach(b => { b.onclick = () => { custom = null; me.mode = b.dataset.m; keep(); card2(); }; });
+document.querySelectorAll('#tabs button').forEach(b => { b.onclick = () => { page = b.dataset.m; open1 = false; custom = null; view = me.i; card2(); scrollTo(0, 0); }; });
 if (me.kg) $('kg').value = me.kg;
 $('kg').onchange = () => { const x = Number($('kg').value); me.kg = x >= 35 && x <= 250 ? x : 0; keep(); card2(); };
 card2();
 
 // Se espera un poco: en iPhone el Bluetooth lo añade la app o extensión después de cargar.
-setTimeout(() => { if (!navigator.bluetooth && !demo) say(whyNot()); }, 1200);
+setTimeout(() => { if (!navigator.bluetooth && !demo) say(whyNot()); else if (!me.seen && !wanted && !demo) say('Antes de conectar, enciende la cinta y cierra la app de Urevo.'); }, 1200);
 draw();
 }
 </script>
