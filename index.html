@@ -412,9 +412,9 @@ function build(i, off, seed) {
 }
 // Trabajar caminando: una sola velocidad, casi sin cuesta y sin avisos de voz.
 const DESK = [
-  { n: 'Concentración', k: 1.8, i: 0, why: 'Para escribir, programar o leer con atención. Tan lento que las manos y la vista casi no se mueven.' },
-  { n: 'Correo y tareas', k: 2.4, i: 0, why: 'Para el correo, los mensajes y las tareas que no piden mucha precisión con el ratón.' },
-  { n: 'Llamadas', k: 3, i: 1, why: 'Para reuniones en las que sobre todo escuchas y hablas. Si se te nota la respiración, baja a 2,5.' },
+  { n: 'Programar con IA', k: 2, i: 0, why: 'Escribir prompts, leer respuestas y revisar cambios pequeños. Si puedes dictar los prompts, mejor: caminando se teclea algo más lento.' },
+  { n: 'Revisar a fondo', k: 1.6, i: 0, why: 'Para diffs largos, depurar o decidir la arquitectura. Si te atascas, para la cinta y resuélvelo quieto.' },
+  { n: 'Esperas y llamadas', k: 3, i: 1, why: 'Para cuando el agente tiene trabajo para rato, o estás en una reunión. Si se te nota la respiración al hablar, baja a 2,5.' },
 ];
 const MINUTES = [20, 30, 45, 60];
 const buildDesk = (d, min) => ({ n: DESK[d].n, desk: true, why: `${DESK[d].why} Pantalla a la altura de los ojos y codos doblados en ángulo recto. Al acabar, siéntate o quédate de pie un rato antes de otra tanda.`, t: [[2, 1.5, 0], [min - 3, DESK[d].k, DESK[d].i], [1, 1.5, 0]] });
