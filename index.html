@@ -142,7 +142,7 @@ textarea{width:100%;min-height:92px;padding:12px;font:16px/1.4 ui-monospace,Menl
     <div class="btns" id="rpe"><button data-r="1" class="line">Fácil</button><button data-r="0" class="hot">En su punto</button><button data-r="-1" class="line">Muy duro</button><button data-r="x" class="link">No contar esta sesión</button></div>
   </div>
 
-  <p id="week" class="soft"></p>
+  <p id="week" class="soft"></p><p id="peakline"></p>
   <details><summary>Tramos de esta sesión</summary><ul id="legs"></ul></details>
   <details id="planbox"><summary>Plan de 4 semanas</summary><p class="soft">Semana tipo: tres días seguidos, descanso, dos días y descanso. No pongas seguidas las cuestas y los intervalos.</p><div id="plan"></div></details>
   <details><summary>Pegar un entreno de Claude</summary><p class="soft">Pídele a Claude un entreno para esta web y pega aquí el código que te dé.</p><textarea id="code" aria-label="Código del entreno" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><div class="btns"><button id="load" class="line">Cargar</button><span id="codemsg" role="status"></span></div></details>
@@ -445,6 +445,13 @@ function buildDesk(d, min, g) {
 // Calorías totales por minuto (incluyen las que gastarías en reposo), con el peso en kg.
 const kcalMin = (kmh, inc, kg) => met(kmh, inc) * 3.5 * kg / 200;
 const kcalPlan = (t, kg) => t.reduce((a, x) => a + x[0] * kcalMin(x[1], x[2], kg), 0);
+// Alturas para comparar la subida acumulada, en metros.
+const PEAKS = [['la Giralda', 104], ['la Torre Eiffel', 330], ['el Burj Khalifa', 828], ['el Mulhacén', 3479], ['el Teide', 3715], ['el Everest', 8849]];
+function summit(m) {
+  if (m < 1) return '';
+  const next = PEAKS.find(x => x[1] > m), done = PEAKS.filter(x => x[1] <= m).pop(), n = x => Math.round(x).toLocaleString('es-ES', { useGrouping: 'always' });
+  return `En total has subido ${n(m)} m.${done ? ` Ya has pasado ${done[0]}.` : ''}${next ? ` Te faltan ${n(next[1] - m)} m para ${next[0]} (${n(next[1])} m).` : ' Más que el Everest desde el nivel del mar.'}`;
+}
 const total = t => t.reduce((a, x) => a + x[0], 0);
 const km = t => t.reduce((a, x) => a + x[0] / 60 * x[1], 0);
 const climb = t => t.reduce((a, x) => a + x[0] / 60 * x[1] * 10 * x[2], 0);
@@ -480,7 +487,8 @@ function card2() {                                         // dibuja la sesión 
   $('tgo').textContent = desk ? 'Empezar a caminar' : 'Empezar entreno';
   const mon = new Date(); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - (mon.getDay() + 6) % 7);
   const wk = me.log.filter(x => x.d >= mon.getTime()), add = k => wk.reduce((a, x) => a + (x[k] || 0), 0);
-  $('week').textContent = wk.length ? `Esta semana: ${wk.length} ${wk.length === 1 ? 'sesión' : 'sesiones'}, ${dec(add('s') / 60, 0)} min, ${dec(add('km'), 1)} km${add('k') ? ` y unas ${dec(add('k'), 0)} kcal` : ''}.` : '';
+  $('week').textContent = wk.length ? `Esta semana: ${wk.length} ${wk.length === 1 ? 'sesión' : 'sesiones'}, ${dec(add('s') / 60, 0)} min, ${dec(add('km'), 1)} km, ${dec(add('up'), 0)} m de subida${add('k') ? ` y unas ${dec(add('k'), 0)} kcal` : ''}.` : '';
+  $('peakline').textContent = summit(me.log.reduce((a, x) => a + (x.up || 0), 0));
   $('why').textContent = work.why;
   $('bars').replaceChildren(...bars(work.t));
   terrain(); $('pv').hidden = !!run; if (!run) { stopPlay(); peek(0); }
@@ -536,7 +544,7 @@ function speak(text) {
 }
 function begin(el = 0) {
   try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
-  run = { work, el, sec: 0, km: 0, kcal: 0, last: Date.now(), seg: -1, warned: -1, custom: !!custom, i: view, paused: false };
+  run = { work, el, sec: 0, km: 0, up: 0, kcal: 0, last: Date.now(), seg: -1, warned: -1, custom: !!custom, i: view, paused: false };
   awake(); screen('now'); card2(); tick();
 }
 function tick() {
@@ -549,7 +557,7 @@ function tick() {
   while (i < t.length && run.el >= start + t[i][0] * 60) start += t[i++][0] * 60;
   { // se cuenta con lo que marca la cinta; sin conexión, con lo que toca en el tramo
     const real = wanted && live.kmh > 0 && now - lastPacket < 6000, y = t[Math.min(i, t.length - 1)], k = real ? live.kmh : y[1], c = real ? live.inc ?? y[2] : y[2];
-    run.km += k * dt / 3600; if (me.kg) run.kcal += kcalMin(k, c, me.kg) * dt / 60;
+    run.km += k * dt / 3600; run.up += k * dt / 3.6 * Math.sin(Math.atan(c / 100)); if (me.kg) run.kcal += kcalMin(k, c, me.kg) * dt / 60;
   }
   if (i >= t.length) return finishRun();
   const x = t[i], left = Math.ceil(start + x[0] * 60 - run.el), nx = t[i + 1];
@@ -562,7 +570,7 @@ function tick() {
   $('mark').style.left = `${run.el / 60 / total(t) * 100}%`;
   $('left').textContent = clock(left);
   $('next').textContent = nx ? `y luego ${goal(nx)}` : 'y terminas';
-  $('burn').textContent = `${dec(run.km, 2)} km${me.kg ? ` y ${dec(run.kcal, 0)} kcal` : ''}`;
+  $('burn').textContent = `${dec(run.km, 2)} km, ${dec(run.up, 0)} m de subida${me.kg ? ` y ${dec(run.kcal, 0)} kcal` : ''}`;
   $('hold').textContent = run.paused ? 'Seguir' : 'Pausa';
   const off = [];
   if (wanted && live.kmh > 0 && now - lastPacket < 6000) {
@@ -576,7 +584,7 @@ const half = () => run.sec >= total(run.work.t) * 30;                         //
 const restDay = () => run.work.desk && run.sec >= 30 * 60 && me.i % 5 === 2;   // 30 min trabajando valen por la sesión suave
 function finishRun() {
   const planned = total(run.work.t) * 60; run.over = true;
-  $('sum').textContent = `${run.sec >= planned * .9 ? 'Sesión completa' : 'Sesión acortada'}: ${clock(Math.round(run.sec))} caminando, ${dec(run.km, 2)} km${me.kg ? ` y unas ${dec(run.kcal, 0)} kcal` : ''}.${restDay() ? ' Cuenta como tu Paseo activo del plan.' : !run.work.desk && !half() ? ' Es menos de la mitad, así que esta sesión sigue pendiente.' : ''}`;
+  $('sum').textContent = `${run.sec >= planned * .9 ? 'Sesión completa' : 'Sesión acortada'}: ${clock(Math.round(run.sec))} caminando, ${dec(run.km, 2)} km, ${dec(run.up, 0)} m de subida${me.kg ? ` y unas ${dec(run.kcal, 0)} kcal` : ''}.${restDay() ? ' Cuenta como tu Paseo activo del plan.' : !run.work.desk && !half() ? ' Es menos de la mitad, así que esta sesión sigue pendiente.' : ''}`;
   const desk = !!run.work.desk; $('ask').hidden = $('rpe').hidden = desk; $('saved').hidden = !desk;
   if (run.el >= planned) speak('Entreno terminado. Buen trabajo.');
   screen('rate');
@@ -591,7 +599,7 @@ document.querySelectorAll('[data-r]').forEach(b => { b.onclick = () => {
   const r = b.dataset.r;
   if (r !== 'x') {
     if (half()) me.off = clamp(me.off + Number(r), [-3, 2]);
-    me.log = [...me.log, { d: Date.now(), n: run.work.n, s: Math.round(run.sec), km: run.km, k: Math.round(run.kcal), r: Number(r) }].slice(-300);
+    me.log = [...me.log, { d: Date.now(), n: run.work.n, s: Math.round(run.sec), km: run.km, up: Math.round(run.up), k: Math.round(run.kcal), r: Number(r) }].slice(-300);
     if (restDay()) me.i++;
     else if (half() && !run.custom && !run.work.desk && run.i === me.i) { me.i++; if (me.i >= 20) { me.i = 0; me.seed++; me.off = clamp(me.off + 1, [-3, 2]); } }
     keep();
