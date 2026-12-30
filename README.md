@@ -1,6 +1,6 @@
 # CyberPad
 
-Web para caminar con la cinta **UREVO CyberPad for Office** desde el móvil o el ordenador, sin la app oficial. Lee la cinta por Bluetooth, propone un entreno cada día y tiene un modo para caminar mientras se trabaja.
+Web para caminar con la cinta **UREVO CyberPad for Office** desde el móvil o el ordenador, sin la app oficial. Lee y controla la cinta por Bluetooth, propone un entreno cada día y tiene un modo para caminar mientras se trabaja.
 
 **Abrir:** https://mancuemar15.github.io/cyberpad/
 
@@ -17,11 +17,10 @@ Es un proyecto personal. No tiene relación con UREVO.
 
 | Parte | Estado |
 |---|---|
-| Leer la cinta por Bluetooth | Hecho. Probado con una cinta simulada, **pendiente de probar con la real** |
+| Conectar y leer la ficha | Hecho y comprobado con la cinta real, desde un iPhone |
 | Plan, rutas, modo trabajar y vista previa | Hecho |
-| Controlar la cinta (velocidad, inclinación, parar) | Pendiente. Hoy la web avisa y los cambios se hacen con el mando |
-
-La web **no envía ninguna orden** a la cinta: solo se suscribe a sus datos y lee sus características.
+| Controlar la cinta: parar, pausar, arrancar, velocidad e inclinación | Hecho. Probado con una cinta simulada, **pendiente de probar con la real** |
+| Cambios automáticos en entrenos y rutas | Hecho, con la misma salvedad |
 
 ## Cómo se usa
 
@@ -35,7 +34,8 @@ La web **no envía ninguna orden** a la cinta: solo se suscribe a sus datos y le
    | Windows o Mac | Chrome o Edge |
 
 3. Pulsa **Conectar** y elige la cinta, que suele anunciarse como `URTM051`.
-4. Pulsa **Empezar** y sigue lo que indique la pantalla.
+4. La primera vez, arranca la cinta con el mando, sin nadie encima, y pulsa **Parar** en la web. Cuando la cinta obedece se desbloquean **Arrancar** y los **cambios automáticos**.
+5. Pulsa **Empezar** y sigue lo que indique la pantalla.
 
 También funciona sin conectar: el cronómetro y los avisos van igual, y la distancia y las calorías se calculan con lo previsto en cada tramo.
 
@@ -57,7 +57,7 @@ También funciona sin conectar: el cronómetro y los avisos van igual, y la dist
 - **Calorías.** `MET · 3,5 · kg / 200` por minuto. Son totales, incluyen el gasto en reposo.
 - **Subida.** Distancia por el seno del ángulo. Equivale al desnivel positivo de una ruta.
 
-Límites que nunca se superan: 1 a 6 km/h y 0 a 14 %.
+Límites que nunca se superan: 1 a 6 km/h y 0 a 14 %, o los que declare la cinta si son más estrechos.
 
 ## Entrenos a medida
 
@@ -84,6 +84,7 @@ El código va por bloques, señalados con comentarios:
 | Bluetooth: identificadores | Servicios y filtros de búsqueda |
 | Datos de la cinta | `decode()`: traduce cada mensaje |
 | Pantalla y Conexión | Datos en directo, reconexión y ficha |
+| Órdenes a la cinta | `order()` manda y espera respuesta, `halt()` para, `start()` arranca y `want()` lleva la banda a una velocidad y una cuesta |
 | Demo | Fabrica mensajes falsos que pasan por `decode()` |
 | Entrenos, entre `/*PLAN*/` y `/*FIN*/` | Lógica pura, sin tocar la página: sesiones, rutas, MET, calorías y `parse()` |
 | Resto | `card2()` dibuja la pestaña actual y `tick()` lleva la sesión en marcha |
@@ -98,7 +99,8 @@ El código va por bloques, señalados con comentarios:
 ### Reglas para no romper nada
 
 - Los identificadores Bluetooth van como texto completo. Bluefy no acepta números.
-- Las lecturas Bluetooth, de una en una.
+- Toda operación Bluetooth pasa por `inLine()`, de una en una.
+- Ninguna orden se manda fuera de `order()`. Las reglas de seguridad de más abajo dependen de ello.
 - Los ajustes viven en `localStorage`, en la clave `cyberpad.plan`. Si cambias su forma, conserva los datos ya guardados.
 - Todo texto que venga de fuera se pinta con `textContent`.
 
@@ -115,9 +117,9 @@ La cinta usa **FTMS** (Fitness Machine Service, `0x1826`), el estándar para má
 | `2ACD` Treadmill Data | Datos en directo, alrededor de un mensaje por segundo |
 | `2ACC` Feature | Funciones que ofrece |
 | `2AD4` y `2AD5` | Rangos de velocidad e inclinación |
-| `2AD9` Control Point | Órdenes. **Sin usar todavía** |
+| `2AD9` Control Point | Órdenes. Responde `80`, la orden y el resultado (`01` es correcto) |
 
-Órdenes de `2AD9`, confirmadas por otro proyecto en una SpaceWalk 5L y **sin comprobar en esta cinta**:
+Órdenes de `2AD9`. Están confirmadas por otro proyecto en una SpaceWalk 5L con el mismo firmware y las mismas funciones que esta cinta:
 
 | Bytes | Orden |
 |---|---|
@@ -127,7 +129,18 @@ La cinta usa **FTMS** (Fitness Machine Service, `0x1826`), el estándar para má
 | `02` + velocidad | uint16 little-endian, en 0,01 km/h. `02 2C 01` son 3,0 km/h |
 | `03` + inclinación | int16 little-endian, en 0,1 % |
 
-Hay además un canal propio de Urevo, el servicio `FFF0`. Cambia de un modelo a otro y solo haría falta si los pasos no llegan por FTMS.
+Ficha de la cinta real:
+
+```
+Modelo: URTM051
+Firmware: V90.08.15
+Funciones (2acc): 5c 16 00 00 03 00 00 00
+Velocidad: 1,0 a 6,0 km/h, pasos de 0,1
+Inclinación: 0,0 a 14,0 %, pasos de 1,0
+Servicios: 1826, 180a, fff0, fee0
+```
+
+Hay además dos canales propios de Urevo, `FFF0` y `FEE0`. La web no escribe nada en ellos. Solo harían falta si los pasos no llegan por FTMS.
 
 ## Privacidad
 
@@ -138,14 +151,22 @@ No hay servidor, cuentas ni analítica. El peso, el plan y el historial se guard
 - Ten siempre el mando a mano. Si se corta el Bluetooth, la cinta puede seguir en marcha.
 - La pausa automática no es inmediata. Para la cinta antes de bajarte.
 - Baja el ritmo o para si te mareas, te duele el pecho o te falta el aire más de lo normal, y consúltalo con un médico.
-- Cuando se añada el control: que la web no arranque nunca la banda sola, que respete `LIMIT`, que cambie poco a poco y que parar tenga prioridad sobre todo lo demás.
+- Prueba cada novedad sin nadie encima.
+
+Lo que garantiza el código, y no debe perderse al cambiarlo:
+
+- **Parar adelanta a todo**: anula las órdenes en espera, insiste hasta tres veces y se fía de la velocidad que marca la cinta, no de su respuesta. Si no obedece, lo avisa.
+- **Nunca arranca sola.** Arrancar pide dos toques, y solo se desbloquea cuando Parar ha funcionado al menos una vez.
+- **No manda velocidad ni inclinación con la banda quieta** ni con datos de hace más de 3,5 segundos.
+- **Cambia la velocidad en pasos de 0,5 km/h como máximo.**
+- **Respeta el mando**: en automático manda una vez por tramo y no corrige lo que cambies a mano.
+- **Tras un corte de Bluetooth no repite nada**: solo vuelve a pedir el control.
 
 ## Pendiente
 
-- [ ] Probar con la cinta real y guardar su ficha (Ajustes, Copiar ficha)
+- [x] Conectar con la cinta real y guardar su ficha
+- [ ] Probar el control con la cinta real
 - [ ] Comprobar si los pasos llegan por FTMS
-- [ ] Control: parar, pausar, velocidad e inclinación
-- [ ] Cambios automáticos en los entrenos y las rutas
 
 ## Fuentes
 
