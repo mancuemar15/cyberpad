@@ -19,8 +19,8 @@ Es un proyecto personal. No tiene relación con UREVO.
 |---|---|
 | Conectar y leer la ficha | Hecho y comprobado con la cinta real, desde un iPhone |
 | Plan, rutas, modo trabajar y vista previa | Hecho |
-| Controlar la cinta: parar, pausar, arrancar, velocidad e inclinación | Hecho. Probado con una cinta simulada, **pendiente de probar con la real** |
-| Cambios automáticos en entrenos y rutas | Hecho, con la misma salvedad |
+| Controlar la cinta: parar, pausar, arrancar, velocidad e inclinación | Hecho y funcionando con la cinta real |
+| Cambios automáticos en entrenos y rutas | Hecho. Probado con una cinta simulada, pendiente de una sesión real completa |
 
 ## Cómo se usa
 
@@ -34,8 +34,9 @@ Es un proyecto personal. No tiene relación con UREVO.
    | Windows o Mac | Chrome o Edge |
 
 3. Pulsa **Conectar** y elige la cinta, que suele anunciarse como `URTM051`.
-4. La primera vez, arranca la cinta con el mando, sin nadie encima, y pulsa **Parar** en la web. Cuando la cinta obedece se desbloquean **Arrancar** y los **cambios automáticos**.
-5. Pulsa **Empezar** y sigue lo que indique la pantalla.
+4. Pulsa **Empezar**, arranca la cinta con dos toques en **Arrancar** y sigue lo que indique la pantalla. Con **Cambios automáticos**, la cinta ajusta sola cada tramo.
+
+Si recargas la página a mitad de una sesión, la sesión sigue donde estaba y la web intenta reconectar sola. Si el navegador no lo permite, pulsa **Conectar**.
 
 También funciona sin conectar: el cronómetro y los avisos van igual, y la distancia y las calorías se calculan con lo previsto en cada tramo.
 
@@ -43,10 +44,10 @@ También funciona sin conectar: el cronómetro y los avisos van igual, y la dist
 
 | Pestaña | Qué hace |
 |---|---|
-| **Hoy** | La sesión que toca. Dentro, la vista previa y el resto del plan |
+| **Hoy** | La sesión que toca. Dentro, la vista previa, el resto del plan y el historial por días |
 | **Rutas** | Subidas reales por etapas y retos |
 | **Trabajar** | Tarea, cuesta y duración |
-| **Ajustes** | Peso, avisos, pegar un entreno, ficha de la cinta y demo |
+| **Ajustes** | Peso, avisos, pegar un entreno, copia de los datos, ficha de la cinta y demo |
 
 ## Cómo decide los entrenos
 
@@ -84,6 +85,7 @@ El código va por bloques, señalados con comentarios:
 | Bluetooth: identificadores | Servicios y filtros de búsqueda |
 | Datos de la cinta | `decode()`: traduce cada mensaje |
 | Pantalla y Conexión | Datos en directo, reconexión y ficha |
+| Registro por días | `ledger()` suma lo nuevo de cada mensaje a los totales del día |
 | Órdenes a la cinta | `order()` manda y espera respuesta, `halt()` para, `start()` arranca y `want()` lleva la banda a una velocidad y una cuesta |
 | Demo | Fabrica mensajes falsos que pasan por `decode()` |
 | Entrenos, entre `/*PLAN*/` y `/*FIN*/` | Lógica pura, sin tocar la página: sesiones, rutas, MET, calorías y `parse()` |
@@ -142,9 +144,25 @@ Servicios: 1826, 180a, fff0, fee0
 
 Hay además dos canales propios de Urevo, `FFF0` y `FEE0`. La web no escribe nada en ellos. Solo harían falta si los pasos no llegan por FTMS.
 
+## Datos guardados
+
+Todo está en `localStorage`, clave `cyberpad.plan`:
+
+| Campo | Contenido |
+|---|---|
+| `days` | Totales por día: segundos, km, pasos, subida y kcal |
+| `belt` | Últimos contadores vistos de la cinta |
+| `run` | Sesión en marcha, para recuperarla al recargar |
+| `log` | Sesiones terminadas y cómo fueron |
+| Resto | Avance del plan, ajuste de dureza, peso y preferencias |
+
+La cinta pone sus contadores a cero al pararse, así que la web no los muestra tal cual. `ledger()` compara cada mensaje con `belt` y suma la diferencia al día. Si la banda siguió en marcha durante una recarga o un corte, al volver se suma también lo que faltaba. Una sesión hecha sin cinta conectada se apunta con lo previsto en cada tramo.
+
+En Ajustes se pueden copiar los datos y recuperarlos en otro aparato, pegándolos en el mismo cuadro que los entrenos.
+
 ## Privacidad
 
-No hay servidor, cuentas ni analítica. El peso, el plan y el historial se guardan solo en el navegador, así que se pierden si se borran sus datos y no pasan de un aparato a otro. Lo único externo que se carga son las fuentes de Google Fonts.
+No hay servidor, cuentas ni analítica. El peso, el plan y el historial se guardan solo en el navegador, así que se pierden si se borran sus datos y no pasan solos de un aparato a otro. Lo único externo que se carga son las fuentes de Google Fonts.
 
 ## Seguridad
 
@@ -156,7 +174,7 @@ No hay servidor, cuentas ni analítica. El peso, el plan y el historial se guard
 Lo que garantiza el código, y no debe perderse al cambiarlo:
 
 - **Parar adelanta a todo**: anula las órdenes en espera, insiste hasta tres veces y se fía de la velocidad que marca la cinta, no de su respuesta. Si no obedece, lo avisa.
-- **Nunca arranca sola.** Arrancar pide dos toques, y solo se desbloquea cuando Parar ha funcionado al menos una vez.
+- **Nunca arranca sola.** Arrancar pide siempre dos toques seguidos.
 - **No manda velocidad ni inclinación con la banda quieta** ni con datos de hace más de 3,5 segundos.
 - **Cambia la velocidad en pasos de 0,5 km/h como máximo.**
 - **Respeta el mando**: en automático manda una vez por tramo y no corrige lo que cambies a mano.
@@ -165,7 +183,8 @@ Lo que garantiza el código, y no debe perderse al cambiarlo:
 ## Pendiente
 
 - [x] Conectar con la cinta real y guardar su ficha
-- [ ] Probar el control con la cinta real
+- [x] Probar el control con la cinta real
+- [ ] Completar un entreno con cambios automáticos
 - [ ] Comprobar si los pasos llegan por FTMS
 
 ## Fuentes

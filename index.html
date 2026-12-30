@@ -27,7 +27,7 @@ header{background:var(--hot);color:var(--on);overflow:hidden}header .w{padding-b
 #msg:empty{display:none}#msg{font-size:15px}
 .speed{display:flex;align-items:baseline;gap:10px;margin-top:10px;font-weight:600;font-size:20px}#kmh{font-size:clamp(88px,28vw,170px);line-height:.85}
 .top{display:flex;align-items:flex-end;gap:18px}.top .speed{flex:0 0 auto}#pad{display:block;flex:1 1 90px;max-width:300px;height:auto;overflow:visible}
-#stats,#burn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 2px}#stats dt,#burn dt{font-size:14px}#stats dd,#burn dd{margin:0;font-size:28px}
+#stats,#burn{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 2px}#stats dt,#burn dt{font-size:14px}#stats dd,#burn dd{margin:0;font-size:28px}
 #target{display:flex;gap:32px;margin-top:10px;font-size:clamp(72px,22vw,140px);line-height:.95}#target small{display:block;margin-top:6px;font:600 17px "Instrument Sans",system-ui,sans-serif}
 #left{font-size:40px}#cue{font-weight:600}
 #lost{background:var(--on);color:#fff;font-weight:600}#lost .w{padding-block:14px}
@@ -39,9 +39,10 @@ main{padding-top:22px}#kick{margin:0;color:var(--soft)}#tgo{width:100%;min-heigh
 #mark{position:absolute;inset-block:0;width:3px;margin-left:-1px;background:light-dark(#b92b06,#fff)}
 #hill{display:block;width:100%;height:64px;margin-top:4px}#hp{fill:var(--ink)}
 #look{display:flex;gap:16px;align-items:center;margin-top:8px;min-height:78px}#look p{margin:0}#mini{flex:0 0 112px;overflow:visible}#pvt{font-size:18px}
-#scrub{width:100%;height:44px;margin:0;accent-color:var(--hot)}#burn{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin-top:14px!important}
+#scrub{width:100%;height:44px;margin:0;accent-color:var(--hot)}#burn{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}#burn .big{grid-column:1/-1}#burn .big dd{font-size:clamp(72px,22vw,120px);line-height:.95}
+.run #bars{height:60px}.run h1{font-size:26px}.run #prof{margin-top:10px}.run main{padding-top:14px}
 /* listas */
-ul{margin:0;padding:0;list-style:none}#legs li,.rows button{display:flex;gap:12px;justify-content:space-between;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid var(--line)}
+ul{margin:0;padding:0;list-style:none}#legs li,#hist li,.rows button{display:flex;gap:12px;justify-content:space-between;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid var(--line)}
 .rows button{background:none;color:inherit;border-radius:0;min-height:52px;font-weight:400;text-align:start}.rows button>span:first-child{flex:1}.rows .on{font-weight:600;color:light-dark(#b92b06,#ff7a56)}
 .rows small{display:block;font-size:14px;color:var(--soft)}
 .spark{display:flex;align-items:flex-end;gap:1px;flex:0 0 84px;height:26px}.spark i{background:var(--hot)}
@@ -77,13 +78,14 @@ nav button{min-height:60px;padding:0;background:none;color:var(--soft);border-ra
       </g>
       <text id="pct" x="328" y="70" text-anchor="end" font-size="40" font-weight="600" fill="#120d0b"></text>
     </svg></div>
-    <dl id="stats">
-      <div><dt>Tiempo</dt><dd id="s" class="num">–</dd></div>
-      <div><dt>Km</dt><dd id="m" class="num">–</dd></div>
-      <div><dt>Pasos</dt><dd id="steps" class="num">–</dd></div>
-      <div><dt>Kcal cinta</dt><dd id="kcal" class="num">–</dd></div>
-    </dl>
   </div>
+
+  <dl id="stats" hidden>
+    <div><dt>Pasos hoy</dt><dd id="ds" class="num"></dd></div>
+    <div><dt>Km</dt><dd id="dk" class="num"></dd></div>
+    <div><dt>Min</dt><dd id="dm" class="num"></dd></div>
+    <div><dt>Kcal</dt><dd id="dc" class="num"></dd></div>
+  </dl>
 
   <div id="now" hidden>
     <div id="target" class="num"><span><b id="gk"></b> <small>km/h</small></span><span><b id="gi"></b> <small>% cuesta</small></span></div>
@@ -122,11 +124,12 @@ nav button{min-height:60px;padding:0;background:none;color:var(--soft);border-ra
         <h3>Tramos</h3><ul id="legs"></ul>
       </details>
       <details id="planbox"><summary>Hacer otra sesión del plan</summary><p class="soft">Semana tipo: tres días seguidos, descanso, dos días y descanso. No juntes las cuestas y los intervalos.</p><div id="plan" class="rows"></div></details>
+      <details id="histbox"><summary>Historial</summary><ul id="hist"></ul></details>
       <p id="week"></p><p id="peakline" class="soft"></p>
     </div>
 
     <div id="doing" hidden>
-      <dl id="burn"><div><dt>Km</dt><dd id="bk" class="num"></dd></div><div><dt>Subida (m)</dt><dd id="bu" class="num"></dd></div><div id="bkc"><dt>Kcal estimadas</dt><dd id="bc" class="num"></dd></div></dl>
+      <dl id="burn"><div class="big"><dt>Pasos</dt><dd id="bs" class="num"></dd></div><div><dt>Km</dt><dd id="bk" class="num"></dd></div><div><dt>Subida (m)</dt><dd id="bu" class="num"></dd></div><div id="bkc"><dt>Kcal estimadas</dt><dd id="bc" class="num"></dd></div></dl>
       <p id="real" class="soft"></p>
       <div class="btns"><button id="hold" class="hot">Pausa</button><button id="skip" class="line">Siguiente tramo</button><button id="end" class="link">Terminar</button></div>
       <p id="pnote" class="soft"></p>
@@ -148,9 +151,11 @@ nav button{min-height:60px;padding:0;background:none;color:var(--soft);border-ra
     <div class="btns"><input id="kg" type="number" inputmode="decimal" min="35" max="250" step="0.5" aria-label="Tu peso en kilos"><span>kg</span></div>
     <h2>Avisos</h2>
     <div class="btns"><button id="snd" class="line"></button><button id="bip" class="line"></button></div>
-    <h2>Pegar un entreno</h2><p class="soft">Pídele a Claude un entreno para esta web y pega aquí el código.</p>
-    <textarea id="code" aria-label="Código del entreno" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+    <h2>Pegar un entreno o una copia</h2><p class="soft">Pídele a Claude un entreno para esta web y pega aquí el código.</p>
+    <textarea id="code" aria-label="Código del entreno o copia de tus datos" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
     <div class="btns"><button id="load" class="line">Cargar</button><span id="codemsg" role="status"></span></div>
+    <h2>Tus datos</h2><p class="soft">El plan, el historial y tu peso se guardan en este navegador. Haz una copia de vez en cuando y guárdala en Notas. Para recuperarla, pégala en el cuadro de arriba y pulsa Cargar.</p>
+    <div class="btns"><button id="backup" class="line">Copiar mis datos</button></div>
     <h2>Ficha de tu cinta</h2><p class="soft">Se rellena al conectar. No incluye el número de serie.</p>
     <pre id="card">Aún sin datos.</pre>
     <div class="btns"><button id="copy" class="hot" hidden>Copiar ficha</button><button id="demo" class="line">Ver demo</button></div>
@@ -224,6 +229,7 @@ const hex = v => [...new Uint8Array(v.buffer, v.byteOffset, v.byteLength)].map(b
 const $ = id => document.getElementById(id);
 const say = t => { $('msg').textContent = t; };
 const dec = (x, n) => x.toLocaleString('es-ES', { minimumFractionDigits: n, maximumFractionDigits: n });
+const num = x => Math.round(x).toLocaleString('es-ES', { useGrouping: 'always' });
 const clock = s => {
   const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, r = String(s % 60).padStart(2, '0');
   return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`;
@@ -232,10 +238,6 @@ let live = {}, card = {}, lastPacket = 0, run = null;
 function draw() {
   const show = (id, x, f) => { $(id).textContent = x === undefined ? '–' : f(x); };
   show('kmh', live.kmh, x => dec(x, 1));
-  show('s', live.s, clock);
-  show('m', live.m, x => dec(x / 1000, 2));
-  show('kcal', live.kcal, x => dec(x, 0));
-  show('steps', live.steps || undefined, x => dec(x, 0));  // 0 = la cinta no los envía, o aún no hay
   const inc = live.inc || 0;
   $('tilt').setAttribute('transform', `rotate(${-Math.atan(inc / 100) * 180 / Math.PI} 14 94)`);
   $('pct').setAttribute('y', 68 - inc * 3.1);
@@ -248,6 +250,7 @@ function status() {
   $('st').textContent = demo ? 'Demo, datos inventados' : linked ? 'Cinta conectada' : wanted ? 'Conectando…' : 'Cinta sin conectar';
   $('go').textContent = wanted || demo ? 'Desconectar' : 'Conectar';
   $('live').hidden = !(linked || demo) || !!run;
+  drawDay();
 }
 function drawCard() {
   const rows = Object.entries(card).map(([k, x]) => `${k}: ${x}`);
@@ -267,7 +270,33 @@ function packet(v) {
   lastPacket = Date.now();
   Object.assign(live, decode(v));
   card[live.kmh > 0 ? 'Mensaje en marcha (2acd)' : 'Mensaje parada (2acd)'] = hex(v);
+  if (!demo) ledger();
   draw(); drawCard(); drawCtl();
+}
+
+// ---------- Registro por días ----------
+// La cinta pone sus contadores a cero al pararse o apagarse. Aquí se suma solo lo nuevo de cada mensaje, y lo último visto
+// se guarda: así, al recargar o tras un corte, también cuenta lo que se caminó mientras no había conexión.
+const dayKey = (d = new Date()) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-');
+const EMPTY = { s: 0, km: 0, steps: 0, up: 0, k: 0 };
+function addDay(x, sign = 1, key = dayKey()) {
+  const o = me.days[key] = { ...EMPTY, ...me.days[key] };
+  for (const f in EMPTY) o[f] = Math.max(0, o[f] + sign * (x[f] || 0));
+}
+function ledger() {
+  const now = { s: live.s || 0, m: live.m || 0, n: live.steps || 0, c: live.kcal || 0, at: Date.now() }, b = me.belt, on = live.kmh > 0;
+  const same = b && now.at - b.at < 12 * 36e5 && now.s >= b.s && now.m >= b.m && now.n >= b.n;   // los contadores siguen donde estaban
+  const from = same ? b : on ? { s: 0, m: 0, n: 0, c: 0 } : now;    // si empezaron de cero, todo es nuevo; si está quieta, solo se toma nota
+  const sec = now.s - from.s, m = now.m - from.m, n = now.n - from.n, inc = live.inc || 0;
+  if (run && !run.over) { if (run.loose) { addDay(run.loose, -1); run.loose = null; } run.steps += n; run.counts ||= now.n > 0; }
+  addDay({ s: sec, km: m / 1000, steps: n, up: m * Math.sin(Math.atan(inc / 100)), k: me.kg ? kcalMin(live.kmh || 0, inc, me.kg) * sec / 60 : Math.max(0, now.c - from.c) });
+  me.belt = now;
+  if (now.at - savedAt > 4000) keep();
+}
+function drawDay() {
+  const o = me.days[dayKey()] || EMPTY;
+  $('stats').hidden = !!run || !(linked || o.s > 0);
+  $('ds').textContent = num(o.steps); $('dk').textContent = dec(o.km, 2); $('dm').textContent = dec(Math.floor(o.s / 60), 0); $('dc').textContent = dec(o.k, 0);
 }
 
 // ---------- Conexión ----------
@@ -280,7 +309,7 @@ async function awake() {
 document.addEventListener('visibilitychange', () => { if ((wanted || run) && !document.hidden) awake(); });
 
 async function open() {
-  const gatt = await device.gatt.connect();
+  const gatt = await Promise.race([device.gatt.connect(), wait(12000).then(() => { throw new Error('tiempo agotado'); })]);
   let ftms;
   try { ftms = await gatt.getPrimaryService(FTMS); }
   catch (e) { if (gatt.connected) e.noFtms = true; throw e; }
@@ -288,7 +317,7 @@ async function open() {
   const data = await ftms.getCharacteristic(U('2acd'));
   data.addEventListener('characteristicvaluechanged', e => packet(e.target.value));
   await data.startNotifications();
-  $('lost').hidden = $('all').hidden = linked = true; me.seen = true; keep();
+  $('lost').hidden = $('all').hidden = linked = true; me.seen = me.on = true; me.name = device.name || ''; keep();
   say(''); status();
   await takeControl(ftms);
   await profile(gatt, ftms);
@@ -356,7 +385,7 @@ async function dropped() {
 
 // ---------- Órdenes a la cinta (característica 2AD9) ----------
 // Reglas: Parar adelanta a todo; nunca se manda velocidad con la banda quieta; la velocidad sube y baja poco a poco;
-// arrancar exige dos toques y que antes se haya comprobado que Parar funciona; nada se repite solo tras un corte.
+// arrancar exige dos toques; nada se repite solo tras un corte.
 const RESULT = { 0: 'sin respuesta', 1: 'correcto', 2: 'no admitida', 3: 'valor no válido', 4: 'fallo', 5: 'sin permiso' };
 let cp = null, owned = false, cap = { ...LIMIT }, reply = null, chain = Promise.resolve();
 let turn = 0, halting = 0, starting = false, chasing = false, aim = {}, sentK = 0, sentAt = 0, trail = [];
@@ -404,7 +433,7 @@ async function halt(kind = 1) {
   if (!cp) return false;
   const counting = starting; starting = false;             // puede que la banda esté en la cuenta atrás
   turn++; aim = {}; reply?.done(0);
-  const id = halting = turn, was = live.kmh; drawCtl();
+  const id = halting = turn; drawCtl();
   const obeyed = () => linked && live.kmh === 0 && fresh();
   for (let i = 0; i < 3 && cp && id === halting; i++) {
     const from = live.kmh;
@@ -415,12 +444,11 @@ async function halt(kind = 1) {
   if (counting && id === halting && await until(() => live.kmh > 0 || id !== halting, 4000) && id === halting) { halting = 0; return halt(1); }
   if (id !== halting) return false;                        // otra pulsación de Parar tomó el relevo
   const done = obeyed(); halting = 0;
-  if (done && was > 0 && !me.stopOk) { me.stopOk = true; keep(); note('La cinta obedece. Ya puedes arrancarla desde aquí y activar los cambios automáticos.'); card2(); }
-  else note(done ? '' : 'LA CINTA NO SE HA PARADO. Usa el mando.');
+  note(done ? '' : 'LA CINTA NO SE HA PARADO. Usa el mando.');
   drawCtl(); return done;
 }
 async function start() {
-  if (!cp || !me.stopOk || starting || halting || live.kmh !== 0 || !fresh()) return;
+  if (!cp || starting || halting || live.kmh > 0) return;
   starting = true; const mine = turn; note('Arrancando. Colócate y espera a que se mueva.'); drawCtl();
   let ok = false;
   for (let i = 0; i < 2 && !ok && mine === turn; i++) { const n = await command([7]); if (n > 1) break; ok = await until(() => live.kmh > 0 || mine !== turn, 6000) && live.kmh > 0; }  // el primer arranque tras parar a veces no hace efecto
@@ -462,14 +490,12 @@ function drawCtl() {
   if (!on) { fit(); return; }
   if ($('ctlmsg').textContent && !halting && !starting && Date.now() - noteAt > 8000 && !/NO SE HA/.test($('ctlmsg').textContent)) note('');
   const recent = Date.now() - sentAt < 4000, k = aim.k ?? (recent ? sentK : live.kmh), i = aim.i ?? live.inc;
-  $('knobs').hidden = still0; $('halt').hidden = still0 && !starting; $('start').hidden = !still0 || starting || !me.stopOk;
+  $('knobs').hidden = still0; $('halt').hidden = still0 && !starting; $('start').hidden = live.kmh > 0 || starting || !!halting;
   $('ck').textContent = k === undefined ? '–' : dec(k, 1); $('ci').textContent = i === undefined ? '–' : `${dec(i, 0)} %`;
   $('kdn').disabled = !moving() || k <= cap.kmh[0]; $('kup').disabled = !moving() || k >= cap.kmh[1];
   $('idn').disabled = !moving() || i <= cap.inc[0]; $('iup').disabled = !moving() || i >= cap.inc[1];
   $('halt').textContent = halting ? 'Parando. Toca para insistir' : 'Parar';
   if (Date.now() - armed > 4000) $('start').textContent = 'Arrancar';
-  if (still0 && !me.stopOk && !$('ctlmsg').textContent) $('ctlmsg').textContent = 'Arranca la cinta con el mando y prueba aquí Parar. Cuando obedezca, podrás arrancarla desde la web.';
-  if (!still0 && /^Arranca la cinta con el mando/.test($('ctlmsg').textContent)) note('');
   fit();
 }
 function fit() { document.body.style.paddingBottom = `${$('dock').offsetHeight + 24}px`; }
@@ -505,8 +531,21 @@ async function connect(any) {
   } finally { busy = false; }
   if (wanted && device && !device.gatt.connected) dropped();
 }
+// Al recargar, si el navegador recuerda la cinta, vuelve a conectar sin preguntar. Conectar no mueve la banda.
+async function again() {
+  const hint = () => { if (run && !wanted) say('Sesión recuperada. Pulsa Conectar para seguir con la cinta.'); };
+  if (!me.on || busy || wanted || demo) return hint();
+  try {
+    const known = await navigator.bluetooth.getDevices(), d = known.find(x => x.name === me.name) || (known.length === 1 ? known[0] : null);
+    if (!d || busy || wanted) return hint();
+    device = d; d.addEventListener('gattserverdisconnected', dropped);
+    wanted = busy = true; status();
+    const ok = await tryOpen(2, 'Reconectando.'); busy = false;
+    if (ok && wanted && !device.gatt.connected) dropped(); else if (!ok && wanted) { finish('Pulsa Conectar para seguir.'); hint(); }
+  } catch { busy = false; hint(); }                        // navegador sin getDevices
+}
 $('go').onclick = () => {
-  if (demo) $('demo').click(); else if (wanted) { $('lost').hidden = true; finish(live.kmh > 0 ? 'Desconectada. La cinta sigue en marcha: contrólala con el mando.' : ''); } else connect(false);
+  if (demo) $('demo').click(); else if (wanted) { me.on = false; keep(); $('lost').hidden = true; finish(live.kmh > 0 ? 'Desconectada. La cinta sigue en marcha: contrólala con el mando.' : ''); } else connect(false);
 };
 $('all').onclick = () => { if (!wanted) connect(true); };
 $('copy').onclick = async () => {
@@ -515,8 +554,7 @@ $('copy').onclick = async () => {
   setTimeout(() => { $('copy').textContent = 'Copiar ficha'; }, 2000);
 };
 setInterval(() => {
-  if (wanted && !busy && lastPacket && Date.now() - lastPacket > 6000) say('La cinta no envía datos. Arráncala con el mando.');
-  else if (wanted && !busy && live.kmh > 0) say('');
+  if (linked && !busy) say(live.kmh > 0 && Date.now() - lastPacket > 6000 ? 'La cinta ha dejado de enviar datos. Si no responde, usa el mando.' : '');
   drawCtl();
 }, 1000);
 
@@ -656,9 +694,21 @@ function parse(text) {
 }
 /*FIN*/
 const KEY = 'cyberpad.plan';
-let me = { i: 0, off: 0, seed: 7, snd: true, log: [], kg: 0, d: 0, min: 30, g: 0, bip: false, r: 'c1', pace: 1, stopOk: false, auto: false };
+let me = { i: 0, off: 0, seed: 7, snd: true, log: [], kg: 0, d: 0, min: 30, g: 0, bip: false, r: 'c1', pace: 1, auto: false, days: null, belt: null, on: false, name: '' };
+let savedAt = 0;
 try { me = { ...me, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
+if (!me.days) { me.days = {}; for (const x of me.log) addDay({ s: x.s, km: x.km, up: x.up, k: x.k, steps: x.steps }, 1, dayKey(new Date(x.d))); }   // historial anterior al registro por días
+const keep = () => { savedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify({ ...me, run })); } catch {} };
+if (me.run?.work?.t) {                                     // había una sesión en marcha al recargar
+  run = { ...me.run, seg: -1, still: 0, since: 0 };
+  const gap = Date.now() - run.last;
+  if (gap > 3 * 36e5) run.over = true;                     // se quedó abierta: solo falta valorarla
+  else if (gap > 5 * 6e4) run.paused = true;
+  if (gap > 5 * 6e4 || run.paused || run.idle) run.last = Date.now();
+}
+delete me.run; keep();
+addEventListener('pagehide', () => keep()); document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
+try { navigator.storage?.persist?.().catch(() => {}); } catch {}
 let view = me.i, custom = null, work, audio;
 let page = 'train', open1 = false;                         // pestaña y, en Rutas, si hay una abierta
 const goal = x => `${dec(x[1], 1)} km/h y ${x[2]} %`;
@@ -668,9 +718,9 @@ function card2() {
   const desk = page === 'desk', route = page === 'route', plan = page === 'train' && !custom, hide = (id, x) => { $(id).hidden = x; };
   work = run ? run.work : custom && page === 'train' ? custom : desk ? buildDesk(me.d, me.min, me.g) : route ? buildRoute(me.r, me.pace, me.off) : build(view, me.off, me.seed);
   hide('list', !!run || !route || open1); hide('more', !!run || page !== 'more'); hide('session', !run && (page === 'more' || route && !open1));
-  hide('tabs', !!run); fit(); hide('now', !run || !!run.over); hide('idle', !!run); hide('doing', !run || !!run.over); hide('rate', !run?.over); hide('fix', !run || !!run.over);
-  hide('autobox', !(linked && cp) || !!run?.over); $('auto').disabled = !me.stopOk; $('auto').textContent = `Cambios automáticos: ${me.auto && me.stopOk ? 'sí' : 'no'}`;
-  $('autop').textContent = !me.stopOk ? 'Para activarlos, comprueba antes que el botón Parar funciona.' : me.auto ? 'La cinta cambia sola de velocidad y cuesta en cada tramo.' : 'Los cambios los haces tú, aquí abajo o con el mando.';
+  document.body.classList.toggle('run', !!run && !run.over); hide('tabs', !!run); fit(); hide('now', !run || !!run.over); hide('idle', !!run); hide('doing', !run || !!run.over); hide('rate', !run?.over); hide('fix', !run || !!run.over);
+  hide('autobox', !(linked && cp) || !!run?.over); $('auto').textContent = `Cambios automáticos: ${me.auto ? 'sí' : 'no'}`;
+  $('autop').textContent = me.auto ? 'La cinta cambia sola de velocidad y cuesta en cada tramo.' : 'Los cambios los haces tú, aquí abajo o con el mando.';
   if (run) $('doing').append($('autobox')); else $('tgo').after($('autobox'));
   $('pnote').textContent = linked && cp ? 'Pausa detiene también la cinta.' : 'Pausa solo detiene el cronómetro. La cinta se para con el mando.';
   hide('pick', !!run); hide('pace', !route || !work.real); hide('kind', !desk); hide('deskbox', !desk); hide('planbox', !plan); hide('week', desk || route); hide('peakline', desk || route);
@@ -697,9 +747,11 @@ function card2() {
   $('legs').replaceChildren(...work.t.map(x => row('li', `${dec(x[0], x[0] % 1 ? 1 : 0)} min a ${goal(x)}`, effort(x)[0])));
 
   const mon = new Date(); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - (mon.getDay() + 6) % 7);
-  const wk = me.log.filter(x => x.d >= mon.getTime()), add = k => wk.reduce((a, x) => a + (x[k] || 0), 0);
-  $('week').textContent = wk.length ? `Esta semana: ${dec(add('s') / 60, 0)} min, ${dec(add('km'), 1)} km, ${dec(add('up'), 0)} m de subida${add('k') ? ` y unas ${dec(add('k'), 0)} kcal` : ''}.` : me.kg ? '' : 'Pon tu peso en Ajustes para ver las calorías.';
-  $('peakline').textContent = summit(me.log.reduce((a, x) => a + (x.up || 0), 0));
+  const days = Object.entries(me.days).filter(x => x[1].s >= 30).sort((a, b) => a[0] < b[0] ? 1 : -1), wk = days.filter(x => x[0] >= dayKey(mon)), add = k => wk.reduce((a, x) => a + (x[1][k] || 0), 0);
+  $('week').textContent = wk.length ? `Esta semana: ${add('steps') ? `${num(add('steps'))} pasos, ` : ''}${dec(add('s') / 60, 0)} min, ${dec(add('km'), 1)} km, ${dec(add('up'), 0)}\u00a0m de subida${add('k') ? ` y unas ${num(add('k'))}\u00a0kcal` : ''}.` : me.kg ? '' : 'Pon tu peso en Ajustes para ver las calorías.';
+  $('peakline').textContent = summit(days.reduce((a, x) => a + (x[1].up || 0), 0));
+  hide('histbox', !plan || !days.length);
+  $('hist').replaceChildren(...days.slice(0, 30).map(([k, o]) => row('li', new Date(`${k}T12:00`).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }), `${o.steps ? `${num(o.steps)} pasos, ` : ''}${dec(o.km, 1)} km, ${dec(o.s / 60, 0)} min${o.k ? `, ${num(o.k)} kcal` : ''}`)));
 
   const item = (name, sub, t, slope, on, go) => { const b = document.createElement('button'), a = document.createElement('span'), k = document.createElement('span'); a.append(name, Object.assign(document.createElement('small'), { textContent: sub })); k.className = 'spark'; k.append(...bars(t, slope)); b.append(a, k); b.classList.toggle('on', on); b.onclick = () => { go(); card2(); scrollTo(0, 0); }; return b; };
   const title = text => Object.assign(document.createElement('h3'), { textContent: text }), info = t => `${dec(total(t), 0)} min, ${level(t).toLowerCase()}`;
@@ -746,8 +798,8 @@ function speak(text) {
 }
 function begin(el = 0) {
   try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
-  run = { work, el, sec: 0, km: 0, up: 0, kcal: 0, last: Date.now(), seg: -1, warned: -1, custom: !!custom, i: view, paused: false };
-  $('all').hidden = true; awake(); card2(); tick(); scrollTo(0, 0);
+  run = { work, el, sec: 0, km: 0, up: 0, kcal: 0, steps: 0, counts: false, loose: null, last: Date.now(), seg: -1, warned: -1, custom: !!custom, i: view, paused: false };
+  $('all').hidden = true; awake(); card2(); tick(); keep(); scrollTo(0, 0);
 }
 function tick() {
   if (!run || run.over) return;
@@ -755,16 +807,19 @@ function tick() {
   if (!belt0) run.still = 0; else run.still ||= now;
   const waiting = belt0 && (run.el < 1 || now - run.still > 3000);   // la cinta está parada: el cronómetro espera
   const t = run.work.t, dt = run.paused || waiting ? 0 : Math.min((now - run.last) / 1000, total(run.work.t) * 60 - run.el); let i = 0, start = 0;
-  run.el += dt; run.sec += dt; run.last = now;
+  run.el += dt; run.sec += dt; run.last = now; run.idle = waiting;
   while (i < t.length && run.el >= start + t[i][0] * 60) start += t[i++][0] * 60;
   { // se cuenta con lo que marca la cinta; sin conexión, con lo que toca en el tramo
     const real = wanted && live.kmh > 0 && now - lastPacket < 6000, y = t[Math.min(i, t.length - 1)], k = real ? live.kmh : y[1], c = real ? live.inc ?? y[2] : y[2];
-    run.km += k * dt / 3600; run.up += k * dt / 3.6 * Math.sin(Math.atan(c / 100)); if (me.kg) run.kcal += kcalMin(k, c, me.kg) * dt / 60;
+    const d = { s: dt, km: k * dt / 3600, up: k * dt / 3.6 * Math.sin(Math.atan(c / 100)), k: me.kg ? kcalMin(k, c, me.kg) * dt / 60 : 0 };
+    run.km += d.km; run.up += d.up; run.kcal += d.k;
+    if (!wanted && dt) { addDay(d); run.loose = { ...EMPTY, ...run.loose }; for (const f in d) run.loose[f] += d[f]; }   // sin cinta conectada, el día se apunta con lo previsto
+    if (now - savedAt > 4000) keep();
   }
   if (i >= t.length) return finishRun();
   // Cambios automáticos: una orden por tramo, con la banda ya en marcha. Si luego cambias algo a mano, se respeta.
   if (belt0) { run.done = -1; run.since = 0; } else if (live.kmh > 0) run.since ||= now;
-  if (me.auto && me.stopOk && !run.paused && moving() && now - run.since > 2500 && run.done !== i) { run.done = i; run.at = now; want(t[i][1], t[i][2]); }
+  if (me.auto && !run.paused && moving() && now - run.since > 2500 && run.done !== i) { run.done = i; run.at = now; want(t[i][1], t[i][2]); }
   const x = t[i], left = Math.ceil(start + x[0] * 60 - run.el), nx = t[i + 1];
   if (i !== run.seg) {
     run.seg = i; speak(`Ahora, ${goal(x)}`);
@@ -775,26 +830,29 @@ function tick() {
   $('mark').style.left = `${run.el / 60 / total(t) * 100}%`;
   $('left').textContent = clock(left);
   $('next').textContent = nx ? `y luego ${goal(nx)}` : 'y terminas';
-  $('bk').textContent = dec(run.km, 2); $('bu').textContent = dec(run.up, 0); $('bc').textContent = dec(run.kcal, 0); $('bkc').hidden = !me.kg;
-  $('real').textContent = wanted && live.kmh !== undefined ? `La cinta marca ${dec(live.kmh, 1)} km/h${live.inc === undefined ? '' : ` y ${dec(live.inc, 0)} %`}${live.steps ? `, ${dec(live.steps, 0)} pasos` : ''}.` : '';
+  $('bs').textContent = run.counts ? num(run.steps) : '–'; $('bk').textContent = dec(run.km, 2); $('bu').textContent = dec(run.up, 0); $('bc').textContent = dec(run.kcal, 0); $('bkc').hidden = !me.kg;
+  $('real').textContent = wanted && live.kmh !== undefined ? `La cinta marca ${dec(live.kmh, 1)} km/h${live.inc === undefined ? '' : ` y ${dec(live.inc, 0)} %`}.` : '';
   $('hold').textContent = run.paused ? 'Seguir' : 'Pausa';
   const off = [];
   if (wanted && live.kmh > 0 && now - lastPacket < 6000) {
     if (Math.abs(live.kmh - x[1]) > .25) off.push(`${live.kmh < x[1] ? 'sube' : 'baja'} a ${dec(x[1], 1)} km/h`);
     if (live.inc !== undefined && Math.abs(live.inc - x[2]) > .6) off.push(`${live.inc < x[2] ? 'sube' : 'baja'} la cuesta al ${x[2]} %`);
   }
-  $('fix').textContent = run.paused ? 'En pausa.' : waiting ? (me.stopOk && cp ? 'Arranca la cinta y sigo contando.' : 'Arranca la cinta con el mando y sigo contando.') : !off.length ? '' : me.auto && me.stopOk && cp ? (now - run.at < 25000 ? `Ajustando a ${goal(x)}…` : 'Has cambiado el ritmo. Lo respeto hasta el próximo tramo.') : `${cp ? 'Cambia' : 'Con el mando'}: ${off.join(' y ')}.`;
+  $('fix').textContent = run.paused ? 'En pausa.' : waiting ? (cp ? 'Arranca la cinta y sigo contando.' : 'Arranca la cinta con el mando y sigo contando.') : !off.length ? '' : me.auto && cp ? (now - run.at < 25000 ? `Ajustando a ${goal(x)}…` : 'Has cambiado el ritmo. Lo respeto hasta el próximo tramo.') : `${cp ? 'Cambia' : 'Con el mando'}: ${off.join(' y ')}.`;
 }
 setInterval(tick, 500);
 const half = () => run.sec >= total(run.work.t) * 30;                         // con menos de la mitad, el plan no avanza
 const swaps = () => run.work.route && half() && [1, 3, 4].includes(me.i % 5);   // una ruta o un reto vale por la sesión dura o larga que tocaba
 const restDay = () => run.work.desk && run.sec >= 30 * 60 && me.i % 5 === 2;   // 30 min trabajando valen por la sesión suave
 function finishRun() {
-  const planned = total(run.work.t) * 60; run.over = true;
-  $('sum').textContent = `${run.sec >= planned * .9 ? 'Sesión completa' : 'Sesión acortada'}: ${clock(Math.round(run.sec))} caminando, ${dec(run.km, 2)} km, ${dec(run.up, 0)} m de subida${me.kg ? ` y unas ${dec(run.kcal, 0)} kcal` : ''}.${restDay() ? ' Cuenta como tu Paseo activo del plan.' : swaps() ? ` Cuenta como tu sesión de ${SESSIONS[me.i % 5].n} del plan.` : !run.work.desk && !half() ? ' Es menos de la mitad, así que esta sesión sigue pendiente.' : ''}${live.kmh > 0 && linked ? ' La cinta sigue en marcha: para cuando quieras.' : ''}`;
-  const desk = !!run.work.desk; $('ask').hidden = $('rpe').hidden = desk; $('saved').hidden = !desk;
+  const planned = total(run.work.t) * 60; run.over = true; showSum(planned);
   if (run.el >= planned) speak('Entreno terminado. Buen trabajo.');
-  card2(); $('kick').textContent = 'Terminado'; $('mark').hidden = true; scrollTo(0, 0);
+  keep(); scrollTo(0, 0);
+}
+function showSum(planned = total(run.work.t) * 60) {
+  $('sum').textContent = `${run.sec >= planned * .9 ? 'Sesión completa' : 'Sesión acortada'}: ${clock(Math.round(run.sec))} caminando, ${run.counts ? `${num(run.steps)} pasos, ` : ''}${dec(run.km, 2)} km, ${dec(run.up, 0)} m de subida${me.kg ? ` y unas ${dec(run.kcal, 0)} kcal` : ''}.${restDay() ? ' Cuenta como tu Paseo activo del plan.' : swaps() ? ` Cuenta como tu sesión de ${SESSIONS[me.i % 5].n} del plan.` : !run.work.desk && !half() ? ' Es menos de la mitad, así que esta sesión sigue pendiente.' : ''}${live.kmh > 0 && linked ? ' La cinta sigue en marcha: para cuando quieras.' : ''}`;
+  const desk = !!run.work.desk; $('ask').hidden = $('rpe').hidden = desk; $('saved').hidden = !desk;
+  card2(); $('kick').textContent = 'Terminado'; $('mark').hidden = true;
 }
 $('tgo').onclick = () => begin();
 $('scrub').oninput = () => { if (film) stopPlay(); peek(Number($('scrub').value)); };
@@ -810,21 +868,33 @@ document.querySelectorAll('[data-r]').forEach(b => { b.onclick = () => {
   const r = b.dataset.r;
   if (r !== 'x') {
     if (half() && !run.work.real) me.off = clamp(me.off + Number(r), [-3, 2]);
-    me.log = [...me.log, { d: Date.now(), n: run.work.n, s: Math.round(run.sec), km: run.km, up: Math.round(run.up), k: Math.round(run.kcal), r: Number(r), id: run.work.id, desk: !!run.work.desk, ok: half(), hard: !run.work.desk && half() && tough(run.work.t) >= 65 }].slice(-300);
+    me.log = [...me.log, { d: Date.now(), n: run.work.n, s: Math.round(run.sec), km: run.km, up: Math.round(run.up), steps: Math.round(run.steps), k: Math.round(run.kcal), r: Number(r), id: run.work.id, desk: !!run.work.desk, ok: half(), hard: !run.work.desk && half() && tough(run.work.t) >= 65 }].slice(-300);
     if (restDay()) me.i++;
     else if (swaps() || half() && !run.custom && !run.work.desk && !run.work.route && run.i === me.i) { me.i++; if (me.i >= 20) { me.i = 0; me.seed++; me.off = clamp(me.off + 1, [-3, 2]); } }
-    keep();
-  }
-  run = null; custom = null; open1 = false; view = me.i; page = 'train'; card2(); scrollTo(0, 0);
+  } else if (run.loose) addDay(run.loose, -1);
+  run = null; keep(); custom = null; open1 = false; view = me.i; page = 'train'; card2(); scrollTo(0, 0);
 }; });
 $('reroute').onclick = () => { me.seed = Math.floor(Math.random() * 1e6); keep(); card2(); };
 $('back').onclick = () => { if (page === 'route') open1 = false; else { custom = null; view = me.i; } card2(); };
 $('inside').ontoggle = () => { $('mark').hidden = !run && !$('inside').open; if (!$('inside').open) stopPlay(); };
 $('snd').onclick = () => { me.snd = !me.snd; keep(); card2(); };
 $('bip').onclick = () => { me.bip = !me.bip; keep(); card2(); };
+let sure = 0;
 $('load').onclick = () => {
-  try { custom = parse($('code').value); $('code').value = ''; $('codemsg').textContent = ''; page = 'train'; card2(); scrollTo(0, 0); }
+  const text = $('code').value; let o = null;
+  try { o = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch {}
+  if (o?.cyberpad === 1 && Number.isInteger(o.i) && Array.isArray(o.log) && o.days && typeof o.days === 'object') {
+    if (Date.now() - sure > 8000) { sure = Date.now(); $('codemsg').textContent = 'Es una copia de tus datos y sustituye a los de este aparato. Pulsa Cargar otra vez para confirmar.'; return; }
+    const { cyberpad, belt, on, run: _, ...rest } = o; me = { ...me, ...rest, i: Math.min(19, Math.max(0, o.i)) }; keep(); location.reload(); return;
+  }
+  try { custom = parse(text); $('code').value = ''; $('codemsg').textContent = ''; page = 'train'; card2(); scrollTo(0, 0); }
   catch (e) { $('codemsg').textContent = e.message; }
+};
+$('backup').onclick = async () => {
+  const text = JSON.stringify({ cyberpad: 1, ...me });
+  try { await navigator.clipboard.writeText(text); $('backup').textContent = 'Copiados: pégalos en Notas'; }
+  catch { $('code').value = text; $('code').select(); $('backup').textContent = 'Cópialos del cuadro de arriba'; }
+  setTimeout(() => { $('backup').textContent = 'Copiar mis datos'; }, 4000);
 };
 document.querySelectorAll('#tabs button').forEach(b => { b.onclick = () => { page = b.dataset.m; open1 = false; custom = null; view = me.i; card2(); scrollTo(0, 0); }; });
 if (me.kg) $('kg').value = me.kg;
@@ -832,8 +902,9 @@ $('kg').onchange = () => { const x = Number($('kg').value); me.kg = x >= 35 && x
 card2();
 
 // Se espera un poco: en iPhone el Bluetooth lo añade la app o extensión después de cargar.
-setTimeout(() => { if (!navigator.bluetooth && !demo) say(whyNot()); else if (!me.seen && !wanted && !demo) say('Antes de conectar, enciende la cinta y cierra la app de Urevo.'); }, 1200);
+setTimeout(() => { if (!navigator.bluetooth && !demo) say(whyNot()); else if (!me.seen && !wanted && !demo) say('Antes de conectar, enciende la cinta y cierra la app de Urevo.'); else again(); }, 800);
 draw();
+if (run?.over) showSum(); else if (run) tick();
 }
 </script>
 </body>
