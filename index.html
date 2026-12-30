@@ -40,7 +40,7 @@ main{padding-top:22px}#kick{margin:0;color:var(--soft)}#tgo{width:100%;min-heigh
 #hill{display:block;width:100%;height:64px;margin-top:4px}#hp{fill:var(--ink)}
 #look{display:flex;gap:16px;align-items:center;margin-top:8px;min-height:78px}#look p{margin:0}#mini{flex:0 0 112px;overflow:visible}#pvt{font-size:18px}
 #scrub{width:100%;height:44px;margin:0;accent-color:var(--hot)}#burn{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}#burn .big{grid-column:1/-1}#burn .big dd{font-size:clamp(72px,22vw,120px);line-height:.95}
-.run #bars{height:60px}.run h1{font-size:26px}.run #prof{margin-top:10px}.run main{padding-top:14px}
+.run #bars,.desk #bars{height:60px}.run h1{font-size:26px}.run #prof{margin-top:10px}.run main{padding-top:14px}
 /* listas */
 ul{margin:0;padding:0;list-style:none}#legs li,#hist li,.rows button{display:flex;gap:12px;justify-content:space-between;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid var(--line)}
 .rows button{background:none;color:inherit;border-radius:0;min-height:52px;font-weight:400;text-align:start}.rows button>span:first-child{flex:1}.rows .on{font-weight:600;color:light-dark(#b92b06,#ff7a56)}
@@ -108,6 +108,7 @@ nav button{min-height:60px;padding:0;background:none;color:var(--soft);border-ra
     </div>
     <div id="prof"><div id="bars" role="img" aria-label="Perfil de la sesión"></div><div id="mark"></div></div>
 
+    <button id="remix" class="link" hidden>Otro recorrido</button>
     <div id="autobox" hidden><button id="auto" class="line"></button><p id="autop" class="soft"></p></div>
 
     <div id="idle">
@@ -158,6 +159,7 @@ nav button{min-height:60px;padding:0;background:none;color:var(--soft);border-ra
     <div class="btns"><button id="backup" class="line">Copiar mis datos</button></div>
     <h2>Ficha de tu cinta</h2><p class="soft">Se rellena al conectar. No incluye el número de serie.</p>
     <pre id="card">Aún sin datos.</pre>
+    <p id="flag" class="soft" hidden></p>
     <div class="btns"><button id="copy" class="hot" hidden>Copiar ficha</button><button id="demo" class="line">Ver demo</button></div>
     <h2>Seguridad</h2>
     <p>Esta web mueve la cinta. Ten siempre el mando a mano: si se corta el Bluetooth, la banda sigue en marcha y desde aquí no se puede parar.</p>
@@ -272,6 +274,7 @@ function packet(v) {
   card[live.kmh > 0 ? 'Mensaje en marcha (2acd)' : 'Mensaje parada (2acd)'] = hex(v);
   if (!demo) ledger();
   draw(); drawCard(); drawCtl();
+  if (run && document.hidden) tick();                      // con la ventana tapada el navegador frena los temporizadores, pero no los mensajes de la cinta
 }
 
 // ---------- Registro por días ----------
@@ -531,6 +534,12 @@ async function connect(any) {
   } finally { busy = false; }
   if (wanted && device && !device.gatt.connected) dropped();
 }
+// Chrome no deja conectar con una cinta recordada hasta que vuelve a oír su anuncio: espera a oírlo, 15 s como mucho.
+async function heard(d) {
+  const stop = new AbortController();
+  try { await new Promise((ok, no) => { d.addEventListener('advertisementreceived', ok, { once: true }); setTimeout(ok, 15000); d.watchAdvertisements({ signal: stop.signal }).catch(no); }); } catch {}
+  stop.abort();
+}
 // Al recargar, si el navegador recuerda la cinta, vuelve a conectar sin preguntar. Conectar no mueve la banda.
 async function again() {
   const hint = () => { if (run && !wanted) say('Sesión recuperada. Pulsa Conectar para seguir con la cinta.'); };
@@ -540,7 +549,9 @@ async function again() {
     if (!d || busy || wanted) return hint();
     device = d; d.addEventListener('gattserverdisconnected', dropped);
     wanted = busy = true; status();
-    const ok = await tryOpen(2, 'Reconectando.'); busy = false;
+    const listen = !!d.watchAdvertisements; let ok = await tryOpen(listen ? 1 : 2, 'Reconectando.');
+    if (!ok && listen && wanted) { say('Buscando la cinta…'); await heard(d); ok = await tryOpen(2, 'Reconectando.'); }
+    busy = false;
     if (ok && wanted && !device.gatt.connected) dropped(); else if (!ok && wanted) { finish('Pulsa Conectar para seguir.'); hint(); }
   } catch { busy = false; hint(); }                        // navegador sin getDevices
 }
@@ -548,6 +559,10 @@ $('go').onclick = () => {
   if (demo) $('demo').click(); else if (wanted) { me.on = false; keep(); $('lost').hidden = true; finish(live.kmh > 0 ? 'Desconectada. La cinta sigue en marcha: contrólala con el mando.' : ''); } else connect(false);
 };
 $('all').onclick = () => { if (!wanted) connect(true); };
+if (navigator.bluetooth && !navigator.bluetooth.getDevices && !/iPhone|iPad|Android/.test(navigator.userAgent)) {
+  const edge = /Edg\//.test(navigator.userAgent); $('flag').hidden = false;
+  $('flag').textContent = `${edge ? 'Edge' : 'Chrome'} olvida la cinta al recargar la página. Para que se reconecte sola, abre ${edge ? 'edge' : 'chrome'}://flags/#enable-web-bluetooth-new-permissions-backend, elige Enabled y reinicia el navegador.`;
+}
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText($('card').textContent); $('copy').textContent = 'Copiada'; }
   catch { getSelection().selectAllChildren($('card')); $('copy').textContent = 'Seleccionada: cópiala'; }
@@ -605,26 +620,43 @@ function build(i, off, seed) {
   const w = Math.floor(i / 5) % 4, s = SESSIONS[i % 5], up = x => clamp(x + off, LIMIT.inc);
   return { n: s.n, why: s.why, t: [...WARM, ...s.t(w, up, seed + i), ...COOL] };
 }
-// Trabajar caminando: una sola velocidad, casi sin cuesta y sin avisos de voz.
+// Trabajar caminando: velocidad fija para poder teclear, cuesta que sube y baja, y sin avisos de voz.
+// k: velocidad. m: minutos por tramo. p: parte de la cuesta máxima elegida.
 const DESK = [
-  { n: 'Programar con IA', k: 2, why: 'Escribir prompts, leer respuestas y revisar cambios pequeños. Si puedes dictar los prompts, mejor: caminando se teclea algo más lento.' },
-  { n: 'Revisar a fondo', k: 1.6, why: 'Para diffs largos, depurar o decidir la arquitectura. Si te atascas, para la cinta y resuélvelo quieto.' },
-  { n: 'Esperas y llamadas', k: 3, why: 'Para cuando el agente tiene trabajo para rato, o estás en una reunión. Si se te nota la respiración al hablar, baja a 2,5.' },
+  { n: 'Programar con IA', s: 'Programar', k: 2, m: 3, p: 1, why: 'Escribir prompts, leer respuestas y revisar cambios pequeños. Si puedes dictar los prompts, mejor: caminando se teclea algo más lento.' },
+  { n: 'Revisar a fondo', s: 'Revisar', k: 1.6, m: 5, p: .6, why: 'Para diffs largos, depurar o decidir la arquitectura: menos cambios y cuestas más bajas, para no perder el hilo. Si te atascas, para la cinta y resuélvelo quieto.' },
+  { n: 'Esperas y llamadas', s: 'Llamadas', k: 3, m: 3, p: .8, why: 'Para cuando el agente tiene trabajo para rato, o estás en una reunión. Si se te nota la respiración al hablar, baja la cuesta.' },
 ];
 const MINUTES = [20, 30, 45, 60];
-// Cuesta al trabajar: 8 minutos arriba y 4 abajo, para que gemelos y espalda descansen.
+// Cuesta máxima al trabajar, en %.
 const GRADES = [
-  { n: 'Llano', hi: 0, lo: 0, why: '' },
-  { n: 'Cuesta suave', hi: 3, lo: 1, why: ' La cuesta va y viene cada pocos minutos: trabajas más las piernas sin perder el hilo.' },
-  { n: 'Cuesta fuerte', hi: 6, lo: 2, why: ' Para días de prompts cortos o dictados. Empieza con 20 o 30 minutos hasta que los gemelos se acostumbren.' },
+  { n: 'Llano', top: 0, why: '' },
+  { n: 'Suave', top: 4, why: '' },
+  { n: 'Media', top: 7, why: '' },
+  { n: 'Fuerte', top: 10, why: ' Para días de prompts cortos o dictados. Empieza con 20 o 30 minutos hasta que los gemelos se acostumbren.' },
 ];
-function buildDesk(d, min, g) {
-  const { hi, lo, why } = GRADES[g], k = DESK[d].k, t = [[2, 1.5, 0]];
-  let left = min - 3;
-  if (hi === lo) t.push([left, k, hi]);
-  else for (let up = true; left > 0; up = !up) { let m = Math.min(up ? 8 : 4, left); if (left - m < 3) m = left; t.push([m, k, up ? hi : lo]); left -= m; }
+// Recorridos: qué parte de la cuesta máxima toca en el tramo i de n. Tras cada subida fuerte viene una bajada.
+const cycle = (...a) => i => a[i % a.length];
+const SHAPES = [
+  { n: 'olas', f: cycle(.15, .6, 1, .6) },
+  { n: 'colinas', f: cycle(.3, .7, .4, 1, .2, .8, .5, .9) },
+  { n: 'escalones', f: cycle(.2, .4, .7, 1) },
+  { n: 'repechos', f: cycle(.2, 1, .2, .7) },
+  { n: 'pirámide', f: (i, n) => 1 - .9 * Math.abs(2 * i / (n - 1) - 1) },
+];
+const shapeOf = mix => { const d = new Date(); return (Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) + mix) % SHAPES.length; };   // cada día, uno distinto
+function buildDesk(d, min, h, shape) {
+  const { k, m, p, n: name, why } = DESK[d], { top, why: more } = GRADES[h], body = min - 3, t = [[2, 1.5, 0]], tip = ' Pantalla a la altura de los ojos y codos en ángulo recto.';
+  if (!top) t.push([body, k, 0]);
+  else {
+    const n = Math.max(5, Math.round(body / m)), inc = Array.from({ length: n }, (_, i) => clamp(Math.round(top * p * (i === n - 1 ? .2 : SHAPES[shape].f(i, n))), [1, LIMIT.inc[1]]));
+    const long = inc.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0]).slice(0, body % n).map(x => x[1]);   // los minutos sueltos van a los tramos más llanos
+    inc.forEach((x, i) => { const w = Math.floor(body / n) + long.includes(i), last = t[t.length - 1]; if (last[1] === k && last[2] === x) last[0] += w; else t.push([w, k, x]); });
+  }
   t.push([1, 1.5, 0]);
-  return { n: DESK[d].n, desk: true, why: `${DESK[d].why}${why} Pantalla a la altura de los ojos y codos en ángulo recto. Al acabar, siéntate o quédate de pie un rato.`, t };
+  const peak = Math.max(...t.map(x => x[2]));
+  return { n: name, desk: true, grade: top ? 10 : 0, about: top ? `, ${SHAPES[shape].n} hasta el ${peak}\u00a0%` : ', en llano', t,
+    why: `${why}${more}${tip}${top ? ' Con la cuesta subes unos centímetros respecto a la mesa: ajústala para la cuesta media.' : ''} Al acabar, siéntate o quédate de pie un rato.` };
 }
 // Calorías totales por minuto (incluyen las que gastarías en reposo), con el peso en kg.
 const kcalMin = (kmh, inc, kg) => met(kmh, inc) * 3.5 * kg / 200;
@@ -694,7 +726,7 @@ function parse(text) {
 }
 /*FIN*/
 const KEY = 'cyberpad.plan';
-let me = { i: 0, off: 0, seed: 7, snd: true, log: [], kg: 0, d: 0, min: 30, g: 0, bip: false, r: 'c1', pace: 1, auto: false, days: null, belt: null, on: false, name: '' };
+let me = { i: 0, off: 0, seed: 7, snd: true, log: [], kg: 0, d: 0, min: 30, h: 2, mix: 0, autod: true, bip: false, r: 'c1', pace: 1, auto: false, days: null, belt: null, on: false, name: '' };
 let savedAt = 0;
 try { me = { ...me, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 if (!me.days) { me.days = {}; for (const x of me.log) addDay({ s: x.s, km: x.km, up: x.up, k: x.k, steps: x.steps }, 1, dayKey(new Date(x.d))); }   // historial anterior al registro por días
@@ -713,14 +745,16 @@ let view = me.i, custom = null, work, audio;
 let page = 'train', open1 = false;                         // pestaña y, en Rutas, si hay una abierta
 const goal = x => `${dec(x[1], 1)} km/h y ${x[2]} %`;
 
+const auto = () => (run ? run.work.desk : page === 'desk') ? me.autod : me.auto;   // al trabajar y al entrenar se elige por separado
+
 // Dibuja la pestaña actual. Cada una tiene una sola acción principal: Empezar.
 function card2() {
   const desk = page === 'desk', route = page === 'route', plan = page === 'train' && !custom, hide = (id, x) => { $(id).hidden = x; };
-  work = run ? run.work : custom && page === 'train' ? custom : desk ? buildDesk(me.d, me.min, me.g) : route ? buildRoute(me.r, me.pace, me.off) : build(view, me.off, me.seed);
+  work = run ? run.work : custom && page === 'train' ? custom : desk ? buildDesk(me.d, me.min, me.h, shapeOf(me.mix)) : route ? buildRoute(me.r, me.pace, me.off) : build(view, me.off, me.seed);
   hide('list', !!run || !route || open1); hide('more', !!run || page !== 'more'); hide('session', !run && (page === 'more' || route && !open1));
-  document.body.classList.toggle('run', !!run && !run.over); hide('tabs', !!run); fit(); hide('now', !run || !!run.over); hide('idle', !!run); hide('doing', !run || !!run.over); hide('rate', !run?.over); hide('fix', !run || !!run.over);
-  hide('autobox', !(linked && cp) || !!run?.over); $('auto').textContent = `Cambios automáticos: ${me.auto ? 'sí' : 'no'}`;
-  $('autop').textContent = me.auto ? 'La cinta cambia sola de velocidad y cuesta en cada tramo.' : 'Los cambios los haces tú, aquí abajo o con el mando.';
+  document.body.classList.toggle('run', !!run && !run.over); document.body.classList.toggle('desk', desk); hide('tabs', !!run); fit(); hide('now', !run || !!run.over); hide('idle', !!run); hide('doing', !run || !!run.over); hide('rate', !run?.over); hide('fix', !run || !!run.over);
+  hide('autobox', !(linked && cp) || !!run?.over); $('auto').textContent = `Cambios automáticos: ${auto() ? 'sí' : 'no'}`;
+  $('autop').textContent = auto() ? desk || run?.work.desk ? `La cinta sube y baja la cuesta sola.${me.bip ? '' : ' Si quieres un aviso antes, activa el pitido en Ajustes.'}` : 'La cinta cambia sola de velocidad y cuesta en cada tramo.' : 'Los cambios los haces tú, aquí abajo o con el mando.';
   if (run) $('doing').append($('autobox')); else $('tgo').after($('autobox'));
   $('pnote').textContent = linked && cp ? 'Pausa detiene también la cinta.' : 'Pausa solo detiene el cronómetro. La cinta se para con el mando.';
   hide('pick', !!run); hide('pace', !route || !work.real); hide('kind', !desk); hide('deskbox', !desk); hide('planbox', !plan); hide('week', desk || route); hide('peakline', desk || route);
@@ -731,15 +765,15 @@ function card2() {
   $('back').textContent = route ? '‹ Todas las rutas' : '‹ Volver a la sesión de hoy'; hide('back', !!run || !(route || page === 'train' && (custom || view !== me.i)));
   $('kick').textContent = run ? '' : custom && page === 'train' ? 'Entreno a medida' : desk ? 'Trabajar caminando' : route ? 'Ruta' : `${view !== me.i ? 'Plan' : today ? 'Siguiente sesión' : 'Hoy te toca'}: semana ${Math.floor(view / 5) % 4 + 1}, sesión ${view % 5 + 1} de 5`;
   $('tname').textContent = work.n;
-  $('tmeta').textContent = run ? '' : `${dec(total(work.t), 0)} min${desk ? ` a ${dec(work.t[1][1], 1)} km/h` : `, ${level(work.t).toLowerCase()}`}${me.kg ? `, unas ${dec(kcalPlan(work.t, me.kg), 0)} kcal` : ''}`;
+  $('tmeta').textContent = run ? '' : `${dec(total(work.t), 0)} min${desk ? ` a ${dec(work.t[1][1], 1)} km/h${work.about}` : `, ${level(work.t).toLowerCase()}`}${me.kg ? `, unas ${dec(kcalPlan(work.t, me.kg), 0)} kcal` : ''}`;
   $('warn').textContent = desk ? '' : tough(work.t) >= 65 && hard && Date.now() - hard.d < 40 * 36e5 ? 'Tu última sesión dura fue hace menos de dos días. Hoy te conviene más una suave.' : plan && view === me.i && today ? 'Hoy ya has entrenado. Esta puede esperar a mañana.' : '';
   chips('pace', PACES.map(x => x[0]), me.pace, j => { me.pace = j; });
-  chips('kind', DESK.map(x => x.n), me.d, j => { me.d = j; });
-  chips('grade', GRADES.map(x => x.n), me.g, j => { me.g = j; });
+  chips('kind', DESK.map(x => x.s), me.d, j => { me.d = j; });
+  chips('grade', GRADES.map(x => x.top ? `${x.n}, ${x.top} %` : x.n), me.h, j => { me.h = j; });
   chips('mins', MINUTES.map(x => `${x} min`), MINUTES.indexOf(me.min), j => { me.min = MINUTES[j]; });
-  $('desksum').textContent = `Cuesta y duración: ${GRADES[me.g].n.toLowerCase()}, ${me.min} min`;
+  $('desksum').textContent = `Cuesta y duración: ${GRADES[me.h].n.toLowerCase()}, ${me.min} min`;
 
-  $('bars').replaceChildren(...bars(work.t, work.real)); hide('prof', desk && climb(work.t) < 5 && !run);
+  $('bars').replaceChildren(...bars(work.t, work.real || work.grade)); hide('remix', !desk || !!run || !work.grade);
   $('why').textContent = work.why;
   $('nums').textContent = `${dec(km(work.t), 1)} km y ${dec(climb(work.t), 0)} m de subida.`;
   hide('reroute', !plan || view % 5 !== 4);
@@ -759,7 +793,7 @@ function card2() {
   $('routes').replaceChildren(...ROUTES.flatMap(([name, all]) => [title(name), ...all.map(x => { const o = buildRoute(x.id, me.pace, me.off), short = x.n.replace(/^.*?: /, ''); return item(short[0].toUpperCase() + short.slice(1), `${me.log.some(l => l.id === x.id && l.ok) ? 'Hecha. ' : ''}${info(o.t)}`, o.t, o.real, false, () => { me.r = x.id; open1 = true; keep(); }); })]));
   $('snd').textContent = `Voz al entrenar: ${me.snd ? 'sí' : 'no'}`; $('bip').textContent = `Pitido al trabajar: ${me.bip ? 'sí' : 'no'}`;
 }
-const bars = (t, slope) => t.map(x => { const i = document.createElement('i'); i.style.cssText = `flex:${x[0]} 0 0;height:${clamp(slope ? x[2] / 14 * 100 : (met(x[1], x[2]) - 1.2) / 7.3 * 100, [slope ? 2 : 6, 100])}%`; return i; });
+const bars = (t, slope) => t.map(x => { const i = document.createElement('i'); i.style.cssText = `flex:${x[0]} 0 0;height:${clamp(slope ? x[2] / (slope === true ? 14 : slope) * 100 : (met(x[1], x[2]) - 1.2) / 7.3 * 100, [slope ? 2 : 6, 100])}%`; return i; });
 // ---------- Vista previa ----------
 const upto = (t, m) => { const o = []; for (const x of t) { if (m <= 0) break; o.push([Math.min(x[0], m), x[1], x[2]]); m -= x[0]; } return o; };
 const at = (t, m) => { for (const x of t) { if (m < x[0]) return x; m -= x[0]; } return t[t.length - 1]; };
@@ -819,7 +853,7 @@ function tick() {
   if (i >= t.length) return finishRun();
   // Cambios automáticos: una orden por tramo, con la banda ya en marcha. Si luego cambias algo a mano, se respeta.
   if (belt0) { run.done = -1; run.since = 0; } else if (live.kmh > 0) run.since ||= now;
-  if (me.auto && !run.paused && moving() && now - run.since > 2500 && run.done !== i) { run.done = i; run.at = now; want(t[i][1], t[i][2]); }
+  if (auto() && !run.paused && moving() && now - run.since > 2500 && run.done !== i) { run.done = i; run.at = now; want(t[i][1], t[i][2]); }
   const x = t[i], left = Math.ceil(start + x[0] * 60 - run.el), nx = t[i + 1];
   if (i !== run.seg) {
     run.seg = i; speak(`Ahora, ${goal(x)}`);
@@ -838,7 +872,7 @@ function tick() {
     if (Math.abs(live.kmh - x[1]) > .25) off.push(`${live.kmh < x[1] ? 'sube' : 'baja'} a ${dec(x[1], 1)} km/h`);
     if (live.inc !== undefined && Math.abs(live.inc - x[2]) > .6) off.push(`${live.inc < x[2] ? 'sube' : 'baja'} la cuesta al ${x[2]} %`);
   }
-  $('fix').textContent = run.paused ? 'En pausa.' : waiting ? (cp ? 'Arranca la cinta y sigo contando.' : 'Arranca la cinta con el mando y sigo contando.') : !off.length ? '' : me.auto && cp ? (now - run.at < 25000 ? `Ajustando a ${goal(x)}…` : 'Has cambiado el ritmo. Lo respeto hasta el próximo tramo.') : `${cp ? 'Cambia' : 'Con el mando'}: ${off.join(' y ')}.`;
+  $('fix').textContent = run.paused ? 'En pausa.' : waiting ? (cp ? 'Arranca la cinta y sigo contando.' : 'Arranca la cinta con el mando y sigo contando.') : !off.length ? '' : auto() && cp ? (now - run.at < 25000 ? `Ajustando a ${goal(x)}…` : 'Has cambiado el ritmo. Lo respeto hasta el próximo tramo.') : `${cp ? 'Cambia' : 'Con el mando'}: ${off.join(' y ')}.`;
 }
 setInterval(tick, 500);
 const half = () => run.sec >= total(run.work.t) * 30;                         // con menos de la mitad, el plan no avanza
@@ -861,7 +895,7 @@ $('hold').onclick = () => {
   run.paused = !run.paused; tick();
   if (run.paused && cp && live.kmh !== 0) halt(2);         // pausar detiene también la banda; para seguir hay que arrancarla
 };
-$('auto').onclick = () => { me.auto = !me.auto; if (run) run.done = -1; keep(); card2(); tick(); };
+$('auto').onclick = () => { const k = work.desk ? 'autod' : 'auto'; me[k] = !me[k]; if (run) run.done = -1; keep(); card2(); tick(); };
 $('skip').onclick = () => { let a = 0; for (const x of run.work.t) { a += x[0] * 60; if (a > run.el) break; } run.el = a; tick(); };
 $('end').onclick = finishRun;
 document.querySelectorAll('[data-r]').forEach(b => { b.onclick = () => {
@@ -874,6 +908,7 @@ document.querySelectorAll('[data-r]').forEach(b => { b.onclick = () => {
   } else if (run.loose) addDay(run.loose, -1);
   run = null; keep(); custom = null; open1 = false; view = me.i; page = 'train'; card2(); scrollTo(0, 0);
 }; });
+$('remix').onclick = () => { me.mix = (me.mix + 1) % SHAPES.length; keep(); card2(); };
 $('reroute').onclick = () => { me.seed = Math.floor(Math.random() * 1e6); keep(); card2(); };
 $('back').onclick = () => { if (page === 'route') open1 = false; else { custom = null; view = me.i; } card2(); };
 $('inside').ontoggle = () => { $('mark').hidden = !run && !$('inside').open; if (!$('inside').open) stopPlay(); };

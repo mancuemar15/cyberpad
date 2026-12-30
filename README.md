@@ -10,7 +10,7 @@ Es un proyecto personal. No tiene relación con UREVO.
 
 - **Saber qué hacer hoy sin pensarlo.** La pestaña Hoy propone una sesión de un plan de 4 semanas y la ajusta según cómo te haya ido.
 - **Hacer subidas reales.** O Cebreiro, Alpe d'Huez y Lagos de Covadonga por etapas, con su pendiente medida, además de tres retos.
-- **Caminar trabajando.** Ritmos lentos para programar con IA, revisar código o estar en una llamada, con cuesta opcional y sin voz.
+- **Caminar trabajando.** Ritmos lentos para programar con IA, revisar código o estar en una llamada, a velocidad fija, con cuestas que suben y bajan y sin voz.
 - **Ver lo que cuenta.** Velocidad, distancia, subida acumulada, pasos y calorías estimadas.
 
 ## Estado
@@ -38,6 +38,10 @@ Es un proyecto personal. No tiene relación con UREVO.
 
 Si recargas la página a mitad de una sesión, la sesión sigue donde estaba y la web intenta reconectar sola. Si el navegador no lo permite, pulsa **Conectar**.
 
+Chrome y Edge de escritorio olvidan la cinta al recargar. Para que se reconecte sola, abre `chrome://flags/#enable-web-bluetooth-new-permissions-backend`, elige **Enabled**, reinicia el navegador y conecta una vez. Es una opción experimental de Chrome.
+
+En el ordenador la ventana puede quedar tapada o minimizada: los cambios automáticos siguen llegando mientras la cinta envíe datos y el equipo no entre en suspensión. En el móvil, no bloquees la pantalla ni cambies de app.
+
 También funciona sin conectar: el cronómetro y los avisos van igual, y la distancia y las calorías se calculan con lo previsto en cada tramo.
 
 ### Pestañas
@@ -46,7 +50,7 @@ También funciona sin conectar: el cronómetro y los avisos van igual, y la dist
 |---|---|
 | **Hoy** | La sesión que toca. Dentro, la vista previa, el resto del plan y el historial por días |
 | **Rutas** | Subidas reales por etapas y retos |
-| **Trabajar** | Tarea, cuesta y duración |
+| **Trabajar** | Tarea, recorrido de cuestas, cuesta máxima y duración |
 | **Ajustes** | Peso, avisos, pegar un entreno, copia de los datos, ficha de la cinta y demo |
 
 ## Cómo decide los entrenos
@@ -55,6 +59,7 @@ También funciona sin conectar: el cronómetro y los avisos van igual, y la dist
 - **Plan.** Cinco sesiones por semana: Base, Cuestas de fuerza, Paseo activo, Intervalos 3+3 y Ruta larga. La carga sube tres semanas y baja la cuarta.
 - **Ajuste.** Al terminar se responde fácil, en su punto o muy duro. Eso sube o baja un punto la inclinación de las próximas sesiones, entre -3 y +2. Son reglas fijas, no IA.
 - **Avance.** Con menos de la mitad de la sesión, el plan no avanza. Una ruta o un reto vale por la sesión dura o larga que tocaba. Treinta minutos trabajando valen por el Paseo activo.
+- **Trabajar.** La velocidad es fija según la tarea, para poder teclear, y lo que cambia es la cuesta. Hay cinco recorridos (olas, colinas, escalones, repechos y pirámide): cada día toca uno y **Otro recorrido** lo cambia. La cuesta máxima es 4, 7 o 10 %, y se reduce al revisar a fondo o en llamadas. Aquí los cambios automáticos vienen activados y se eligen aparte de los del plan.
 - **Calorías.** `MET · 3,5 · kg / 200` por minuto. Son totales, incluyen el gasto en reposo.
 - **Subida.** Distancia por el seno del ángulo. Equivale al desnivel positivo de una ruta.
 
@@ -95,7 +100,8 @@ El código va por bloques, señalados con comentarios:
 
 - **Añadir una ruta:** una entrada en `ROUTES` con un `id` nuevo y `k: [[km, pendiente media], ...]`. La velocidad se calcula sola según el ritmo elegido. Usa pendientes medidas y cita la fuente en `why`.
 - **Cambiar una sesión del plan:** `SESSIONS`. El orden importa, porque el avance se guarda por posición.
-- **Añadir una tarea de trabajo:** `DESK`, con su velocidad.
+- **Añadir una tarea de trabajo:** `DESK`, con velocidad, minutos por tramo y parte de la cuesta máxima.
+- **Añadir un recorrido de trabajo:** `SHAPES`, una función que da entre 0 y 1 para cada tramo.
 - **Otra cinta FTMS:** ajusta `LIMIT` y, si hace falta, `FILTERS`.
 
 ### Reglas para no romper nada
