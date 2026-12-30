@@ -623,17 +623,17 @@ function build(i, off, seed) {
 // Trabajar caminando: velocidad fija para poder teclear, cuesta que sube y baja, y sin avisos de voz.
 // k: velocidad. m: minutos por tramo. p: parte de la cuesta máxima elegida.
 const DESK = [
-  { n: 'Programar con IA', s: 'Programar', k: 2, m: 3, p: 1, why: 'Escribir prompts, leer respuestas y revisar cambios pequeños. Si puedes dictar los prompts, mejor: caminando se teclea algo más lento.' },
-  { n: 'Revisar a fondo', s: 'Revisar', k: 1.6, m: 5, p: .6, why: 'Para diffs largos, depurar o decidir la arquitectura: menos cambios y cuestas más bajas, para no perder el hilo. Si te atascas, para la cinta y resuélvelo quieto.' },
-  { n: 'Esperas y llamadas', s: 'Llamadas', k: 3, m: 3, p: .8, why: 'Para cuando el agente tiene trabajo para rato, o estás en una reunión. Si se te nota la respiración al hablar, baja la cuesta.' },
+  { n: 'Programar con IA', s: 'Programar', k: 2.4, m: 3, p: 1, why: 'Escribir prompts, leer respuestas y revisar cambios pequeños. Si puedes dictar los prompts, mejor: caminando se teclea algo más lento.' },
+  { n: 'Revisar a fondo', s: 'Revisar', k: 2, m: 5, p: .7, why: 'Para diffs largos, depurar o decidir la arquitectura: menos cambios y cuestas más bajas, para no perder el hilo. Si te atascas, para la cinta y resuélvelo quieto.' },
+  { n: 'Esperas y llamadas', s: 'Llamadas', k: 3.2, m: 3, p: .8, why: 'Para cuando el agente tiene trabajo para rato, o estás en una reunión. Si se te nota la respiración al hablar, baja la cuesta.' },
 ];
 const MINUTES = [20, 30, 45, 60];
 // Cuesta máxima al trabajar, en %.
 const GRADES = [
   { n: 'Llano', top: 0, why: '' },
-  { n: 'Suave', top: 4, why: '' },
-  { n: 'Media', top: 7, why: '' },
-  { n: 'Fuerte', top: 10, why: ' Para días de prompts cortos o dictados. Empieza con 20 o 30 minutos hasta que los gemelos se acostumbren.' },
+  { n: 'Suave', top: 6, why: '' },
+  { n: 'Media', top: 10, why: '' },
+  { n: 'Fuerte', top: 14, why: ' Para días de prompts cortos o dictados. Empieza con 20 o 30 minutos hasta que los gemelos se acostumbren.' },
 ];
 // Recorridos: qué parte de la cuesta máxima toca en el tramo i de n. Tras cada subida fuerte viene una bajada.
 const cycle = (...a) => i => a[i % a.length];
@@ -646,16 +646,17 @@ const SHAPES = [
 ];
 const shapeOf = mix => { const d = new Date(); return (Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) + mix) % SHAPES.length; };   // cada día, uno distinto
 function buildDesk(d, min, h, shape) {
-  const { k, m, p, n: name, why } = DESK[d], { top, why: more } = GRADES[h], body = min - 3, t = [[2, 1.5, 0]], tip = ' Pantalla a la altura de los ojos y codos en ángulo recto.';
+  const { k, m, p, n: name, why } = DESK[d], { top, why: more } = GRADES[h], body = min - 3, t = [[2, 1.8, top ? 2 : 0]], tip = ' Pantalla a la altura de los ojos y codos en ángulo recto.';
   if (!top) t.push([body, k, 0]);
   else {
-    const n = Math.max(5, Math.round(body / m)), inc = Array.from({ length: n }, (_, i) => clamp(Math.round(top * p * (i === n - 1 ? .2 : SHAPES[shape].f(i, n))), [1, LIMIT.inc[1]]));
+    const n = Math.max(5, Math.round(body / m)), inc = Array.from({ length: n }, (_, i) => clamp(Math.round(top * p * (.2 + .8 * (i === n - 1 ? .2 : SHAPES[shape].f(i, n)))), [1, LIMIT.inc[1]]));
+    // Ni en las bajadas se queda en llano: el suelo es una quinta parte de la cuesta máxima.
     const long = inc.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0]).slice(0, body % n).map(x => x[1]);   // los minutos sueltos van a los tramos más llanos
     inc.forEach((x, i) => { const w = Math.floor(body / n) + long.includes(i), last = t[t.length - 1]; if (last[1] === k && last[2] === x) last[0] += w; else t.push([w, k, x]); });
   }
   t.push([1, 1.5, 0]);
   const peak = Math.max(...t.map(x => x[2]));
-  return { n: name, desk: true, grade: top ? 10 : 0, about: top ? `, ${SHAPES[shape].n} hasta el ${peak}\u00a0%` : ', en llano', t,
+  return { n: name, desk: true, grade: top ? 14 : 0, about: top ? `, ${SHAPES[shape].n} hasta el ${peak}\u00a0%` : ', en llano', t,
     why: `${why}${more}${tip}${top ? ' Con la cuesta subes unos centímetros respecto a la mesa: ajústala para la cuesta media.' : ''} Al acabar, siéntate o quédate de pie un rato.` };
 }
 // Calorías totales por minuto (incluyen las que gastarías en reposo), con el peso en kg.
