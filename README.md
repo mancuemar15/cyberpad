@@ -62,11 +62,19 @@ Se sincroniza al abrir la web, al volver a ella, al conectar y desconectar la ci
 - **No se comparte:** voz, pitido, cambios automáticos, últimas opciones elegidas y la sesión en marcha.
 - **La clave caduca al año.** La web avisa cuando GitHub deja de aceptarla.
 
+### Tus sesiones
+
+En **Hoy, Mis sesiones** está cada sesión terminada con su duración, distancia, subida, pasos, calorías y cómo fue. Desde esta versión se guarda también la hora de inicio y cada cambio de velocidad y cuesta. Sin cinta conectada se apunta lo previsto, y así se indica.
+
+**Descargar para Excel o Numbers** saca todas en un archivo CSV. En el iPhone lo comparte o, si el navegador no deja, lo copia.
+
+Caminar conectado sin pulsar **Empezar** solo suma al total del día.
+
 ### Pestañas
 
 | Pestaña | Qué hace |
 |---|---|
-| **Hoy** | La sesión que toca. Dentro, la vista previa, el resto del plan y el historial por días |
+| **Hoy** | La sesión que toca. Dentro, la vista previa, el resto del plan, tus sesiones una a una y los totales por día |
 | **Rutas** | Subidas reales por etapas y retos |
 | **Trabajar** | Tarea, recorrido de cuestas, cuesta máxima y duración |
 | **Ajustes** | Peso, avisos, pegar un entreno, varios aparatos, copia de los datos, ficha de la cinta y demo |
@@ -113,6 +121,7 @@ El código va por bloques, señalados con comentarios:
 | Demo | Fabrica mensajes falsos que pasan por `decode()` |
 | Entrenos, entre `/*PLAN*/` y `/*FIN*/` | Lógica pura, sin tocar la página: sesiones, rutas, MET, calorías y `parse()` |
 | Guardar en este aparato | `clean()` valida todo lo que llega de fuera, `keep()` guarda y un turno evita que haya dos pestañas a la vez |
+| Sesiones guardadas | Lista, detalle y exportación a CSV |
 | Compartir entre aparatos | `pack()` prepara el archivo, `merge()` junta dos versiones y `sync()` habla con GitHub |
 | Resto | `card2()` dibuja la pestaña actual y `tick()` lleva la sesión en marcha |
 
@@ -130,7 +139,7 @@ El código va por bloques, señalados con comentarios:
 - Toda operación Bluetooth pasa por `inLine()`, de una en una.
 - Ninguna orden se manda fuera de `order()`. Las reglas de seguridad de más abajo dependen de ello.
 - Los ajustes viven en `localStorage`, en la clave `cyberpad.plan`. Si cambias su forma, conserva los datos ya guardados.
-- Todo dato que se lea de fuera pasa por `clean()`. Un campo nuevo que no esté en `VALID` se pierde al recargar.
+- Todo dato que se lea de fuera pasa por `clean()`. Un campo nuevo que no esté en `VALID`, o en `SESSION` si es de una sesión, se pierde al recargar.
 - `merge()` tiene que dar lo mismo en cualquier orden y al repetirse, y `pack()` el mismo texto con los mismos datos. Si no, los aparatos se subirían cambios sin parar.
 - Lo que aún se puede descartar no se sube: los totales por día solo crecen, y lo subido no se puede restar.
 - La clave de GitHub va aparte, en `cyberpad.github`, y no entra ni en las copias ni en el archivo compartido.
@@ -185,7 +194,7 @@ Todo está en `localStorage`, clave `cyberpad.plan`:
 | `dev`, `names` | Identificador de este aparato y nombre de cada uno |
 | `belt` | Últimos contadores vistos de la cinta |
 | `run` | Sesión en marcha, para recuperarla al recargar |
-| `log` | Sesiones terminadas y cómo fueron |
+| `log` | Sesiones terminadas, con sus totales, cómo fueron y cada cambio de ritmo. Los campos están en `SESSION` |
 | `i`, `off`, `seed`, `kg` | Avance del plan, ajuste de dureza, recorrido y peso |
 | `at` | Hora del último cambio de esos cuatro. Al juntar dos aparatos, vale el más reciente |
 | Resto | Preferencias de este aparato |
