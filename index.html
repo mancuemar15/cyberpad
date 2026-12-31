@@ -30,7 +30,8 @@ header{background:var(--hot);color:var(--on);overflow:hidden}header .w{padding-b
 #stats,#burn{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 2px}#stats dt,#burn dt{font-size:14px}#stats dd,#burn dd{margin:0;font-size:28px}
 #target{display:flex;gap:32px;margin-top:10px;font-size:clamp(72px,22vw,140px);line-height:.95}#target small{display:block;margin-top:6px;font:600 17px "Instrument Sans",system-ui,sans-serif}
 #left{font-size:40px}#cue{font-weight:600}
-#lost{background:var(--on);color:#fff;font-weight:600}#lost .w{padding-block:14px}
+#lost,#alert{background:var(--on);color:#fff;font-weight:600}#lost .w,#alert .w{padding-block:14px}#alert{border-top:1px solid #fff4ef2e}
+#shut{padding-block:28px}.shut header,.shut main,.shut #dock,.shut #lost,.shut #alert{display:none}
 /* sesión */
 main{padding-top:22px}#kick{margin:0;color:var(--soft)}#tgo{width:100%;min-height:60px;margin-top:18px;font-size:20px}
 #warn,#fix{font-weight:600}#autobox{margin-top:16px}#fix{font-size:20px}
@@ -42,13 +43,16 @@ main{padding-top:22px}#kick{margin:0;color:var(--soft)}#tgo{width:100%;min-heigh
 #scrub{width:100%;height:44px;margin:0;accent-color:var(--hot)}#burn{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}#burn .big{grid-column:1/-1}#burn .big dd{font-size:clamp(72px,22vw,120px);line-height:.95}
 .run #bars,.desk #bars{height:60px}.run h1{font-size:26px}.run #prof{margin-top:10px}.run main{padding-top:14px}
 /* listas */
-ul{margin:0;padding:0;list-style:none}#legs li,#hist li,.rows button{display:flex;gap:12px;justify-content:space-between;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid var(--line)}
+ul{margin:0;padding:0;list-style:none}#legs li,#hist li,.facts li,.rows button{display:flex;gap:12px;justify-content:space-between;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid var(--line)}
 .rows button{background:none;color:inherit;border-radius:0;min-height:52px;font-weight:400;text-align:start}.rows button>span:first-child{flex:1}.rows .on{font-weight:600;color:light-dark(#b92b06,#ff7a56)}
-.rows small{display:block;font-size:14px;color:var(--soft)}
+.rows small,.ses small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+#log .ses{margin:0;border-top:0;border-bottom:1px solid var(--line)}.ses summary{display:flex;gap:12px;align-items:center;justify-content:space-between}.ses summary::after{content:"+";font-size:22px}.ses[open] summary::after{content:"−"}
+.ses[open]{padding-bottom:18px}.sbars{display:flex;align-items:flex-end;height:72px;margin-bottom:6px;border-bottom:2px solid var(--ink)}.sbars i{background:var(--hot)}
 .spark{display:flex;align-items:flex-end;gap:1px;flex:0 0 84px;height:26px}.spark i{background:var(--hot)}
 /* ajustes */
 #more h2{margin-top:30px}#more h2:first-child{margin-top:0}
-#kg{width:104px;min-height:48px;padding:0 12px;font:16px/1 "Instrument Sans",system-ui,sans-serif;background:none;color:inherit;border:1px solid var(--soft);border-radius:6px}
+#kg,.field{width:104px;min-height:48px;padding:0 12px;font:16px/1 "Instrument Sans",system-ui,sans-serif;background:none;color:inherit;border:1px solid var(--soft);border-radius:6px}
+#cloudin label{display:block;margin-top:14px;font-weight:600}.field{display:block;width:100%;margin-top:6px}#more ol{margin:10px 0 0;padding-left:22px;max-width:62ch}#more li{margin-top:6px}#more a{color:inherit;text-underline-offset:4px}
 textarea{width:100%;min-height:92px;margin-top:10px;padding:12px;font:16px/1.4 ui-monospace,Menlo,monospace;background:none;color:inherit;border:1px solid var(--soft);border-radius:6px}
 #card{margin:10px 0 0;padding:14px;border:1px solid var(--line);border-radius:6px;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 #dock{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -94,6 +98,9 @@ nav button{min-height:60px;padding:0;background:none;color:var(--soft);border-ra
   </div>
 </div></header>
 <div id="lost" role="alert" hidden><div class="w">Se ha cortado el Bluetooth. La cinta puede seguir en marcha: contrólala con el mando.</div></div>
+<div id="alert" role="alert" hidden><div class="w" id="alertmsg"></div></div>
+<div id="shut" class="w" role="alert" hidden><p id="shutmsg">CyberPad ya está abierta en otra pestaña o ventana. Sigue en ella, o ciérrala y esta se pondrá en marcha sola.</p>
+  <div id="herebox"><div class="btns"><button id="here" class="line">Usarla aquí</button></div><p class="soft">Si la cinta está en marcha, la otra pestaña se desconecta de ella. Ten el mando a mano.</p></div></div>
 
 <main class="w">
   <section id="session">
@@ -125,7 +132,9 @@ nav button{min-height:60px;padding:0;background:none;color:var(--soft);border-ra
         <h3>Tramos</h3><ul id="legs"></ul>
       </details>
       <details id="planbox"><summary>Hacer otra sesión del plan</summary><p class="soft">Semana tipo: tres días seguidos, descanso, dos días y descanso. No juntes las cuestas y los intervalos.</p><div id="plan" class="rows"></div></details>
-      <details id="histbox"><summary>Historial</summary><ul id="hist"></ul></details>
+      <details id="logbox"><summary id="logn"></summary><div id="log"></div>
+        <div class="btns"><button id="logmore" class="line">Ver más</button><button id="csv" class="line">Descargar para Excel o Numbers</button><span id="csvmsg" role="status"></span></div></details>
+      <details id="histbox"><summary>Totales por día</summary><ul id="hist"></ul></details>
       <p id="week"></p><p id="peakline" class="soft"></p>
     </div>
 
@@ -148,15 +157,30 @@ nav button{min-height:60px;padding:0;background:none;color:var(--soft);border-ra
   <section id="list" hidden><h1>Rutas y retos</h1><p class="soft">Subidas reales por etapas. Una dura por semana como máximo.</p><div id="routes" class="rows"></div></section>
 
   <section id="more" hidden>
-    <h2>Tu peso</h2><p class="soft">Sirve para estimar las calorías. Solo se guarda en este aparato.</p>
+    <h2>Tu peso</h2><p class="soft">Sirve para estimar las calorías.</p>
     <div class="btns"><input id="kg" type="number" inputmode="decimal" min="35" max="250" step="0.5" aria-label="Tu peso en kilos"><span>kg</span></div>
     <h2>Avisos</h2>
     <div class="btns"><button id="snd" class="line"></button><button id="bip" class="line"></button></div>
     <h2>Pegar un entreno o una copia</h2><p class="soft">Pídele a Claude un entreno para esta web y pega aquí el código.</p>
     <textarea id="code" aria-label="Código del entreno o copia de tus datos" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
     <div class="btns"><button id="load" class="line">Cargar</button><span id="codemsg" role="status"></span></div>
-    <h2>Tus datos</h2><p class="soft">El plan, el historial y tu peso se guardan en este navegador. Haz una copia de vez en cuando y guárdala en Notas. Para recuperarla, pégala en el cuadro de arriba y pulsa Cargar.</p>
-    <div class="btns"><button id="backup" class="line">Copiar mis datos</button></div>
+    <h2>Varios aparatos</h2>
+    <div id="cloudin">
+      <p class="soft">Une el móvil y el ordenador para que compartan el plan, el historial y tu peso. Se guardan en un repositorio privado de tu cuenta de GitHub.</p>
+      <details><summary>Cómo prepararlo</summary><ol>
+        <li><a href="https://github.com/new?name=cyberpad-datos&visibility=private" target="_blank" rel="noopener">Crea el repositorio</a>. Tiene que ser privado. Solo hace falta una vez.</li>
+        <li><a href="https://github.com/settings/personal-access-tokens/new?name=CyberPad&expires_in=366&contents=write" target="_blank" rel="noopener">Crea una clave</a> para este aparato. En Repository access elige Only select repositories y marca solo cyberpad-datos. En Permissions, Contents tiene que estar en Read and write.</li>
+        <li>Copia la clave, pégala aquí y pulsa Unir. Repite los pasos 2 y 3 en cada aparato.</li>
+      </ol></details>
+      <form id="join"><label>Repositorio<input id="repo" class="field" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>
+      <label>Clave de GitHub<input id="key" class="field" type="password" autocomplete="off"></label>
+      <div class="btns"><button id="joingo" class="line">Unir este aparato</button></div></form>
+    </div>
+    <div id="cloudon" hidden><p id="cloudwho"></p><p id="clouddev" class="soft"></p>
+      <div class="btns"><button id="syncgo" class="line">Sincronizar ahora</button><button id="leave" class="link">Separar este aparato</button></div></div>
+    <p id="cloudmsg" role="status"></p>
+    <h2>Copia de tus datos</h2><p class="soft">Guárdala en Notas. Para recuperarla, pégala en el cuadro de arriba y pulsa Cargar: se suma a lo que ya tengas.</p>
+    <div class="btns"><button id="backup" class="line">Copiar mis datos</button><button id="broken" class="link" hidden>Copiar los datos dañados</button></div>
     <h2>Ficha de tu cinta</h2><p class="soft">Se rellena al conectar. No incluye el número de serie.</p>
     <pre id="card">Aún sin datos.</pre>
     <p id="flag" class="soft" hidden></p>
@@ -286,18 +310,31 @@ function addDay(x, sign = 1, key = dayKey()) {
   const o = me.days[key] = { ...EMPTY, ...me.days[key] };
   for (const f in EMPTY) o[f] = Math.max(0, o[f] + sign * (x[f] || 0));
 }
+// Un día suma lo de todos los aparatos. Dos registros idénticos son la misma caminata, copiada de uno a otro.
+function dayOf(key) {
+  const o = { ...EMPTY }, seen = new Set();
+  for (const days of [me.days, ...Object.values(me.far)]) {
+    const x = days[key], id = x && `${x.s}|${x.km}|${x.up}`;
+    if (x && !seen.has(id)) { seen.add(id); for (const f in EMPTY) o[f] += x[f]; }
+  }
+  return o;
+}
+const dayKeys = () => [...new Set([me.days, ...Object.values(me.far)].flatMap(Object.keys))].sort().reverse();
+let hold = 0, counted = false;                             // al conectar se espera a saber hasta dónde contó el otro aparato
 function ledger() {
+  if (Date.now() < hold) return;
+  counted = true;
   const now = { s: live.s || 0, m: live.m || 0, n: live.steps || 0, c: live.kcal || 0, at: Date.now() }, b = me.belt, on = live.kmh > 0;
   const same = b && now.at - b.at < 12 * 36e5 && now.s >= b.s && now.m >= b.m && now.n >= b.n;   // los contadores siguen donde estaban
   const from = same ? b : on ? { s: 0, m: 0, n: 0, c: 0 } : now;    // si empezaron de cero, todo es nuevo; si está quieta, solo se toma nota
   const sec = now.s - from.s, m = now.m - from.m, n = now.n - from.n, inc = live.inc || 0;
   if (run && !run.over) { if (run.loose) { addDay(run.loose, -1); run.loose = null; } run.steps += n; run.counts ||= now.n > 0; }
   addDay({ s: sec, km: m / 1000, steps: n, up: m * Math.sin(Math.atan(inc / 100)), k: me.kg ? kcalMin(live.kmh || 0, inc, me.kg) * sec / 60 : Math.max(0, now.c - from.c) });
-  me.belt = now;
+  me.belt = now; if (sec > 0) dirty = true;
   if (now.at - savedAt > 4000) keep();
 }
 function drawDay() {
-  const o = me.days[dayKey()] || EMPTY;
+  const o = dayOf(dayKey());
   $('stats').hidden = !!run || !(linked || o.s > 0);
   $('ds').textContent = num(o.steps); $('dk').textContent = dec(o.km, 2); $('dm').textContent = dec(Math.floor(o.s / 60), 0); $('dc').textContent = dec(o.k, 0);
 }
@@ -317,6 +354,8 @@ async function open() {
   try { ftms = await gatt.getPrimaryService(FTMS); }
   catch (e) { if (gatt.connected) e.noFtms = true; throw e; }
 
+  counted = false;
+  if (cloud) { hold = Date.now() + 6000; sync().finally(() => { hold = 0; }); }
   const data = await ftms.getCharacteristic(U('2acd'));
   data.addEventListener('characteristicvaluechanged', e => packet(e.target.value));
   await data.startNotifications();
@@ -373,6 +412,7 @@ function finish(text) {
   live = {}; draw();
   $('demo').textContent = 'Ver demo';
   say(text);
+  if (dirty) { keep(); sync(); }                           // el siguiente aparato en conectar sabrá por dónde iba la cinta
 }
 async function dropped() {
   if (!wanted) return;
@@ -726,22 +766,204 @@ function parse(text) {
   return { n: String(o.n || 'Entreno a medida').slice(0, 60), why: String(o.why || 'Entreno a medida, dentro de los límites de tu cinta.').slice(0, 300), t };
 }
 /*FIN*/
-const KEY = 'cyberpad.plan';
-let me = { i: 0, off: 0, seed: 7, snd: true, log: [], kg: 0, d: 0, min: 30, h: 2, mix: 0, autod: true, bip: false, r: 'c1', pace: 1, auto: false, days: null, belt: null, on: false, name: '' };
-let savedAt = 0;
-try { me = { ...me, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
-if (!me.days) { me.days = {}; for (const x of me.log) addDay({ s: x.s, km: x.km, up: x.up, k: x.k, steps: x.steps }, 1, dayKey(new Date(x.d))); }   // historial anterior al registro por días
-const keep = () => { savedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify({ ...me, run })); } catch {} };
-if (me.run?.work?.t) {                                     // había una sesión en marcha al recargar
-  run = { ...me.run, seg: -1, still: 0, since: 0 };
-  const gap = Date.now() - run.last;
-  if (gap > 3 * 36e5) run.over = true;                     // se quedó abierta: solo falta valorarla
-  else if (gap > 5 * 6e4) run.paused = true;
-  if (gap > 5 * 6e4 || run.paused || run.idle) run.last = Date.now();
+// ---------- Guardar en este aparato ----------
+// Todo vive en localStorage. Lo que llega de fuera (lo guardado, una copia pegada o GitHub) pasa siempre por clean().
+const KEY = 'cyberpad.plan', BROKEN = `${KEY}.roto`, CLOUD = 'cyberpad.github';
+const START = { i: 0, off: 0, seed: 7, kg: 0 };            // lo que comparten los aparatos, con la hora de su último cambio en me.at
+const PREFS = { snd: true, d: 0, min: 30, h: 2, mix: 0, autod: true, bip: false, r: 'c1', pace: 1, auto: false };   // propio de cada aparato
+const int = (a, b) => x => Number.isInteger(x) && x >= a && x <= b, yes = x => typeof x === 'boolean', text1 = x => typeof x === 'string';
+const VALID = {
+  i: int(0, 19), off: int(-3, 2), seed: int(0, 1e9), kg: x => x === 0 || Number.isFinite(x) && x >= 35 && x <= 250,
+  snd: yes, d: int(0, DESK.length - 1), min: x => MINUTES.includes(x), h: int(0, GRADES.length - 1), mix: int(0, SHAPES.length - 1), autod: yes, bip: yes, r: text1, pace: int(0, PACES.length - 1), auto: yes,
+};
+const num0 = x => Number.isFinite(x) && x >= 0;
+// Una sesión: hora de guardarla (d) y de empezar (a), nombre, segundos, km, subida, pasos, kcal, cómo fue (r), ruta (id), si era trabajando,
+// si llegó a la mitad, si fue dura, si los datos son de la cinta (m) y cada cambio de ritmo (p): [segundo, km/h, % de cuesta].
+const SESSION = {
+  d: num0, a: num0, n: text1, s: num0, km: num0, up: num0, steps: num0, k: num0, r: int(-1, 1), id: text1, desk: yes, ok: yes, hard: yes, m: yes,
+  p: x => Array.isArray(x) && x.length <= 1000 && x.every(q => Array.isArray(q) && q.length === 3 && q.every(num0)),
+};
+const isId = x => typeof x === 'string' && /^[a-z0-9]{6,16}$/.test(x), isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+const cleanDays = o => Object.fromEntries(Object.entries(isObj(o) ? o : {}).filter(([k, x]) => /^\d{4}-\d\d-\d\d$/.test(k) && isObj(x))
+  .map(([k, x]) => [k, Object.fromEntries(Object.keys(EMPTY).map(f => [f, Number.isFinite(x[f]) ? Math.max(0, x[f]) : 0]))]));
+function clean(o, own) {                                   // own: aparato al que se apuntan los días si no dicen de cuál son
+  const c = { at: {}, by: {}, names: {}, log: [], belt: null };
+  for (const f in VALID) if (VALID[f](o[f])) c[f] = o[f];
+  if (Array.isArray(o.log)) c.log = o.log.filter(x => isObj(x) && num0(x.d) && num0(x.s)).map(x => Object.fromEntries(Object.entries(x).filter(([f, v]) => Object.hasOwn(SESSION, f) && SESSION[f](v)))).sort((a, b) => a.d - b.d);
+  for (const [k, x] of Object.entries(isObj(o.by) ? o.by : { ...o.far, [isId(o.dev) ? o.dev : own]: o.days })) if (isId(k)) c.by[k] = cleanDays(x);
+  for (const [k, x] of Object.entries(isObj(o.names) ? o.names : {})) if (isId(k) && text1(x)) c.names[k] = x.slice(0, 40);
+  if (isObj(o.belt) && ['s', 'm', 'n', 'c', 'at'].every(f => Number.isFinite(o.belt[f]))) { const { s, m, n, c: kc, at } = o.belt; c.belt = { s, m, n, c: kc, at }; }
+  const last = c.log.filter(x => x.ok && !x.desk).pop()?.d || 0;   // datos anteriores a me.at: manda quien entrenó el último
+  for (const f in START) c.at[f] = Number.isFinite(o.at?.[f]) ? o.at[f] : f === 'kg' ? (c.kg ? last || 1 : 0) : last || (f in c && c[f] !== START[f] ? 1 : 0);
+  return c;
 }
-delete me.run; keep();
-addEventListener('pagehide', () => keep()); document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
+const device1 = () => ['iPhone', 'iPad', 'Android', 'Windows', 'Mac', 'Linux'].find(x => navigator.userAgent.includes(x)) || 'Otro aparato';
+const newId = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(36).padStart(2, '0')).join('');
+
+// Avisos que no deben pasar desapercibidos. Se ve uno cada vez.
+const alerts = {};
+function trouble(kind, text = '') { alerts[kind] = text; const x = Object.values(alerts).find(Boolean); $('alert').hidden = !x; if ($('alertmsg').textContent !== (x || '')) $('alertmsg').textContent = x || ''; }
+
+let me, raw = null, was, savedAt = 0, dirty = false;
+{
+  let o = {};
+  try { raw = localStorage.getItem(KEY); } catch {}
+  try { if (raw) o = JSON.parse(raw); if (!isObj(o)) throw 0; }
+  catch {                                                  // ilegible: se aparta en vez de pisarlo
+    o = {}; try { localStorage.setItem(BROKEN, raw); } catch {}
+    trouble('broken', 'Los datos guardados en este aparato estaban dañados y he empezado de cero. Los he apartado: puedes copiarlos en Ajustes.');
+  }
+  const dev = isId(o.dev) ? o.dev : newId(), { by, ...c } = clean(o, dev), { [dev]: days = {}, ...far } = by;
+  me = { ...START, ...PREFS, ...c, dev, days, far, on: !!o.on, seen: !!o.seen, name: text1(o.name) ? o.name : '' };
+  me.names[dev] = device1();
+  if (!o.days) for (const x of me.log) addDay({ s: x.s, km: x.km, up: x.up, k: x.k, steps: x.steps }, 1, dayKey(new Date(x.d)));   // historial anterior al registro por días
+  if (Array.isArray(o.run?.work?.t) && o.run.work.t.every(Array.isArray) && Number.isFinite(o.run.el)) {   // había una sesión en marcha al recargar
+    run = { ...o.run, seg: -1, still: 0, since: 0, p: SESSION.p(o.run.p) ? o.run.p : [] };
+    const gap = Date.now() - run.last;
+    if (gap > 3 * 36e5) run.over = true;                   // se quedó abierta: solo falta valorarla
+    else if (gap > 5 * 6e4) run.paused = true;
+    if (gap > 5 * 6e4 || run.paused || run.idle) run.last = Date.now();
+  }
+  was = { ...me };
+}
+function keep() {
+  if (!mine) return;
+  for (const f in START) if (me[f] !== was[f]) { was[f] = me[f]; me.at[f] = Math.max(Date.now(), me.at[f] + 1); soon(5000); }
+  savedAt = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify({ ...me, run })); trouble('save'); }
+  catch { trouble('save', 'No se han podido guardar los datos en este aparato. Cópialos en Ajustes antes de cerrar la página.'); }
+}
+
+// Una sola pestaña a la vez: dos se pisarían los datos y la cinta. La segunda espera y, al cerrarse la primera, se carga con lo último.
+let mine = !navigator.locks;
+const alone = new Promise(ok => {
+  if (mine) return ok();
+  let force = false; try { force = !!sessionStorage.getItem('cyberpad.aqui'); sessionStorage.removeItem('cyberpad.aqui'); } catch {}   // se ha pulsado «Usarla aquí»
+  const shut = () => { run = null; $('shut').hidden = false; document.body.classList.add('shut'); };
+  const go = () => { clearTimeout(late); mine = true; ok(); }, late = setTimeout(() => { if (force) go(); else shut(); }, 1500);
+  const lost = () => {                                     // sin permiso para usar el turno, se sigue sin él; si lo ha pedido otra pestaña, se cede
+    if (!mine) return go();
+    mine = false; run = null; finish(''); $('shutmsg').textContent = 'CyberPad se está usando en otra pestaña o ventana. Para volver a usarla aquí, recarga la página.'; $('herebox').hidden = true; shut();
+  };
+  navigator.locks.request('cyberpad', force ? { steal: true } : {}, () => {
+    if (!mine) { if (!$('shut').hidden || localStorage.getItem(KEY) !== raw) location.reload(); else go(); }
+    return new Promise(() => {});                          // el turno se suelta al cerrar la página
+  }).catch(lost);
+  $('here').onclick = () => { try { sessionStorage.setItem('cyberpad.aqui', 1); } catch {} location.reload(); };
+}).then(() => { keep(); sync(); });
+addEventListener('pagehide', () => keep()); addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 try { navigator.storage?.persist?.().catch(() => {}); } catch {}
+
+// ---------- Compartir entre aparatos ----------
+// Un solo archivo en un repositorio privado de GitHub. Cada aparato lo lee, le suma lo suyo y lo guarda; si otro se adelanta, repite.
+// Nada se pisa: los días van por aparato y solo crecen, las sesiones se juntan y del resto vale el último cambio.
+const FILE = 'cyberpad.json';
+let cloud = null, job = null, again1 = false, later = 0, syncedAt = 0;
+try { const o = JSON.parse(localStorage.getItem(CLOUD)); if (o?.repo && o?.key) cloud = o; } catch {}
+
+function pack() {                                          // mismo contenido, mismo texto: así se sabe si hay algo que subir
+  const days = { ...me.days }, k = dayKey();
+  if (run?.loose && days[k]) days[k] = Object.fromEntries(Object.keys(EMPTY).map(f => [f, Math.max(0, days[k][f] - run.loose[f])]));   // aún se puede descartar
+  const sorted = o => Object.fromEntries(Object.entries(o).sort((a, b) => a[0] < b[0] ? -1 : 1));
+  const by = Object.entries({ ...me.far, [me.dev]: days }).map(([id, o]) => [id, sorted(Object.fromEntries(Object.entries(o).filter(x => x[1].s || x[1].km || x[1].steps)))]);
+  const o = { cyberpad: 1, at: {} };
+  for (const f in START) { o[f] = me[f]; o.at[f] = me.at[f]; }
+  return JSON.stringify({ ...o, belt: me.belt, names: sorted(me.names), by: sorted(Object.fromEntries(by)), log: me.log });
+}
+function merge(c) {
+  for (const [id, days] of Object.entries(c.by)) {
+    const to = id === me.dev ? me.days : me.far[id] ??= {};
+    for (const k in days) { const a = to[k] ||= { ...EMPTY }; for (const f in EMPTY) a[f] = Math.max(a[f], days[k][f]); }
+  }
+  me.names = { ...me.names, ...c.names, [me.dev]: me.names[me.dev] };
+  const have = new Set(me.log.map(x => x.d));
+  me.log = [...me.log, ...c.log.filter(x => !have.has(x.d))].sort((a, b) => a.d - b.d);
+  for (const f in START) if (f in c && (c.at[f] > me.at[f] || c.at[f] === me.at[f] && c[f] > me[f])) { if (f === 'i' && view === me.i) view = c.i; me[f] = was[f] = c[f]; me.at[f] = c.at[f]; }
+  if (c.belt && c.belt.at > (me.belt?.at || 0) && !(linked && counted)) me.belt = c.belt;
+}
+function refresh() { if (run) drawDay(); else card2(); if (document.activeElement !== $('kg')) $('kg').value = me.kg || ''; }
+
+const b64 = bytes => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s); };
+async function blobSha(buf) {                              // la huella que usa Git: sin ella GitHub no deja sustituir el archivo
+  const head = new TextEncoder().encode(`blob ${buf.byteLength}\0`), all = new Uint8Array(head.length + buf.byteLength);
+  all.set(head); all.set(new Uint8Array(buf), head.length);
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-1', all))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+const fail = (text, hard) => Object.assign(new Error(text), { hard });   // hard: no se arregla solo
+async function gh(to, path, accept, put) {
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 20000);
+  try {
+    const r = await fetch(`https://api.github.com/repos/${to.repo}${path}`, { cache: 'no-store', signal: stop.signal, headers: { Authorization: `Bearer ${to.key}`, Accept: `application/vnd.github${accept}+json` }, ...put && { method: 'PUT', body: JSON.stringify(put) } });
+    return { status: r.status, buf: await r.arrayBuffer() };
+  } catch { throw fail('Sin conexión con GitHub. Lo intentaré otra vez más tarde.'); }
+  finally { clearTimeout(t); }
+}
+function refused({ status, buf }) {
+  if (status === 429 || /rate limit/i.test(new TextDecoder().decode(buf))) return fail('GitHub pide esperar un poco. Lo intentaré otra vez más tarde.');
+  return { 401: fail('GitHub no acepta la clave. Puede que haya caducado: crea otra.', true), 403: fail('La clave no deja escribir en el repositorio. Contents tiene que estar en Read and write.', true), 404: fail('No encuentro el repositorio, o la clave no llega a él.', true) }[status] || fail(`GitHub ha respondido con el error ${status}. Lo intentaré otra vez más tarde.`);
+}
+const flat = s => s.replace(/("belt":\{[^}]*"at":)\d+/, '$1');   // la hora del último mensaje de la cinta no merece una subida
+async function pass(to) {
+  for (let n = 0; n < 4; n++) {
+    if (n) await wait(500 * n + Math.random() * 500);
+    const r = await gh(to, `/contents/${FILE}`, '.raw'); let old = '', sha;
+    if (to !== cloud) return;
+    if (r.status === 200) {
+      old = new TextDecoder().decode(r.buf); sha = await blobSha(r.buf);
+      let o = null; try { o = JSON.parse(old); } catch {}
+      if (o?.cyberpad !== 1) throw fail(`No entiendo el archivo ${FILE} de tu repositorio y no lo he tocado. Recupera una versión anterior desde GitHub.`, true);
+      const before = pack(); merge(clean(o, me.dev));
+      if (pack() !== before) { keep(); refresh(); }
+    } else if (r.status !== 404) throw refused(r);
+    dirty = false; const text = pack();
+    if (flat(text) === flat(old)) return;
+    const p = await gh(to, `/contents/${FILE}`, '', { message: `Datos desde ${me.names[me.dev]}`, content: b64(new TextEncoder().encode(text)), sha }).catch(e => { dirty = true; throw e; });
+    if (p.status < 300) return;
+    dirty = true; if (p.status !== 409 && p.status !== 422) throw refused(p);   // 409 y 422: otro aparato ha guardado mientras tanto
+  }
+  throw fail('Otro aparato está guardando a la vez. Lo intentaré otra vez más tarde.');
+}
+function sync() {
+  clearTimeout(later);
+  if (!cloud || !mine) return Promise.resolve();
+  if (job) { again1 = true; return job; }
+  $('cloudmsg').textContent = 'Sincronizando…';
+  return job = pass(cloud).then(() => { syncedAt = Date.now(); trouble('cloud'); return ''; }, e => { trouble('cloud', e.hard ? `Este aparato ha dejado de compartir datos. ${e.message}` : ''); return e.message; })
+    .then(text => { job = null; $('cloudmsg').textContent = cloud ? text : ''; drawCloud(); if (again1) { again1 = false; soon(1000); } });
+}
+function soon(ms) { dirty = true; clearTimeout(later); later = setTimeout(sync, ms); }
+function drawCloud() {
+  $('cloudin').hidden = !!cloud; $('cloudon').hidden = !cloud; if (!cloud) return;
+  const m = Math.floor((Date.now() - syncedAt) / 6e4);
+  $('cloudwho').textContent = `Unido a ${cloud.repo}.${syncedAt ? ` Sincronizado ${m < 1 ? 'hace un momento' : m < 60 ? `hace ${m} min` : `a las ${new Date(syncedAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`}.` : ''}`;
+  $('clouddev').textContent = `Aparatos: ${Object.entries(me.names).map(([id, n]) => id === me.dev ? `${n} (este)` : n).join(', ')}.`;
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { if (Date.now() - syncedAt > 3e4) sync(); return; }
+  keep(); if (dirty && Date.now() - syncedAt > 12e4) sync();
+});
+addEventListener('online', () => sync());
+setInterval(() => { if (dirty || !document.hidden) sync(); }, 6e5);
+setInterval(drawCloud, 3e4);
+$('repo').value = /\.github\.io$/.test(location.hostname) ? `${location.hostname.split('.')[0]}/cyberpad-datos` : '';
+$('join').onsubmit = async e => {
+  e.preventDefault();
+  const to = { repo: $('repo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/(\.git)?\/*$/, ''), key: $('key').value.trim() }, tell = t => { $('cloudmsg').textContent = t; };
+  if (!/^[\w.-]+\/[\w.-]+$/.test(to.repo)) return tell('Escribe el repositorio como usuario/nombre.');
+  if (!/^\w{20,}$/.test(to.key)) return tell('Pega la clave entera. Empieza por github_pat_.');
+  $('joingo').disabled = true; tell('Comprobando…');
+  try {
+    const r = await gh(to, '', ''); if (r.status !== 200) throw refused(r);
+    if (JSON.parse(new TextDecoder().decode(r.buf)).private !== true) throw fail('Ese repositorio es público: cualquiera vería tu peso y tu historial. Usa uno privado.');
+    cloud = to; await sync();
+    if (alerts.cloud) { const t = $('cloudmsg').textContent; cloud = null; trouble('cloud'); throw fail(t); }   // no se guarda una clave que no sirve
+    localStorage.setItem(CLOUD, JSON.stringify(to)); $('key').value = '';
+  } catch (x) { cloud = null; tell(x.message); }
+  $('joingo').disabled = false; drawCloud();
+};
+$('syncgo').onclick = () => sync();
+$('leave').onclick = () => { cloud = null; try { localStorage.removeItem(CLOUD); } catch {} trouble('cloud'); drawCloud(); $('cloudmsg').textContent = 'Separado. Los datos siguen en este aparato y en GitHub. Si no vas a usar más la clave, bórrala en GitHub.'; };
+
 let view = me.i, custom = null, work, audio;
 let page = 'train', open1 = false;                         // pestaña y, en Rutas, si hay una abierta
 const goal = x => `${dec(x[1], 1)} km/h y ${x[2]} %`;
@@ -782,10 +1004,10 @@ function card2() {
   $('legs').replaceChildren(...work.t.map(x => row('li', `${dec(x[0], x[0] % 1 ? 1 : 0)} min a ${goal(x)}`, effort(x)[0])));
 
   const mon = new Date(); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - (mon.getDay() + 6) % 7);
-  const days = Object.entries(me.days).filter(x => x[1].s >= 30).sort((a, b) => a[0] < b[0] ? 1 : -1), wk = days.filter(x => x[0] >= dayKey(mon)), add = k => wk.reduce((a, x) => a + (x[1][k] || 0), 0);
+  const days = dayKeys().map(k => [k, dayOf(k)]).filter(x => x[1].s >= 30), wk = days.filter(x => x[0] >= dayKey(mon)), add = k => wk.reduce((a, x) => a + (x[1][k] || 0), 0);
   $('week').textContent = wk.length ? `Esta semana: ${add('steps') ? `${num(add('steps'))} pasos, ` : ''}${dec(add('s') / 60, 0)} min, ${dec(add('km'), 1)} km, ${dec(add('up'), 0)}\u00a0m de subida${add('k') ? ` y unas ${num(add('k'))}\u00a0kcal` : ''}.` : me.kg ? '' : 'Pon tu peso en Ajustes para ver las calorías.';
   $('peakline').textContent = summit(days.reduce((a, x) => a + (x[1].up || 0), 0));
-  hide('histbox', !plan || !days.length);
+  hide('histbox', !plan || !days.length); hide('logbox', !plan || !me.log.length); drawLog();
   $('hist').replaceChildren(...days.slice(0, 30).map(([k, o]) => row('li', new Date(`${k}T12:00`).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }), `${o.steps ? `${num(o.steps)} pasos, ` : ''}${dec(o.km, 1)} km, ${dec(o.s / 60, 0)} min${o.k ? `, ${num(o.k)} kcal` : ''}`)));
 
   const item = (name, sub, t, slope, on, go) => { const b = document.createElement('button'), a = document.createElement('span'), k = document.createElement('span'); a.append(name, Object.assign(document.createElement('small'), { textContent: sub })); k.className = 'spark'; k.append(...bars(t, slope)); b.append(a, k); b.classList.toggle('on', on); b.onclick = () => { go(); card2(); scrollTo(0, 0); }; return b; };
@@ -795,6 +1017,54 @@ function card2() {
   $('snd').textContent = `Voz al entrenar: ${me.snd ? 'sí' : 'no'}`; $('bip').textContent = `Pitido al trabajar: ${me.bip ? 'sí' : 'no'}`;
 }
 const bars = (t, slope) => t.map(x => { const i = document.createElement('i'); i.style.cssText = `flex:${x[0]} 0 0;height:${clamp(slope ? x[2] / (slope === true ? 14 : slope) * 100 : (met(x[1], x[2]) - 1.2) / 7.3 * 100, [slope ? 2 : 6, 100])}%`; return i; });
+// ---------- Sesiones guardadas ----------
+const FEEL = { 1: 'Fácil', 0: 'En su punto', [-1]: 'Muy duro' };
+const realLegs = x => (x.p || []).map((q, j, p) => [((p[j + 1]?.[0] ?? x.s) - q[0]) / 60, q[1], q[2]]).filter(y => y[0] > 0);
+const mean = x => x.s ? (x.km || 0) / x.s * 3600 : 0;
+const when = ms => { const d = new Date(ms), y = d.getFullYear() !== new Date().getFullYear(); return d.toLocaleString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', ...y && { year: 'numeric' }, hour: '2-digit', minute: '2-digit' }); };
+let shown = 20;
+function drawLog() {
+  $('logn').textContent = `Mis sesiones (${me.log.length})`; $('logmore').hidden = me.log.length <= shown;
+  if ($('logbox').open) $('log').replaceChildren(...me.log.slice(-shown).reverse().map(session1));
+}
+function session1(x) {
+  const e = document.createElement('details'), h = document.createElement('summary'), a = document.createElement('span'); e.className = 'ses';
+  a.append(x.n || 'Sesión', Object.assign(document.createElement('small'), { textContent: `${when(x.a || x.d)}. ${dec(x.s / 60, 0)} min, ${dec(x.km || 0, 1)} km` })); h.append(a); e.append(h);
+  e.ontoggle = () => {
+    if (!e.open || e.children.length > 1) return;
+    const facts = document.createElement('ul'), t = realLegs(x), add = (a, b) => facts.append(row('li', a, b)); facts.className = 'facts';
+    if (t.length) { const b = document.createElement('div'); b.className = 'sbars'; b.append(...bars(t, !!(x.desk || x.id))); e.append(b); }
+    if (x.a) add('Empezó', when(x.a)); add('Guardada', when(x.d));
+    add('Duración', clock(Math.round(x.s))); add('Distancia', `${dec(x.km || 0, 2)} km`); add('Velocidad media', `${dec(mean(x), 1)} km/h`);
+    if (x.up !== undefined) add('Subida', `${num(x.up)} m`); if (x.steps) add('Pasos', num(x.steps)); if (x.k) add('Calorías estimadas', `${num(x.k)} kcal`);
+    if (!x.desk && x.r !== undefined) add('Cómo fue', FEEL[x.r]); if (x.ok === false) add('Completada', 'Menos de la mitad');
+    if (x.m !== undefined) add('Datos', x.m ? 'Medidos por la cinta' : 'Previstos, sin cinta conectada');
+    e.append(facts); if (!t.length) return;
+    const legs = document.createElement('ul'); legs.className = 'facts'; legs.append(...x.p.map(q => row('li', `Desde ${clock(q[0])}`, goal(q))));
+    e.append(Object.assign(document.createElement('h3'), { textContent: 'Ritmo y cuesta' }), legs);
+  };
+  return e;
+}
+// Para hojas de cálculo en español: punto y coma entre columnas y coma decimal.
+function table() {
+  const two = x => String(x).padStart(2, '0'), date = ms => { const d = new Date(ms); return ms ? `${dayKey(d)} ${two(d.getHours())}:${two(d.getMinutes())}` : ''; }, n = (x, f) => x === undefined ? '' : String(Math.round(x * 10 ** f) / 10 ** f).replace('.', ',');
+  const cell = x => /^[=+\-@\t]/.test(x) && !/^-?[\d,]+$/.test(x) ? `"'${x.replace(/"/g, '""')}"` : /[";\n\r]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x;   // un nombre pegado no puede colar una fórmula
+  return '\ufeff' + [['Inicio', 'Guardada', 'Sesión', 'Tipo', 'Minutos', 'Km', 'Velocidad media (km/h)', 'Subida (m)', 'Pasos', 'Kcal', 'Cómo fue', 'Al menos la mitad', 'Medida por la cinta', 'Ritmo y cuesta'],
+    ...me.log.map(x => [date(x.a), date(x.d), x.n || '', x.desk ? 'Trabajar' : x.id ? 'Ruta o reto' : 'Entreno', n(x.s / 60, 1), n(x.km, 2), n(mean(x), 1), n(x.up, 0), n(x.steps || undefined, 0), n(x.k || undefined, 0), x.desk || x.r === undefined ? '' : FEEL[x.r],
+      ...[x.ok, x.m].map(y => y === undefined ? '' : y ? 'Sí' : 'No'), (x.p || []).map(q => `${clock(q[0])} ${goal(q)}`).join(' | ')])].map(r => r.map(cell).join(';')).join('\r\n');
+}
+$('logbox').ontoggle = drawLog;
+$('logmore').onclick = () => { shown += 50; drawLog(); };
+$('csv').onclick = async () => {
+  const text = table(), name = `cyberpad-sesiones-${dayKey()}.csv`, tell = t => { $('csvmsg').textContent = t; }; tell('');
+  if (/iPhone|iPad/.test(navigator.userAgent)) {           // los navegadores de iPhone con Bluetooth no siempre dejan descargar: compartir o copiar
+    const file = new File([text], name, { type: 'text/csv' });
+    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text.slice(1)); tell('Copiadas: pégalas en Notas o en un correo.'); } catch { tell('Este navegador no deja descargarlas. Pruébalo en el ordenador.'); }
+    return;
+  }
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type: 'text/csv' })), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
+};
 // ---------- Vista previa ----------
 const upto = (t, m) => { const o = []; for (const x of t) { if (m <= 0) break; o.push([Math.min(x[0], m), x[1], x[2]]); m -= x[0]; } return o; };
 const at = (t, m) => { for (const x of t) { if (m < x[0]) return x; m -= x[0]; } return t[t.length - 1]; };
@@ -833,7 +1103,7 @@ function speak(text) {
 }
 function begin(el = 0) {
   try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
-  run = { work, el, sec: 0, km: 0, up: 0, kcal: 0, steps: 0, counts: false, loose: null, last: Date.now(), seg: -1, warned: -1, custom: !!custom, i: view, paused: false };
+  run = { work, start: Date.now(), p: [], real: false, el, sec: 0, km: 0, up: 0, kcal: 0, steps: 0, counts: false, loose: null, last: Date.now(), seg: -1, warned: -1, custom: !!custom, i: view, paused: false };
   $('all').hidden = true; awake(); card2(); tick(); keep(); scrollTo(0, 0);
 }
 function tick() {
@@ -847,7 +1117,9 @@ function tick() {
   { // se cuenta con lo que marca la cinta; sin conexión, con lo que toca en el tramo
     const real = wanted && live.kmh > 0 && now - lastPacket < 6000, y = t[Math.min(i, t.length - 1)], k = real ? live.kmh : y[1], c = real ? live.inc ?? y[2] : y[2];
     const d = { s: dt, km: k * dt / 3600, up: k * dt / 3.6 * Math.sin(Math.atan(c / 100)), k: me.kg ? kcalMin(k, c, me.kg) * dt / 60 : 0 };
-    run.km += d.km; run.up += d.up; run.kcal += d.k;
+    run.km += d.km; run.up += d.up; run.kcal += d.k; run.real ||= real;
+    const q = [run.p.length ? Math.round(run.sec) : 0, Math.round(k * 10) / 10, Math.round(c)], z = run.p.at(-1);   // cambios de ritmo, con 5 s de margen
+    if (dt && run.p.length < 1000 && (!z || (q[1] !== z[1] || q[2] !== z[2]) && q[0] - z[0] >= 5)) run.p.push(q);
     if (!wanted && dt) { addDay(d); run.loose = { ...EMPTY, ...run.loose }; for (const f in d) run.loose[f] += d[f]; }   // sin cinta conectada, el día se apunta con lo previsto
     if (now - savedAt > 4000) keep();
   }
@@ -903,11 +1175,12 @@ document.querySelectorAll('[data-r]').forEach(b => { b.onclick = () => {
   const r = b.dataset.r;
   if (r !== 'x') {
     if (half() && !run.work.real) me.off = clamp(me.off + Number(r), [-3, 2]);
-    me.log = [...me.log, { d: Date.now(), n: run.work.n, s: Math.round(run.sec), km: run.km, up: Math.round(run.up), steps: Math.round(run.steps), k: Math.round(run.kcal), r: Number(r), id: run.work.id, desk: !!run.work.desk, ok: half(), hard: !run.work.desk && half() && tough(run.work.t) >= 65 }].slice(-300);
+    me.log = [...me.log, { d: Date.now(), a: run.start, n: run.work.n, s: Math.round(run.sec), km: Math.round(run.km * 1000) / 1000, up: Math.round(run.up), steps: Math.round(run.steps), k: Math.round(run.kcal), r: Number(r), id: run.work.id, desk: !!run.work.desk, ok: half(), hard: !run.work.desk && half() && tough(run.work.t) >= 65, m: !!run.real, p: run.p }];
     if (restDay()) me.i++;
     else if (swaps() || half() && !run.custom && !run.work.desk && !run.work.route && run.i === me.i) { me.i++; if (me.i >= 20) { me.i = 0; me.seed++; me.off = clamp(me.off + 1, [-3, 2]); } }
   } else if (run.loose) addDay(run.loose, -1);
   run = null; keep(); custom = null; open1 = false; view = me.i; page = 'train'; card2(); scrollTo(0, 0);
+  dirty = true; sync();
 }; });
 $('remix').onclick = () => { me.mix = (me.mix + 1) % SHAPES.length; keep(); card2(); };
 $('reroute').onclick = () => { me.seed = Math.floor(Math.random() * 1e6); keep(); card2(); };
@@ -915,30 +1188,32 @@ $('back').onclick = () => { if (page === 'route') open1 = false; else { custom =
 $('inside').ontoggle = () => { $('mark').hidden = !run && !$('inside').open; if (!$('inside').open) stopPlay(); };
 $('snd').onclick = () => { me.snd = !me.snd; keep(); card2(); };
 $('bip').onclick = () => { me.bip = !me.bip; keep(); card2(); };
-let sure = 0;
 $('load').onclick = () => {
   const text = $('code').value; let o = null;
   try { o = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch {}
-  if (o?.cyberpad === 1 && Number.isInteger(o.i) && Array.isArray(o.log) && o.days && typeof o.days === 'object') {
-    if (Date.now() - sure > 8000) { sure = Date.now(); $('codemsg').textContent = 'Es una copia de tus datos y sustituye a los de este aparato. Pulsa Cargar otra vez para confirmar.'; return; }
-    const { cyberpad, belt, on, run: _, ...rest } = o; me = { ...me, ...rest, i: Math.min(19, Math.max(0, o.i)) }; keep(); location.reload(); return;
+  if (o?.cyberpad === 1) {
+    if (!isObj(o.by) && !isObj(o.days)) { $('codemsg').textContent = 'A esa copia le faltan datos. Cópiala entera, de la primera { a la última }.'; return; }
+    const c = clean(o, me.dev); merge(c); for (const f in PREFS) if (f in c) me[f] = c[f];
+    keep(); refresh(); soon(0); $('code').value = ''; $('codemsg').textContent = 'Copia recuperada y sumada a lo que ya tenías.'; return;
   }
   try { custom = parse(text); $('code').value = ''; $('codemsg').textContent = ''; page = 'train'; card2(); scrollTo(0, 0); }
   catch (e) { $('codemsg').textContent = e.message; }
 };
 $('backup').onclick = async () => {
-  const text = JSON.stringify({ cyberpad: 1, ...me });
+  const text = JSON.stringify({ ...JSON.parse(pack()), ...Object.fromEntries(Object.keys(PREFS).map(f => [f, me[f]])) });
   try { await navigator.clipboard.writeText(text); $('backup').textContent = 'Copiados: pégalos en Notas'; }
   catch { $('code').value = text; $('code').select(); $('backup').textContent = 'Cópialos del cuadro de arriba'; }
   setTimeout(() => { $('backup').textContent = 'Copiar mis datos'; }, 4000);
 };
+try { const x = localStorage.getItem(BROKEN); $('broken').hidden = !x; $('broken').onclick = async () => { try { await navigator.clipboard.writeText(x); $('broken').textContent = 'Copiados'; } catch { $('code').value = x; $('code').select(); } }; } catch {}
 document.querySelectorAll('#tabs button').forEach(b => { b.onclick = () => { page = b.dataset.m; open1 = false; custom = null; view = me.i; card2(); scrollTo(0, 0); }; });
 if (me.kg) $('kg').value = me.kg;
+drawCloud();
 $('kg').onchange = () => { const x = Number($('kg').value); me.kg = x >= 35 && x <= 250 ? x : 0; keep(); card2(); };
 card2();
 
 // Se espera un poco: en iPhone el Bluetooth lo añade la app o extensión después de cargar.
-setTimeout(() => { if (!navigator.bluetooth && !demo) say(whyNot()); else if (!me.seen && !wanted && !demo) say('Antes de conectar, enciende la cinta y cierra la app de Urevo.'); else again(); }, 800);
+alone.then(() => wait(800)).then(() => { if (!navigator.bluetooth && !demo) say(whyNot()); else if (!me.seen && !wanted && !demo) say('Antes de conectar, enciende la cinta y cierra la app de Urevo.'); else again(); });
 draw();
 if (run?.over) showSum(); else if (run) tick();
 }

@@ -12,6 +12,7 @@ Es un proyecto personal. No tiene relación con UREVO.
 - **Hacer subidas reales.** O Cebreiro, Alpe d'Huez y Lagos de Covadonga por etapas, con su pendiente medida, además de tres retos.
 - **Caminar trabajando.** Ritmos lentos para programar con IA, revisar código o estar en una llamada, a velocidad fija, con cuestas que suben y bajan y sin voz.
 - **Ver lo que cuenta.** Velocidad, distancia, subida acumulada, pasos y calorías estimadas.
+- **Seguir en otro aparato.** El plan, el historial y el peso se comparten entre el móvil y el ordenador, si quieres.
 
 ## Estado
 
@@ -21,6 +22,7 @@ Es un proyecto personal. No tiene relación con UREVO.
 | Plan, rutas, modo trabajar y vista previa | Hecho |
 | Controlar la cinta: parar, pausar, arrancar, velocidad e inclinación | Hecho y funcionando con la cinta real |
 | Cambios automáticos en entrenos y rutas | Hecho. Probado con una cinta simulada, pendiente de una sesión real completa |
+| Compartir datos entre aparatos | Hecho. Probado con un GitHub simulado, pendiente de usarse con uno real |
 
 ## Cómo se usa
 
@@ -44,14 +46,38 @@ En el ordenador la ventana puede quedar tapada o minimizada: los cambios automá
 
 También funciona sin conectar: el cronómetro y los avisos van igual, y la distancia y las calorías se calculan con lo previsto en cada tramo.
 
+La web funciona en una sola pestaña a la vez. Si la abres en otra, esa espera a que cierres la primera o a que pulses **Usarla aquí**.
+
+### Usarla en varios aparatos
+
+Los datos se comparten a través de un repositorio privado de tu cuenta de GitHub. En **Ajustes, Varios aparatos** están los enlaces:
+
+1. [Crea un repositorio privado](https://github.com/new?name=cyberpad-datos&visibility=private) llamado `cyberpad-datos`. Solo una vez. No uses el de la web, que es público.
+2. [Crea una clave](https://github.com/settings/personal-access-tokens/new?name=CyberPad&expires_in=366&contents=write) por aparato. En **Repository access**, elige **Only select repositories** y marca solo `cyberpad-datos`. En **Permissions**, **Contents** tiene que estar en **Read and write**.
+3. Pega la clave en Ajustes y pulsa **Unir este aparato**.
+
+Se sincroniza al abrir la web, al volver a ella, al conectar y desconectar la cinta, al terminar una sesión y cada 10 minutos mientras caminas. Sin internet todo sigue igual y se pone al día después.
+
+- **Se comparte:** plan, dureza, peso, historial, totales por día y por dónde iban los contadores de la cinta.
+- **No se comparte:** voz, pitido, cambios automáticos, últimas opciones elegidas y la sesión en marcha.
+- **La clave caduca al año.** La web avisa cuando GitHub deja de aceptarla.
+
+### Tus sesiones
+
+En **Hoy, Mis sesiones** está cada sesión terminada con su duración, distancia, subida, pasos, calorías y cómo fue. Desde esta versión se guarda también la hora de inicio y cada cambio de velocidad y cuesta. Sin cinta conectada se apunta lo previsto, y así se indica.
+
+**Descargar para Excel o Numbers** saca todas en un archivo CSV. En el iPhone lo comparte o, si el navegador no deja, lo copia.
+
+Caminar conectado sin pulsar **Empezar** solo suma al total del día.
+
 ### Pestañas
 
 | Pestaña | Qué hace |
 |---|---|
-| **Hoy** | La sesión que toca. Dentro, la vista previa, el resto del plan y el historial por días |
+| **Hoy** | La sesión que toca. Dentro, la vista previa, el resto del plan, tus sesiones una a una y los totales por día |
 | **Rutas** | Subidas reales por etapas y retos |
 | **Trabajar** | Tarea, recorrido de cuestas, cuesta máxima y duración |
-| **Ajustes** | Peso, avisos, pegar un entreno, copia de los datos, ficha de la cinta y demo |
+| **Ajustes** | Peso, avisos, pegar un entreno, varios aparatos, copia de los datos, ficha de la cinta y demo |
 
 ## Cómo decide los entrenos
 
@@ -94,6 +120,9 @@ El código va por bloques, señalados con comentarios:
 | Órdenes a la cinta | `order()` manda y espera respuesta, `halt()` para, `start()` arranca y `want()` lleva la banda a una velocidad y una cuesta |
 | Demo | Fabrica mensajes falsos que pasan por `decode()` |
 | Entrenos, entre `/*PLAN*/` y `/*FIN*/` | Lógica pura, sin tocar la página: sesiones, rutas, MET, calorías y `parse()` |
+| Guardar en este aparato | `clean()` valida todo lo que llega de fuera, `keep()` guarda y un turno evita que haya dos pestañas a la vez |
+| Sesiones guardadas | Lista, detalle y exportación a CSV |
+| Compartir entre aparatos | `pack()` prepara el archivo, `merge()` junta dos versiones y `sync()` habla con GitHub |
 | Resto | `card2()` dibuja la pestaña actual y `tick()` lleva la sesión en marcha |
 
 ### Cambios habituales
@@ -110,6 +139,10 @@ El código va por bloques, señalados con comentarios:
 - Toda operación Bluetooth pasa por `inLine()`, de una en una.
 - Ninguna orden se manda fuera de `order()`. Las reglas de seguridad de más abajo dependen de ello.
 - Los ajustes viven en `localStorage`, en la clave `cyberpad.plan`. Si cambias su forma, conserva los datos ya guardados.
+- Todo dato que se lea de fuera pasa por `clean()`. Un campo nuevo que no esté en `VALID`, o en `SESSION` si es de una sesión, se pierde al recargar.
+- `merge()` tiene que dar lo mismo en cualquier orden y al repetirse, y `pack()` el mismo texto con los mismos datos. Si no, los aparatos se subirían cambios sin parar.
+- Lo que aún se puede descartar no se sube: los totales por día solo crecen, y lo subido no se puede restar.
+- La clave de GitHub va aparte, en `cyberpad.github`, y no entra ni en las copias ni en el archivo compartido.
 - Todo texto que venga de fuera se pinta con `textContent`.
 
 ### Publicar
@@ -156,19 +189,31 @@ Todo está en `localStorage`, clave `cyberpad.plan`:
 
 | Campo | Contenido |
 |---|---|
-| `days` | Totales por día: segundos, km, pasos, subida y kcal |
+| `days` | Totales por día de este aparato: segundos, km, pasos, subida y kcal |
+| `far` | Lo mismo de los demás aparatos. En pantalla se suma todo |
+| `dev`, `names` | Identificador de este aparato y nombre de cada uno |
 | `belt` | Últimos contadores vistos de la cinta |
 | `run` | Sesión en marcha, para recuperarla al recargar |
-| `log` | Sesiones terminadas y cómo fueron |
-| Resto | Avance del plan, ajuste de dureza, peso y preferencias |
+| `log` | Sesiones terminadas, con sus totales, cómo fueron y cada cambio de ritmo. Los campos están en `SESSION` |
+| `i`, `off`, `seed`, `kg` | Avance del plan, ajuste de dureza, recorrido y peso |
+| `at` | Hora del último cambio de esos cuatro. Al juntar dos aparatos, vale el más reciente |
+| Resto | Preferencias de este aparato |
+
+En el repositorio privado hay un solo archivo, `cyberpad.json`, con los datos de todos los aparatos. Cada cambio es un commit, así que se puede volver a una versión anterior. Al sincronizar, la web lo lee, le suma lo suyo y lo guarda; si otro aparato lo ha cambiado mientras tanto, GitHub lo rechaza y se repite.
+
+Si lo guardado no se puede leer, se aparta en `cyberpad.plan.roto` y se avisa.
 
 La cinta pone sus contadores a cero al pararse, así que la web no los muestra tal cual. `ledger()` compara cada mensaje con `belt` y suma la diferencia al día. Si la banda siguió en marcha durante una recarga o un corte, al volver se suma también lo que faltaba. Una sesión hecha sin cinta conectada se apunta con lo previsto en cada tramo.
 
-En Ajustes se pueden copiar los datos y recuperarlos en otro aparato, pegándolos en el mismo cuadro que los entrenos.
+Si pasas la cinta de un aparato a otro sin pararla, el segundo sigue contando desde donde lo dejó el primero. Para eso los dos necesitan internet en ese momento; si no, los minutos anteriores se cuentan dos veces.
+
+En Ajustes también se pueden copiar los datos y pegarlos en el mismo cuadro que los entrenos. La copia se suma a lo que haya.
 
 ## Privacidad
 
-No hay servidor, cuentas ni analítica. El peso, el plan y el historial se guardan solo en el navegador, así que se pierden si se borran sus datos y no pasan solos de un aparato a otro. Lo único externo que se carga son las fuentes de Google Fonts.
+No hay servidor propio, cuentas ni analítica. El peso, el plan y el historial se guardan en el navegador, y se pierden si se borran sus datos. Lo único externo que se carga son las fuentes de Google Fonts.
+
+Si unes un aparato, esos datos se guardan además en tu repositorio privado de GitHub, y la clave en el navegador. Todas las webs publicadas en el mismo `usuario.github.io` comparten almacenamiento y podrían leerla: por eso la clave debe servir solo para el repositorio de datos. Si pierdes un aparato, bórrala en GitHub.
 
 ## Seguridad
 
@@ -192,6 +237,7 @@ Lo que garantiza el código, y no debe perderse al cambiarlo:
 - [x] Probar el control con la cinta real
 - [ ] Completar un entreno con cambios automáticos
 - [ ] Comprobar si los pasos llegan por FTMS
+- [ ] Unir dos aparatos con un repositorio real, uno de ellos con Bluefy
 
 ## Fuentes
 
