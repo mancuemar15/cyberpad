@@ -16,7 +16,6 @@ export { Ridge, Steps, Track } from './charts/Ridge.tsx';
 export { Facts } from './lists/Facts.tsx';
 export { Fold, Row, Rows } from './lists/Rows.tsx';
 export { Field, Result } from './forms/Field.tsx';
-export { Scrubber } from './forms/Scrubber.tsx';
 export { FileButton } from './forms/FileButton.tsx';
 export { Announce, Countdown, Empty, Notice } from './feedback/feedback.tsx';
 export { Code, Equal, Inline, Page, Section, Shell, Sides, Stack, Tabs, Text, Title, type Tab } from './layout/layout.tsx';

@@ -1,5 +1,0 @@
-.slider { width: 100%; }
-.track { position: relative; width: 100%; height: var(--touch); }
-.track::before { content: ""; position: absolute; inset: calc(50% - var(--s0)) 0 auto; height: var(--s1); border-radius: var(--r-full); background: var(--line); }
-.thumb { top: 50%; width: var(--col); height: var(--col); border: var(--thick) solid var(--bg); border-radius: var(--r-full); background: var(--accent); }
-.thumb[data-focus-visible] { outline: var(--thick) solid var(--accent-text); }

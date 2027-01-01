@@ -1,4 +1,4 @@
-.profile { position: relative; display: flex; align-items: flex-end; gap: var(--s0); height: var(--h-chart); margin-inline: calc(var(--edge) * -1); }
+.profile { position: relative; display: flex; align-items: flex-end; gap: var(--s0); height: var(--h-chart); }
 .profile i, .trail i { flex: var(--w) 0 0; height: var(--h); border-radius: var(--r-mark) var(--r-mark) 0 0; }
 .profile i { background: var(--zone); transition: opacity var(--fast); }
 .picking i:not([data-picked]) { opacity: .25; }
@@ -14,4 +14,3 @@
 
 .legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); color: var(--soft); font: var(--t-small); }
 .legend span::before { content: ""; display: inline-block; width: var(--dot); height: var(--dot); margin-right: var(--s2); border-radius: var(--thick); background: var(--zone, var(--control)); }
-@media (min-width: 900px) { .profile:not(.mini) { margin-inline: 0; } }

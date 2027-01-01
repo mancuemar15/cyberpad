@@ -11,7 +11,7 @@ Lo que tienes que hacer tú:
 
 Cada regla tiene su prueba. Si falla una, la web no se publica.
 
-- **Parar está siempre a la vista** cuando hay cinta, sin confirmación. Actúa al apoyar el dedo.
+- **Parar está siempre a la vista** cuando hay cinta, sin confirmación. Actúa con un toque corto; si el dedo aprieta más de medio segundo o resbala, no para y lo dice: [ADR-0016](adr/0016-toque-corto.md).
 - **Parar adelanta a todo:** anula las órdenes en espera, insiste hasta tres veces y se fía de la velocidad que marca la cinta, no de su respuesta. Si no obedece, lo avisa.
 - **Nunca arranca sola.** Arrancar pide dos toques seguidos.
 - **No manda velocidad ni cuesta con la banda quieta**, ni con datos de hace más de 3,5 segundos.

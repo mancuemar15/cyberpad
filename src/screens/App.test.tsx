@@ -68,10 +68,20 @@ test('responder a un día duro cambia los duros y deja igual los suaves', async 
 
 describe('objetivo de 10.000 pasos', () => {
   const walked = (steps: number) => ({ days: { '2026-06-08': { s: 60, km: 1, steps: 11000, up: 0, k: 0 }, '2026-06-10': { s: 3600, km: 2, steps, up: 0, k: 0 } } }), goal = () => screen.getByRole('meter', { name: 'Pasos de hoy' }).getAttribute('aria-valuetext');
-  test('en Hoy, lo que llevas y lo que falta, y cuántos días de la semana lo has cumplido', async () => { await open(walked(6200)); expect(goal()).toBe('6.200 de 10.000 pasos'); expect(screen.getByText('Te faltan 3.800 pasos, unos 50 min trabajando.')).toBeTruthy(); expect(screen.getByText(/en 2 días, uno con el objetivo cumplido/)).toBeTruthy(); });
+  test('en Hoy, lo que llevas y lo que falta, y cuántos días de la semana lo has cumplido', async () => { await open(walked(6200)); expect(goal()).toBe('6.200 de 10.000 pasos'); expect(screen.getByText('Te faltan 3.800 pasos, unos 50 min a 2,4 km/h.')).toBeTruthy(); expect(screen.getByText(/en 2 días, uno con el objetivo cumplido/)).toBeTruthy(); });
   test('cada día empieza de cero', async () => { const w = await open(walked(10400)); expect(screen.getByText('Objetivo de pasos cumplido.')).toBeTruthy(); expect(screen.getByText(/en 2 días, 2 con el objetivo cumplido/)).toBeTruthy(); vi.setSystemTime(new Date(2026, 5, 11, 7)); await w.pass(1000); expect(goal()).toBe('0 de 10.000 pasos'); });
-  test('en Trabajar, al elegir los minutos', async () => { const w = await open(walked(6200)); await w.tap('Trabajar'); expect(text('pasos-que-faltan')).toBe('Te faltan 3.800 pasos, unos 50 min trabajando.'); });
+  test('en Trabajar, al elegir los minutos', async () => { const w = await open(walked(6200)); await w.tap('Trabajar'); expect(text('pasos-que-faltan')).toBe('Te faltan 3.800 pasos, unos 50 min a 2,4 km/h.'); });
+  test('los minutos cambian con la velocidad: la de la tarea elegida o, si la banda se mueve, la que lleva', async () => {
+    const w = await open(walked(5000)); await w.tap('Trabajar'); const say = () => text('pasos-que-faltan'); expect(say()).toMatch(/60 min a 2,4/);
+    act(() => { screen.getByRole('radio', { name: 'Llamadas' }).click(); }); expect(say()).toMatch(/55 min a 3,2/); act(() => { screen.getByRole('radio', { name: 'Revisar' }).click(); }); expect(say()).toMatch(/70 min a 2,0/);
+    await w.connect(4.8); expect(say()).toMatch(/a 4,8 km\/h/);
+  });
   test('en Datos, una línea en la gráfica de pasos', async () => { const w = await open(walked(6200)); await w.tap('Datos'); expect(document.querySelector('[data-mark]')).toBeNull(); act(() => { screen.getByRole('radio', { name: 'Pasos' }).click(); }); expect(document.querySelector('[data-mark]')).toBeTruthy(); expect(screen.getByText(/La línea es tu objetivo/)).toBeTruthy(); });
+});
+
+test('el desplegable de tramos los lista y explica, sin repetir la gráfica', async () => {
+  const w = await open({ i: 1 }); await w.tap(/^Ver los 12 tramos/); expect(screen.getAllByText('4,0 km/h y 10 %')).toHaveLength(4); expect(text('por-que')).toMatch(/inclinado/);
+  expect(screen.queryByRole('button', { name: 'Previsualizar' })).toBeNull(); expect(screen.getAllByRole('img', { name: 'Perfil de la sesión' })).toHaveLength(1); expect(document.querySelectorAll('[data-testid=por-dentro] [data-i]')).toHaveLength(0);
 });
 
 describe('pantallas', () => {

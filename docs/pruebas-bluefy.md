@@ -6,7 +6,7 @@ Lo que no se puede comprobar con el simulador. Hazlas **de pie junto a la cinta,
 
 - [ ] **1. Conectar.** Abre la web en Bluefy y pulsa Conectar. La banda no se mueve y aparece Parar.
 - [ ] **2. Arrancar.** Pulsa Empezar y Arrancar una vez: no pasa nada. Dos veces seguidas: arranca.
-- [ ] **3. Parar.** Apoya el dedo en Parar y deslízalo fuera sin levantarlo. La banda se detiene igual.
+- [ ] **3. Parar.** Con la banda despacio, un toque corto la detiene. Luego déjalo apoyado un segundo: no para, y el botón dice «No ha parado: toca corto».
 - [ ] **4. Perder la conexión.** Con la banda en marcha, apaga el Bluetooth del móvil. Sale el aviso rojo, las cifras se ponen grises y la banda sigue. Párala con el mando. Enciéndelo: reconecta sola y no arranca ni cambia nada.
 - [ ] **5. Cambio automático.** Con Cambios automáticos, deja pasar un tramo. Avisa 10 segundos antes y cambia una sola vez.
 

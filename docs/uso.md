@@ -3,7 +3,7 @@
 1. Enciende la cinta y cierra la app de Urevo: la cinta solo admite una conexión.
 2. Abre la web en [un navegador con Bluetooth](#qué-navegador) y pulsa **Conectar**. Suele llamarse `URTM051`. Conectar no mueve la banda.
 3. Pulsa **Empezar** y luego **Arrancar**, dos toques seguidos.
-4. Camina. **Parar** está siempre en el mismo sitio y actúa al apoyar el dedo.
+4. Camina. **Parar** está siempre en el mismo sitio, con un toque corto.
 
 Con **Cambios automáticos**, la cinta ajusta sola cada tramo. Sin ellos, la pantalla te dice qué poner. En los dos casos avisa 10 segundos antes.
 
@@ -27,7 +27,7 @@ Si se pierde la conexión, el suelo se pone rojo y las cifras, grises: son el ú
 | **Datos** | Pasos, minutos, km y subida de la semana, cada sesión y los totales por día |
 | **Ajustes** | Tu cuenta, peso, avisos, ficha de la cinta, copias y entrenos pegados |
 
-**Toca una barra** de la gráfica de un entreno para ver los ajustes de ese tramo, o desliza el dedo para recorrerlos. En una ruta, toca una rampa. Solo es para mirar: no cambia nada.
+**Toca una barra** de la gráfica de un entreno para ver los ajustes de ese tramo. Con **‹ ›** pasas al de al lado, y también puedes deslizar el dedo. En una ruta, toca una rampa. Solo es para mirar: no cambia nada.
 
 Si refrescas la página, sigues en la misma pestaña.
 

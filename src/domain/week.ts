@@ -3,7 +3,7 @@ import type { AllDays } from './days.ts';
 import { dayOf } from './days.ts';
 import type { Zone } from './effort.ts';
 import { dayKey } from './format.ts';
-import { GOAL } from './goal.ts';
+import { GOAL } from './limits.ts';
 import type { Leg } from './workout.ts';
 import { byZone } from './workout.ts';
 
