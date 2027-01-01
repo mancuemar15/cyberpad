@@ -31,6 +31,8 @@ Si se pierde la conexión, el suelo se pone rojo y las cifras, grises: son el ú
 
 Si refrescas la página, sigues en la misma pestaña.
 
+¿Has hecho la **Ruta larga** en la calle o en el monte? Cuando te toque, pulsa **La he hecho fuera** dos veces y el plan pasa a la siguiente.
+
 ## Con más detalle
 
 ### Qué navegador

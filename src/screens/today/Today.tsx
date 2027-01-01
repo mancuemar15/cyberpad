@@ -3,6 +3,8 @@ import { useStore } from 'zustand';
 import { dayOf } from '../../domain/days.ts';
 import { dayKey, dec, hours, num } from '../../domain/format.ts';
 import { build, LONG, SESSIONS, WEEKS } from '../../domain/plan.ts';
+import type { Plan } from '../../domain/progress.ts';
+import { outdoors } from '../../domain/progress.ts';
 import { sumWeek, weekOf } from '../../domain/week.ts';
 import { HARD, level, total, tough } from '../../domain/workout.ts';
 import { accounts } from '../../services/account/state.ts';
@@ -11,7 +13,7 @@ import { change } from '../../services/storage/save.ts';
 import { begin } from '../../services/workout/session.ts';
 import { Button, Facts, Fold, Inline, Page, Profile, Row, Rows, Section, Sides, Stack, Text, Title } from '../../ui/index.ts';
 import { ConnectButton, useStatus } from '../belt/belt.tsx';
-import { useDays, useMe, useNow } from '../hooks.ts';
+import { useDays, useFlash, useMe, useNow } from '../hooks.ts';
 import { AutoSwitch, Chart, Forecast, Inside } from '../session/session.tsx';
 import { WeekChart } from '../session/Week.tsx';
 
@@ -19,11 +21,11 @@ const place = (i: number) => `Semana ${Math.floor(i / 5) % 4 + 1}, sesión ${i %
 const dayAt = (ms: number) => dayKey(new Date(ms));
 
 function PlanList({ current }: { current: number }) {
-  const { off, seed, i: next } = useMe(({ off, seed, i }) => ({ off, seed, i }));
+  const { off, seed, steep, i: next } = useMe(({ off, seed, steep, i }) => ({ off, seed, steep, i }));
   return <Fold title="Elegir otra sesión del plan" id="plan">
-    <Text soft>Semana tipo: tres días seguidos, descanso, dos días y descanso. No juntes las cuestas y los intervalos.</Text>
+    <Text soft>Semana tipo: de lunes a viernes, con la ruta larga el viernes o el fin de semana. No juntes las cuestas y los intervalos.</Text>
     {WEEKS.map((name, w) => <Section key={name} title={name}><Rows>{SESSIONS.map((s, d) => {
-      const i = w * 5 + d, { t } = build(i, off, seed);
+      const i = w * 5 + d, { t } = build(i, off, seed, steep);
       return <Row key={s.n} title={s.n} hint={i < next ? 'Hecha' : `${dec(total(t), 0)} min, ${level(t).toLowerCase()}`} current={i === current} onPress={() => { go('train', { view: i }); }}><Profile legs={t} mini /></Row>;
     })}</Rows></Section>)}
   </Fold>;
@@ -37,9 +39,14 @@ function Side() {
   </Stack>;
 }
 
+function Outdoors({ plan }: { plan: Plan }) {               // dos toques: el plan no vuelve atrás
+  const [sure, ask] = useFlash();
+  return <Inline><Button kind="quiet" id="hecha-fuera" onPress={() => { if (!sure) { ask('sí'); return; } change(outdoors(plan)); go('train'); }}>{sure ? 'Toca otra vez para pasar a la siguiente' : 'La he hecho fuera'}</Button></Inline>;
+}
+
 export function Today() {
-  const me = useMe(({ i, off, seed, log }) => ({ i, off, seed, log })), { view, custom } = useStore(nav), guest = useStore(accounts, s => !s.account), status = useStatus(), time = useNow();
-  const i = view ?? me.i, work = useMemo(() => custom ?? build(i, me.off, me.seed), [custom, i, me.off, me.seed]), own = !custom && i === me.i;
+  const me = useMe(({ i, off, seed, steep, log }) => ({ i, off, seed, steep, log })), { view, custom } = useStore(nav), guest = useStore(accounts, s => !s.account), status = useStatus(), time = useNow();
+  const i = view ?? me.i, work = useMemo(() => custom ?? build(i, me.off, me.seed, me.steep), [custom, i, me.off, me.seed, me.steep]), own = !custom && i === me.i;
   const today = me.log.some(x => x.ok && !x.desk && dayAt(x.d) === dayAt(time)), hard = me.log.findLast(x => x.hard), tired = tough(work.t) >= HARD && !!hard && time - hard.d < 40 * 36e5;
   const advice = tired ? 'Tu última sesión dura fue hace menos de dos días. Hoy te conviene más una suave.' : own && today ? 'Hoy ya has entrenado. Esta puede esperar a mañana.' : '';
   return <Page title="Hoy" status={status} action={<ConnectButton />} {...!own && { back: { label: 'Sesión de hoy', onPress: () => { go('train'); } } }}>
@@ -49,6 +56,7 @@ export function Today() {
       <Forecast legs={work.t} />
       {advice && <Text id="consejo"><b>{advice}</b></Text>}
       <Button kind="main" id="empezar" onPress={() => { begin(work, { i, custom: !!custom }); }}>Empezar</Button>
+      {own && i % 5 === LONG && <Outdoors plan={me} />}
       {guest && <Inline><Text soft small id="invitado">Solo se guarda en este aparato.</Text><Button kind="quiet" onPress={() => { go('more'); }}>Entrar</Button></Inline>}
       <div><AutoSwitch desk={false} /><Inside work={work} {...!custom && i % 5 === LONG && { onReroute: () => { change({ seed: Math.floor(Math.random() * 1e6) }); } }} /><PlanList current={custom ? -1 : i} /></div>
     </Stack>} />

@@ -32,7 +32,7 @@ export function merge(me: Me, c: Clean, { truth, pending, running, counting }: C
   const set: Partial<Record<Setting, unknown>> = {}, at = { ...me.at }, taken: Setting[] = []; let all = true;
   for (const f of SETTINGS) {
     const v = c[f]; if (v === undefined) continue;
-    if (!(c.at[f] > me.at[f] || c.at[f] === me.at[f] && (truth || v > me[f]))) continue;
+    if (!(c.at[f] > me.at[f] || c.at[f] === me.at[f] && (truth || (v ?? -Infinity) > (me[f] ?? -Infinity)))) continue;
     if (running && isPref(f) && v !== me[f]) { all = false; continue; }   // otro aparato no cambia cómo se comporta la cinta a mitad de sesión
     set[f] = v; at[f] = c.at[f]; taken.push(f);
   }

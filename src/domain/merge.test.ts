@@ -29,3 +29,5 @@ describe('ajustes', () => {
 });
 test('la cinta sigue por donde la dejó el otro aparato, salvo que aquí ya esté contando', () => { const o = { belt: { s: 9, m: 9, n: 9, c: 0, at: 50 } }; expect(join(me({}), o).me.belt?.at).toBe(50); expect(join(me({}), o, { counting: true }).me.belt).toBeNull(); });
 test('no modifica lo que recibe', () => { const a = me({ log: [entry(1)], days: { '2026-01-02': day(1) } }), copy = structuredClone(a); join(a, { i: 5, at: { i: 9 }, log: [entry(2)], by: { [DEV]: { '2026-01-02': day(9) } } }); expect(a).toEqual(copy); });
+
+test('la dureza de los días duros llega de otro aparato, y uno que aún no la tiene no la borra', () => { expect(join(me({}), { steep: 4, at: { steep: 50 } }).me.steep).toBe(4); expect(join(me({ steep: 4, at: { ...me({}).at, steep: 50 } }), { off: 1, at: { off: 90 } }).me).toMatchObject({ off: 1, steep: 4 }); });

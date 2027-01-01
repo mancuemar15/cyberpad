@@ -34,8 +34,8 @@ function Remove({ id }: { id: string }) {                  // dos toques, como a
 }
 
 export function RoutePage() {
-  const own = useOwnGroups(), me = useMe(({ r, pace, off, eff, routes }) => ({ r, pace, off, eff, routes })), status = useStatus(), [low] = useState(0);
-  const { group, stage, index } = useMemo(() => findStage(me.r, own), [me.r, own]), work = useMemo(() => buildRoute(stage.id, me.pace, me.off, own, me.eff), [stage.id, me.pace, me.off, own, me.eff]);
+  const own = useOwnGroups(), me = useMe(({ r, pace, off, steep, eff, routes }) => ({ r, pace, hard: steep ?? off, eff, routes })), status = useStatus(), [low] = useState(0);
+  const { group, stage, index } = useMemo(() => findStage(me.r, own), [me.r, own]), work = useMemo(() => buildRoute(stage.id, me.pace, me.hard, own, me.eff), [stage.id, me.pace, me.hard, own, me.eff]);
   const file = stage.own ? me.routes[stage.own]?.v : null, real = !!stage.k, route = useMemo(() => file ?? silhouetteOf(group.stages.flatMap(s => s.k ?? [])), [file, group]), many = group.stages.length > 1;
   const before = group.stages.slice(0, index).flatMap(s => s.k ?? []).reduce((a, x) => a + x[0], low), from = stage.from ?? before, to = stage.to ?? before + (stage.k ?? []).reduce((a, x) => a + x[0], 0);
   const main = <Stack>

@@ -18,12 +18,19 @@ describe('cuenta y base de datos', { concurrency: 3 }, () => {
     await rate(a, '0'); await z.reload(); await z.waitForTimeout(200); await idle(z); await go(z, 'train'); assert.match(await text(z, 'cual'), /sesión 5 de 5/);
     await done(a, z);
   });
+  test('la dureza de los días duros viaja entre aparatos, y uno que no la ha tocado no la borra', async () => {
+    const cloud = await supabase(), old = { i: 3, off: 1, log: [entry(1000)], days: {} }, a = await cloud.device(old), z = await cloud.device({ ...old, steep: 5, at: { off: 1000, steep: 1000 } });
+    await enter(a, cloud); assert.equal(cloud.last.cambios.ajustes.dureza_dias_duros, undefined, 'sin tocar no se sube'); assert.equal((await saved(a)).steep, null);
+    await enter(z, cloud); await sync(a); await sync(z); const x = await saved(a), y = await saved(z); assert.deepEqual([x.steep, y.steep, x.off, y.off], [5, 5, 1, 1]);
+    await a.reload(); await a.waitForTimeout(200); assert.equal((await saved(a)).steep, 5, 'y sigue tras recargar');
+    await done(a, z);
+  });
   test('sesiones en los dos sin conexión: ninguna se pierde', async () => {
     const cloud = await supabase();
     const s = { i: 3, kg: 70, log: [entry(1000)], days: {} }, a = await cloud.device({ ...s, run: finished() }, { inside: true }), z = await cloud.device({ ...s, run: finished() }, { inside: true }); await idle(a); await idle(z);
     cloud.mode = 'off'; await rate(a, '0'); await rate(z, '1'); assert.match(await text(a, 'nube'), /Sin conexión/); assert.equal(await alertOf(a), '');
     cloud.mode = ''; await sync(a); await sync(z); await sync(a);
-    const x = await saved(a), y = await saved(z); assert.equal(x.log.length, 3); assert.deepEqual(x.log, y.log); assert.deepEqual([x.i, y.i, x.off, y.off], [4, 4, 1, 1]);
+    const x = await saved(a), y = await saved(z); assert.equal(x.log.length, 3); assert.deepEqual(x.log, y.log); assert.deepEqual([x.i, y.i, x.off, y.off, x.steep, y.steep], [4, 4, 0, 0, 1, 1], 'era un día duro: solo sube la dureza de esos días');
     await done(a, z);
   });
   test('mismo día en dos aparatos: se suma', async () => {

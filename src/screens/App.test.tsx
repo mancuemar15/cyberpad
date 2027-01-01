@@ -56,6 +56,16 @@ describe('ver los ajustes de un tramo', () => {
   test('en una sesión hecha, el ritmo que se llevó', async () => { const w = await open({ log: [{ d: Date.now(), a: 1, n: 'Base', s: 600, km: .6, p: [[0, 3, 0], [90, 4.2, 6]] }] }); await w.tap('Datos'); act(() => { fireEvent.click(within(screen.getByTestId('sesiones')).getAllByRole('button')[0]!); }); choose(/Tramos/, 2); expect(text('ajustes-tramo')).toBe('4,2 km/h y 6 %Tramo 2 de 2. 8:30 min, de 1:30 a 10:00. Medio.'); });
   test('en una ruta, la rampa y a qué velocidad', async () => { const w = await open(); await w.tap('Rutas'); await w.tap(/^O Cebreiro/); choose(/Rampas/, 1); expect(text('ajustes-tramo')).toBe('4,8 km/h y 2 %Del km 0,0 al 0,6. Sube un 2 % de media. Suave.'); });
 });
+describe('ruta larga fuera', () => {
+  const button = /hecho fuera/;
+  test('pide dos toques, pasa a la siguiente sesión y no inventa kilómetros ni órdenes', async () => {
+    const w = await open({ i: 4 }); await w.connect(3); const before = w.orders().length; await w.tap(button); expect(w.me().i).toBe(4);
+    await w.tap(/Toca otra vez/); expect(w.me()).toMatchObject({ i: 5, off: 0, log: [] }); expect(screen.getByRole('heading', { name: 'Base' })).toBeTruthy(); expect(screen.queryByRole('button', { name: button })).toBeNull(); expect(w.orders()).toHaveLength(before);
+  });
+  test('solo sale en la ruta larga que toca', async () => { await open({ i: 3 }); expect(screen.queryByRole('button', { name: button })).toBeNull(); });
+});
+test('responder a un día duro cambia los duros y deja igual los suaves', async () => { const w = await open({ i: 3, off: 1 }); await w.walk(); act(() => { w.runs.setState(s => ({ run: s.run && { ...s.run, el: 2400, sec: 2400 } })); }); await w.pass(1000); await w.tap('Fácil'); expect(w.me()).toMatchObject({ i: 4, off: 1, steep: 2 }); });
+
 describe('pantallas', () => {
   test('Hoy: la sesión que toca, con una sola acción principal', async () => { await open({ i: 1 }); expect(screen.getByRole('heading', { name: 'Cuestas de fuerza' })).toBeTruthy(); expect(text('cual')).toMatch(/Semana 1, sesión 2 de 5/); expect(button('Empezar')).toBeTruthy(); });
   test('Hoy: elegir otra sesión del plan y volver', async () => { const w = await open({ i: 1 }); await w.tap('Elegir otra sesión del plan'); act(() => { fireEvent.click(screen.getAllByRole('button', { name: /^Intervalos 3\+3/ })[0]!); }); expect(screen.getByRole('heading', { name: 'Intervalos 3+3' })).toBeTruthy(); await w.tap('Sesión de hoy'); expect(screen.getByRole('heading', { name: 'Cuestas de fuerza' })).toBeTruthy(); }, 10000);

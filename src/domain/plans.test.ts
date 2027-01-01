@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { build } from './plan.ts';
 import { buildDesk, DESK, GRADES, MINUTES, SHAPES } from './desk.ts';
 import { LIMIT } from './limits.ts';
@@ -10,7 +10,7 @@ const inside = (t: readonly Leg[], name: string) => { for (const [m, k, i] of t)
 
 test('ninguna sesión, ruta ni modo de trabajo se sale de los límites de la cinta', () => {
   for (const off of [-3, 0, 2]) {
-    for (let i = 0; i < 20; i++) for (const seed of [1, 7, 999]) inside(build(i, off, seed).t, `plan ${i}`);
+    for (let i = 0; i < 20; i++) for (const seed of [1, 7, 999]) for (const steep of [null, -3, 6]) inside(build(i, off, seed, steep).t, `plan ${i}`);
     for (const r of ROUTES.flatMap(g => g.stages)) for (const pace in PACES) for (const extra of EFFORT) inside(buildRoute(r.id, Number(pace), off, [], extra).t, r.id);
   }
   for (const d in DESK) for (const m of MINUTES) for (const g in GRADES) for (const s in SHAPES) { const w = buildDesk(Number(d), m, Number(g), Number(s)); inside(w.t, w.n); expect(total(w.t)).toBeCloseTo(m, 2); }
@@ -33,4 +33,18 @@ test('más cuesta nunca es más velocidad, más esfuerzo nunca es menos, y el aj
 test('cada etapa de la web dice su nombre corto, sin repetir el de la ruta', () => {
   const o = ROUTES[0]!; expect(o.name).toBe('O Cebreiro'); expect(o.stages.map(s => s.title)).toEqual(['Las Herrerías a La Faba', 'La Faba a Laguna de Castilla', 'Laguna de Castilla a O Cebreiro']);
   expect(o.stages[0]!.n).toBe('O Cebreiro 1: Las Herrerías a La Faba');
+});
+
+describe('los días duros llegan al 14 %', () => {
+  const top = (i: number, off = 0, steep: number | null = null) => Math.max(...build(i, off, 7, steep).t.map(x => x[2]));
+  test('las cuestas, solas, en la tercera semana', () => { expect([1, 6, 11, 16].map(i => top(i))).toEqual([10, 12, 14, 8]); });
+  test('los intervalos, al responder que son fáciles', () => { expect([3, 8, 13, 18].map(i => top(i))).toEqual([6, 7, 8, 5]); expect([3, 8, 13].map(i => top(i, 0, 6))).toEqual([12, 13, 14]); });
+  test('la semana de descarga sigue siendo de descarga', () => { for (const i of [16, 18]) expect(top(i, 0, 6)).toBeLessThanOrEqual(11); });
+  test('la base, el paseo y la ruta larga no se enteran', () => { for (const i of [0, 2, 4, 10, 12, 14]) expect(build(i, 1, 7, 6)).toEqual(build(i, 1, 7)); });
+  test('si aún no se han ajustado aparte, siguen la dureza de siempre', () => { expect(build(3, 2, 7)).toEqual(build(3, 0, 7, 2)); });
+});
+
+test('lo que dura cada sesión: se alargan la base y la ruta larga, no los días duros', () => {
+  const week = (w: number) => [0, 1, 2, 3, 4].map(d => total(build(w * 5 + d, 0, 7).t));
+  expect([0, 1, 2, 3].map(week)).toEqual([[50, 38, 40, 40, 62], [55, 45, 40, 40, 66], [60, 45, 40, 46, 70], [50, 38, 40, 40, 54]]);
 });
