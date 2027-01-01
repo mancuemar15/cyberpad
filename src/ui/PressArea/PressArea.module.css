@@ -1,0 +1,2 @@
+.area { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: start; cursor: pointer; }
+.area[data-pressed] { opacity: .7; }

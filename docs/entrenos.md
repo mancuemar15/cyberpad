@@ -1,0 +1,53 @@
+# De dónde salen los entrenos
+
+- **El plan** dura 4 semanas, con 5 sesiones cada una. Sube tres y baja la cuarta.
+- **Se ajusta a ti.** Al terminar respondes si ha sido fácil, en su punto o muy duro, y las próximas cuestas suben o bajan un punto.
+- **El esfuerzo se mide en MET**, juntando velocidad y cuesta: suave es menos de 3,6; medio, hasta 5,7; fuerte, lo demás.
+- **Nunca se pasa de 6 km/h ni del 14 %.**
+
+Es una guía, no un consejo médico.
+
+## Con más detalle
+
+- **Intensidad.** Se estima con la ecuación de caminar del ACSM: `VO2 = 0,1·v + 1,8·v·pendiente + 3,5`, con `v` en m/min. Dividido entre 3,5 da los MET. Es menos precisa por debajo de 3 km/h.
+- **Plan.** Cinco sesiones por semana: Base, Cuestas de fuerza, Paseo activo, Intervalos 3+3 y Ruta larga. La carga sube tres semanas y baja la cuarta.
+- **Ajuste.** Al terminar se responde fácil, en su punto o muy duro. Eso sube o baja un punto la inclinación de las próximas sesiones, entre -3 y +2. Son reglas fijas, no IA.
+- **Avance.** Con menos de la mitad de la sesión, el plan no avanza. Una ruta o un reto vale por la sesión dura o larga que tocaba. Treinta minutos trabajando valen por el Paseo activo.
+- **Trabajar.** La velocidad es fija según la tarea, para poder teclear, y lo que cambia es la cuesta. Hay cinco recorridos (olas, colinas, escalones, repechos y pirámide): cada día toca uno y **Otro recorrido** lo cambia. La cuesta máxima es 6, 10 o 14 %, y se reduce al revisar a fondo o en llamadas. En las bajadas nunca se queda en llano, para que la sesión no se haga floja. Aquí los cambios automáticos vienen activados y se eligen aparte de los del plan.
+- **Ritmo de las rutas.** La ruta fija los kilómetros y las cuestas; el ritmo fija el esfuerzo, y de ahí sale la velocidad en cada tramo:
+
+  | Ritmo | Esfuerzo | Tope en llano | Al 6 % | Al 10 % | Al 14 % | Al hablar |
+  |---|---|---|---|---|---|---|
+  | Paseo | 4 MET | 4,0 km/h | 3,0 | 2,2 | 2,0 | Conversación normal |
+  | Firme | 5 MET | 4,8 km/h | 4,0 | 3,0 | 2,4 | Frases completas, sin poder cantar |
+  | Fuerte | 6 MET | 5,5 km/h | 5,0 | 3,7 | 3,0 | Frases cortas |
+
+  Son más o menos el 46, 58 y 70 % de la capacidad máxima de un adulto medio de 30 a 59 años en Estados Unidos. Hablar empieza a costar hacia el 63 %, de media, y lo que se aguanta de 40 a 60 minutos ronda el 76 %. Varía mucho de una persona a otra: **Esfuerzo**, dentro de cada ruta, sube o baja los tres ritmos de medio en medio MET, sin tocar el llano. Los estudios se consultaron en resúmenes, no en los artículos completos, y ninguno ha probado esta tabla.
+- **Rutas GPX.** Un GPS falla varios metros en altitud, así que se suaviza en unos 100 m y se juntan los trozos de pendiente parecida hasta que cada tramo cuenta al menos 3 m de diferencia. Los saltos de más de 1 km sin datos no cuentan. La subida suele salir menor que la que marca la web de origen si esa no suaviza.
+- **Calorías.** `MET · 3,5 · kg / 200` por minuto. Son totales, incluyen el gasto en reposo.
+- **Subida.** Distancia por el seno del ángulo. Equivale al desnivel positivo de una ruta.
+
+Límites que nunca se superan: 1 a 6 km/h y 0 a 14 %, o los que declare la cinta si son más estrechos.
+
+## Entrenos a medida
+
+En **Ajustes, Pegar un entreno o una copia** se puede pegar un entreno en este formato. Sirve cualquier texto que contenga el JSON.
+
+```json
+{"n": "Nombre", "why": "Para qué sirve", "t": [[5, 3, 0], [4, 5.5, 8], [3, 2.5, 0]]}
+```
+
+Cada tramo es `[minutos, km/h, % de inclinación]`. Máximo, 80 tramos y 2 horas. Los valores fuera de los límites se recortan.
+
+Para pedírselo a una IA:
+
+> Diseña un entreno de 40 minutos para una cinta de caminar de 1 a 6 km/h y de 0 a 14 % de inclinación. Incluye calentamiento y vuelta a la calma. Devuelve solo este JSON: {"n": nombre, "why": objetivo, "t": [[minutos, km/h, % entero], ...]}
+
+## Fuentes
+
+- Ritmo de las rutas: [umbral ventilatorio, FRIEND 2020](https://www.sciencedirect.com/science/article/abs/pii/S001236921934379X), [máximo esfuerzo sostenible, 2013](https://journals.lww.com/acsm-msse/Fulltext/2013/06000/Determination_of_Maximal_Lactate_Steady_State_in.26.aspx), [velocidad elegida en cinta, Malatesta 2017](https://pubmed.ncbi.nlm.nih.gov/28687953/) y [Compendio de Actividades Físicas 2024](https://pacompendium.com/walking/)
+- Intervalos 3+3: [Nemoto y otros, 2007](https://pubmed.ncbi.nlm.nih.gov/17605959/)
+- Caminar trabajando: [Larson y otros, 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4398464/)
+- Alpe d'Huez: [pendiente por kilómetro](https://www.swi-cycling.com/climbs/alpe-dhuez-le-bourg-doisans)
+- Lagos de Covadonga: [carteles de pendiente de la carretera](https://www.wikiloc.com/cycling-trails/los-lagos-de-covadonga-2017-17873001)
+- O Cebreiro: [desnivel por tramos](https://www.caminodesantiagoreservas.com/es/actualidad/noticias/la-subida-al-o-cebreiro-camino-frances). El reparto dentro de cada tramo es aproximado

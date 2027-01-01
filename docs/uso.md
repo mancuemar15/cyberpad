@@ -1,0 +1,77 @@
+# Cómo se usa
+
+1. Enciende la cinta y cierra la app de Urevo: la cinta solo admite una conexión.
+2. Abre la web en [un navegador con Bluetooth](#qué-navegador) y pulsa **Conectar**. Suele llamarse `URTM051`. Conectar no mueve la banda.
+3. Pulsa **Empezar** y luego **Arrancar**, dos toques seguidos.
+4. Camina. **Parar** está siempre en el mismo sitio y actúa al apoyar el dedo.
+
+Con **Cambios automáticos**, la cinta ajusta sola cada tramo. Sin ellos, la pantalla te dice qué poner. En los dos casos avisa 10 segundos antes.
+
+## Mientras caminas
+
+| Botón | Qué hace |
+|---|---|
+| **Parar** | Detiene la banda. Si no hay conexión, lo dice: usa el mando |
+| **Ajustar** | En el móvil, saca los mandos de velocidad y cuesta, **Siguiente** y los cambios automáticos. Se cierra solo a los 20 segundos |
+| **Pausa** | Detiene la banda y el cronómetro. Dentro está **Terminar** |
+
+Si se pierde la conexión, el suelo se pone rojo y las cifras, grises: son el último dato. La web reintenta sola. Con **Usar el mando** la sesión sigue sin ella.
+
+## Las pestañas
+
+| Pestaña | Qué hay |
+|---|---|
+| **Hoy** | La sesión que toca, lo que llevas hoy y tu semana. Dentro, todos los tramos y el resto del plan |
+| **Rutas** | Las tuyas, subidas reales por etapas y retos |
+| **Trabajar** | Caminar despacio mientras trabajas: tarea, cuesta máxima y minutos |
+| **Datos** | Pasos, minutos, km y subida de la semana, cada sesión y los totales por día |
+| **Ajustes** | Tu cuenta, peso, avisos, ficha de la cinta, copias y entrenos pegados |
+
+## Con más detalle
+
+### Qué navegador
+
+| Aparato | Navegador |
+|---|---|
+| iPhone o iPad | [Bluefy](https://apps.apple.com/app/id1492822055). Safari, Chrome, Firefox y Brave no tienen Bluetooth web en iOS |
+| Android, Windows o Mac | Chrome o Edge |
+
+Chrome y Edge de escritorio olvidan la cinta al recargar. Para que se reconecte sola, abre `chrome://flags/#enable-web-bluetooth-new-permissions-backend`, elige **Enabled**, reinicia el navegador y conecta una vez. Es una opción experimental.
+
+En el móvil, no bloquees la pantalla ni cambies de app mientras caminas. En el ordenador, la ventana puede quedar tapada.
+
+### Sin conectar, o en otra pestaña
+
+- **Sin cinta conectada** también funciona: la distancia y las calorías se calculan con lo previsto, y así se indica. Los pasos no se inventan.
+- **Si recargas a media sesión**, sigue donde estaba.
+- **Solo funciona en una pestaña a la vez.** La segunda espera o, con **Usarla aquí**, se queda el turno.
+
+### Tu cuenta
+
+En **Ajustes, Tu cuenta**, con correo y contraseña. Desde ese momento todo se guarda en la base de datos y aparece en cualquier aparato donde entres. Sin internet se puede seguir caminando: se sube después.
+
+- **La sesión en marcha** no pasa a otro aparato hasta que se valora.
+- **Salir** borra la copia del aparato, pero solo si ya está todo subido.
+- **Sin entrar**, los datos se quedan en ese aparato.
+
+### Tus rutas
+
+En **Rutas, Añadir GPX**. En la web de Wikiloc, el archivo sale de **Descargar**, en formato GPX. También valen los de Strava, Garmin o Komoot. CyberPad no se conecta a esas webs ni te pide su contraseña.
+
+- **Hacer las bajadas:** van en llano, porque la cinta no baja de 0 %. En una ruta circular conviene quitarlas.
+- **Lo que pasa del 14 %** se queda en 14 %.
+- **Las etapas** duran unos 45 minutos a ritmo firme, más el calentamiento y la vuelta a la calma.
+
+### Sacar tus datos
+
+- **Datos, Exportar:** tus sesiones en un archivo para Excel o Numbers. En el iPhone lo comparte o lo copia.
+- **Ajustes, Copiar mis datos:** una copia completa. Se recupera en **Pegar un entreno o una copia**, y se suma a lo que haya.
+
+### Instalarla
+
+Abre también sin internet, en su propia ventana.
+
+| Aparato | Cómo |
+|---|---|
+| Android, Windows o Mac | **Ajustes, Instalar**, o el menú del navegador |
+| iPhone o iPad | En Safari, **Compartir, Añadir a pantalla de inicio**. Sirve para ver el plan y tus datos, no para la cinta |

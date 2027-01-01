@@ -1,0 +1,5 @@
+.figure { color: var(--soft); font: var(--t-small); white-space: nowrap; }
+.figure b { display: block; color: var(--ink); font: var(--f-l); font-stretch: var(--wider); letter-spacing: var(--tighter); }
+.old b { color: var(--soft); }
+.xl b { margin: 0 0 var(--s3) -.03em; font-size: var(--f-xl-size); font-stretch: var(--widest); line-height: .76; letter-spacing: var(--tightest); }
+.l b { font-size: var(--f-l-size); }

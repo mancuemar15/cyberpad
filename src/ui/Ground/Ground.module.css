@@ -1,0 +1,10 @@
+/* El tamaño lo pone la pantalla con --h-ground. --steep es el sitio de la cuesta máxima: un 14 % del ancho. */
+.ground { --steep: 14cqw; --from: var(--steep); --rise: calc(var(--inc) * 1cqw); --fill: color-mix(in oklab, var(--zone) var(--tint), var(--bg)); --edge-line: var(--dot); position: relative; isolation: isolate; display: grid; flex: none; align-content: space-between; gap: var(--s1); height: calc(var(--steep) + var(--h-ground)); padding: calc(var(--steep) + var(--pad-ground)) var(--edge) var(--s3); }
+.ground::before, .ground::after { content: ""; position: absolute; z-index: -1; inset: 0; transition: clip-path var(--tilt) var(--ease); }
+.ground::before { background: var(--fill); clip-path: polygon(0 var(--from), 100% calc(var(--from) - var(--rise)), 100% 100%, 0 100%); }
+.ground::after { background: var(--zone); clip-path: polygon(0 var(--from), 100% calc(var(--from) - var(--rise)), 100% calc(var(--from) - var(--rise) + var(--edge-line)), 0 calc(var(--from) + var(--edge-line))); }
+.ink { --fill: var(--ink); color: var(--bg); }
+.raised { --rise: 0px; --fill: var(--raised); --zone: var(--control); --edge-line: var(--s0); }
+.danger { --rise: 0px; --fill: var(--stop); --zone: var(--stop); color: var(--on-stop); }
+.flat { --from: 0px; align-content: center; gap: var(--s3); padding-block: var(--s2); }
+:where(.ground) h2 { font: var(--t-screen); font-stretch: var(--wider); }

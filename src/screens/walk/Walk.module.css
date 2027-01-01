@@ -1,0 +1,23 @@
+/* Nada se mueve mientras caminas: los botones no encogen, el suelo mide siempre lo mismo y las cifras ocupan el resto, con un tamaño que no
+   depende de lo que pongan. */
+.walk { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+.view { --h-ground: var(--ground-l); --pad-ground: var(--ground-pad); container-type: size; display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; overflow: hidden; }
+.top { display: flex; flex: none; align-items: center; gap: var(--s2); height: var(--s7); padding: var(--s1) var(--edge) 0; font: var(--t-small); white-space: nowrap; }
+.top h1 { flex: 1; overflow: hidden; font: inherit; font-weight: 600; text-overflow: ellipsis; }
+.top > span:last-child { color: var(--soft); }
+.top > svg { width: var(--s5); }
+.dot { flex: none; width: var(--dot); height: var(--dot); border-radius: var(--r-full); background: var(--accent); }
+
+.figures { container-type: size; flex: 1 1 0; min-height: 0; margin: 0 var(--edge); }
+/* --free: lo que queda para los números, quitando sus nombres. */
+.fit { --free: calc(100cqh - var(--names)); --f-xl-size: min(60cqw, calc(var(--free) * .7)); --f-l-size: min(14.6cqw, calc(var(--free) * .27)); display: flex; flex-direction: column; justify-content: center; gap: min(var(--s6), calc(var(--free) * .12)); height: 100%; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+
+@container (height < 560px) { .view > section { --h-ground: var(--ground-m); } }
+@container (height < 440px) { .view > section { --h-ground: var(--ground-s); --pad-ground: var(--s2); } }
+@media (min-width: 900px) {
+  .walk { flex-direction: row; }
+  .top { height: var(--s8); }
+  .fit { --f-xl-size: min(42cqw, calc(var(--free) * .74)); --f-l-size: min(10cqw, calc(var(--free) * .22)); }
+  .pair { grid-template-columns: 34cqw 1fr; }
+}

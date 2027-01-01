@@ -1,0 +1,2 @@
+.grid { display: grid; gap: var(--s7); }
+@media (min-width: 900px) { .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--side) * 1.6)), 1fr)); column-gap: var(--s8); } }

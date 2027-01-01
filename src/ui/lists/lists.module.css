@@ -1,0 +1,19 @@
+.rows > *, .fold { border-bottom: var(--hair) solid var(--line); }
+.rows > :last-child { border-bottom: 0; }
+.row { display: flex; align-items: center; gap: var(--s4); width: 100%; min-height: var(--h-row); padding: var(--s3) 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; }
+button.row { cursor: pointer; }
+.row > svg { color: var(--soft); transition: rotate var(--fast); }
+.grow { flex: 1; }
+.grow b { font-weight: 600; }
+.grow small { display: block; color: var(--soft); font: var(--t-small); }
+.current .grow b { color: var(--accent-text); }
+
+.summary { font: inherit; }
+.fold[data-expanded] .summary svg { rotate: 180deg; }
+.panel { display: grid; gap: var(--s4); padding-bottom: var(--s5); }
+
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s4) var(--s2); }
+.facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.facts dt { color: var(--soft); font: var(--t-small); white-space: nowrap; }
+.facts dd { font: var(--f-s); font-stretch: var(--wide); letter-spacing: var(--tight); white-space: nowrap; }
+.wide { grid-template-columns: repeat(2, 1fr); }

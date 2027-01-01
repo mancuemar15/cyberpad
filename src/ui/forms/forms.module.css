@@ -1,0 +1,6 @@
+.field { display: grid; gap: var(--s2); font: var(--t-strong); }
+.input { width: 100%; min-height: var(--h-control); padding: 0 var(--s4); border: var(--stroke) solid var(--control); border-radius: var(--r-control); background: var(--bg); color: var(--ink); font: var(--t-body); }
+.number { width: var(--field-s); text-align: end; }
+.code { min-height: calc(var(--h-control) * 2); padding-block: var(--s3); font: var(--t-code); }
+.result { color: var(--soft); }
+.result:empty { display: none; }

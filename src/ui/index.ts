@@ -1,0 +1,21 @@
+// Los componentes de CyberPad. Las pantallas importan solo de aquí. Cuándo usar cada uno: docs/components.md.
+export { Button, RoundButton } from './Button/Button.tsx';
+export { PressArea } from './PressArea/PressArea.tsx';
+export { StopButton, type StopState } from './StopButton/StopButton.tsx';
+export { Segmented, type Option } from './Segmented/Segmented.tsx';
+export { Switch } from './Switch/Switch.tsx';
+export { Stepper } from './Stepper/Stepper.tsx';
+export { Icon, type IconName } from './Icon/Icon.tsx';
+export { Figure } from './Figure/Figure.tsx';
+export { Ground } from './Ground/Ground.tsx';
+export { Keys, Legend, Profile, Trail } from './charts/Profile.tsx';
+export { Columns, type Column } from './charts/Columns.tsx';
+export { Ridge, Steps, Track } from './charts/Ridge.tsx';
+export { Facts } from './lists/Facts.tsx';
+export { Fold, Row, Rows } from './lists/Rows.tsx';
+export { Field, Result } from './forms/Field.tsx';
+export { Scrubber } from './forms/Scrubber.tsx';
+export { FileButton } from './forms/FileButton.tsx';
+export { Announce, Countdown, Empty, Notice } from './feedback/feedback.tsx';
+export { Code, Equal, Inline, Page, Section, Sides, Stack, Tabs, Text, Title, type Tab } from './layout/layout.tsx';
+export { vars } from './vars.ts';

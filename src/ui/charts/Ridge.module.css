@@ -1,0 +1,12 @@
+.ridge { display: block; width: 100%; height: var(--h-ridge); }
+.large { height: var(--h-ridge-l); }
+.ridge path { fill: var(--zone, var(--line)); }
+.track { display: block; width: calc(100% + var(--edge) * 2); height: var(--h-map); margin-inline: calc(var(--edge) * -1); background: var(--raised); }
+.track polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.all { stroke: var(--control); stroke-width: 3; }
+.halo { stroke: var(--bg); stroke-width: 10; }
+.now { stroke: var(--accent-text); stroke-width: 5; }
+.steps { display: flex; gap: var(--thick); margin-top: var(--thick); }
+.steps i { flex: 1; height: var(--s1); border-radius: var(--r-full); background: var(--line); }
+.steps .done { background: var(--accent-text); }
+@media (min-width: 900px) { .track { width: 100%; margin: 0; border-radius: var(--r-panel); } }
