@@ -16,7 +16,7 @@ Viven en `src/ui` y se importan siempre de `src/ui/index.ts`. Por dentro usan Re
 | La acción principal de la pantalla | `Button kind="main"`, una como mucho | Dos principales |
 | Otra acción | `Button`; `kind="quiet"` si es secundaria | Un enlace |
 | Detener la cinta | `StopButton` | Un `Button` rojo |
-| Elegir una de 2 a 5 opciones | `Segmented` | Un desplegable |
+| Elegir una de 2 a 6 opciones | `Segmented` | Un desplegable |
 | Encender o apagar algo | `Switch` | Dos botones |
 | Subir o bajar un valor | `Stepper`; `size="s"` si no es caminando | Un deslizador |
 | Una lista | `Rows` con `Row`; con `onPress`, lleva a otro sitio | Tarjetas |

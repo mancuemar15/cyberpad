@@ -29,7 +29,7 @@ export const WALKING = {
 export const PAGES = {
   'hoy': [same, none], 'hoy-vacio': [() => null, none], 'hoy-conectada': [same, p => connect(p, 0, 0)], 'hoy-en-marcha': [same, p => connect(p, 3.2, 5)], 'hoy-sin-conexion': [same, async p => { await connect(p, 3.2, 5); await cut(p); }],
   'terminado': [running(2400, { over: true }), none], 'rutas': [same, tab('route')], 'ruta': [same, async p => { await tab('route')(p); await p.clock.runFor(100); await press(p, 'Collado'); }], 'ruta-web': [same, async p => { await tab('route')(p); await p.clock.runFor(100); await press(p, 'O Cebreiro'); }], 'reto': [same, async p => { await tab('route')(p); await p.clock.runFor(100); await press(p, 'Pirámide'); }],
-  'trabajar': [same, tab('desk')], 'datos': [same, tab('data')], 'datos-vacio': [() => null, tab('data')],
+  'trabajar': [same, tab('desk')], 'trabajar-2-horas': [o => ({ ...o, min: 120, h: 3 }), tab('desk')], 'datos': [same, tab('data')], 'datos-vacio': [() => null, tab('data')],
   'datos-pasos': [same, async p => { await tab('data')(p); await p.clock.runFor(100); await p.evaluate(() => [...document.querySelectorAll('[role=radio]')].find(x => x.textContent === 'Pasos').click()); }],
   'sesion': [same, async p => { await tab('data')(p); await p.clock.runFor(100); await p.evaluate(() => document.querySelector('[data-testid=sesiones] button').click()); }],
   'ajustes': [same, tab('more')],
