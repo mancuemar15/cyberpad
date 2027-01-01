@@ -32,9 +32,9 @@ function PlanList({ current }: { current: number }) {
   </Fold>;
 }
 
-function sayWeek({ walked, minutes, steps, reached }: ReturnType<typeof sumWeek>) {
+function sayWeek({ walked, minutes, reached }: ReturnType<typeof sumWeek>) {
   if (!walked) return 'Aún no has caminado esta semana.';
-  return `${hours(minutes)}${steps ? ` y ${num(steps)} pasos` : ''} en ${walked === 1 ? 'un día' : `${walked} días`}${reached ? `, ${reached === 1 ? 'uno' : reached} con el objetivo cumplido` : ''}.`;
+  return reached ? `Objetivo cumplido ${reached} de ${walked} ${walked === 1 ? 'día' : 'días'}. ${hours(minutes)}.` : `${hours(minutes)} en ${walked === 1 ? 'un día' : `${walked} días`}.`;
 }
 
 // El objetivo es de cada día: va justo debajo de Empezar, para verlo sin buscarlo.

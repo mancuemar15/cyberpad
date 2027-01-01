@@ -18,7 +18,7 @@ const by = id => p => p.locator(`[data-testid=${id}]`).first(), role = (kind, na
 const page = p => p.evaluate(() => document.querySelector('[aria-current=page]')?.textContent ?? 'entreno'), checked = name => p => p.getByRole('switch', { name }).isChecked();
 const CONTROLS = [
   ['una pestaña', 'hoy', by('ir-data'), page], ['Empezar', 'hoy', by('empezar'), page], ['Parar', 'hoy-en-marcha', by('parar'), orders], ['Parar en el entreno', 'entreno-fuerte', by('parar'), orders],
-  ['un desplegable', 'hoy', role('button', /^Ver los/), p => p.getByRole('button', { name: /^Ver los/ }).getAttribute('aria-expanded')], ['una fila', 'rutas', role('button', /^O Cebreiro/), p => p.evaluate(() => document.querySelector('h2')?.textContent)],
+  ['un desplegable', 'hoy', role('button', 'Cómo es esta sesión'), p => p.getByRole('button', { name: 'Cómo es esta sesión' }).getAttribute('aria-expanded')], ['una fila', 'rutas', role('button', /^O Cebreiro/), p => p.evaluate(() => document.querySelector('h2')?.textContent)],
   ['una opción', 'trabajar', p => p.getByText('Llamadas', { exact: true }), p => p.getByRole('radio', { name: 'Llamadas' }).isChecked()], ['un interruptor', 'hoy', p => p.locator('label', { hasText: 'Cambios automáticos' }), checked(/Cambios automáticos/)],
   ['pasar de tramo', 'hoy', role('button', 'Tramo siguiente'), p => p.locator('[data-testid=ajustes-tramo]').textContent()], ['una barra', 'hoy', by('elegible'), p => p.locator('[data-testid=ajustes-tramo]').textContent()],
 ];
@@ -33,8 +33,11 @@ describe('un toque', { concurrency: 4 }, () => {
     const p = await open('hoy'), b = p.locator('[data-testid=empezar]'), on = () => b.getAttribute('data-pressed'); const [a, z] = await finger(p, b, { during: async () => { const first = await on(); await p.clock.runFor(700); return [first, await on()]; } }); assert.deepEqual([a, z], ['true', null]); assert.equal(await page(p), 'Hoy'); await p.context().close();
   });
   test('si el toque de Parar no cuenta, lo dice, y el siguiente sí para', async () => {
-    const p = await open('entreno-fuerte'), b = p.locator('[data-testid=parar]'), n = await orders(p), h = (await b.boundingBox()).height; await finger(p, b, { hold: 800 }); assert.match(await b.textContent(), /No ha parado.*toca corto/i); assert.equal((await b.boundingBox()).height, h); assert.equal(await orders(p), n);
+    const p = await open('entreno-fuerte'), b = p.locator('[data-testid=parar]'), n = await orders(p), h = (await b.boundingBox()).height; await finger(p, b, { hold: 800 }); assert.match(await b.textContent(), /No ha parado.*toque corto/); assert.equal((await b.boundingBox()).height, h); assert.equal(await orders(p), n);
     await finger(p, b); assert.ok(await orders(p) > n); await p.context().close();
+  });
+  test('el aviso de Parar cabe en una línea, también en el pequeño', async () => {
+    for (const name of ['hoy-en-marcha', 'entreno-fuerte']) { const p = await open(name), b = p.locator('[data-testid=parar]'); await finger(p, b, { hold: 800 }); const [lines, cut] = await b.evaluate(e => { const s = e.querySelector('small'), r = document.createRange(); r.selectNodeContents(s); const box = e.getBoundingClientRect(), t = e.querySelector('span').getBoundingClientRect(); return [new Set([...r.getClientRects()].map(x => Math.round(x.top))).size, t.top < box.top || t.bottom > box.bottom]; }); assert.deepEqual([name, lines, cut], [name, 1, false]); await p.context().close(); }
   });
   test('en un campo de texto el dedo apoyado sigue valiendo, para pegar', async () => { const p = await open('ajustes'), f = p.locator('input[type=email], input[type=text], textarea').first(); await finger(p, f, { hold: 800 }); await f.tap(); assert.equal(await p.evaluate(() => ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)), true); await p.context().close(); });
 });

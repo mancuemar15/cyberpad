@@ -24,7 +24,7 @@ describe('si se pierde la conexión', () => {
 test('si la cinta deja de mandar datos, los marca como viejos y no los da por buenos', () => { expect(at({}, { age: 7000 })).toMatchObject({ phase: 'go', old: 7, hint: 'Si no responde, usa el mando' }); expect(at({}, { age: 3000 }).old).toBe(0); });
 describe('si no vas a lo que toca', () => {
   test('en automático, se está ajustando', () => { expect(at({ at: 1e6 - 5000 }, { kmh: 3 }).hint).toBe('Ajustando a 4,0 km/h y 10 %'); });
-  test('si lo has cambiado tú, lo respeta', () => { expect(at({ at: 1e6 - 30000 }, { kmh: 3 }).hint).toBe('Respeto tu ritmo en este tramo'); });
+  test('si lo has cambiado tú, lo respeta', () => { expect(at({ at: 1e6 - 30000 }, { kmh: 3 }).hint).toBe('Este tramo, a tu ritmo'); });
   test('a mano, dice qué poner y con qué', () => { expect(at({}, { kmh: 3 }, { auto: false }).hint).toBe('Pon 4,0 km/h y 10 %'); expect(at({}, { kmh: 3, control: false }, { auto: false }).hint).toBe('Pon 4,0 km/h y 10 % con el mando'); });
 });
 test('todos los avisos caben en una línea de móvil', () => { for (const m of [at(), at({ at: 1e6 - 30000 }, { kmh: 3 }), at({}, { kmh: 3, control: false }, { auto: false }), at({}, { age: 7000 })]) expect(m.hint.length).toBeLessThanOrEqual(36); });

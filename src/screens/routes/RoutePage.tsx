@@ -17,14 +17,14 @@ import { useFlash, useMe, useOwnGroups } from '../hooks.ts';
 import { AutoSwitch, Chart, Forecast, Inside, usePicked } from '../session/session.tsx';
 
 const SPEEDS = PACES.map((x, id) => ({ id, label: x.n })), STEEP = [['easy', 'hasta 2 %'], ['mid', '3 a 8 %'], ['hard', 'más de 8 %']] as const;
-const extra = (eff: number) => eff ? `${eff > 0 ? '+' : '−'}${dec(Math.abs(eff) / 2, 1)} MET` : 'Normal';
+const HARDER: Record<number, string> = { [-2]: 'Más suave', [-1]: 'Un poco más suave', 0: 'Normal', 1: 'Un poco más duro', 2: 'Más duro', 3: 'Bastante más duro', 4: 'Mucho más duro' };   // de medio en medio MET
 
 // El perfil de la ruta. Al tocar una rampa dice cuánto sube y a qué velocidad la harás.
 function Slopes({ route, from, to, climb }: { route: Silhouette; from: number; to: number; climb: Climb }) {
-  const [i, pick] = usePicked(route.k.join('|')), told = i === null ? null : describeSlope(route, i, climb);
+  const [i, pick] = usePicked(route.k.join('|')), told = i === null ? null : describeSlope(route, i, climb), top = describeSlope(route, route.k.reduce((a, x, j) => x[1] > (route.k[a]?.[1] ?? 0) ? j : a, 0), climb);
   return <Stack gap="s">
     <Pickable label="Rampas de la ruta" count={route.k.length} picked={i} onPick={pick} say={told ? `${told.title}. ${told.text}` : 'Ninguna elegida'}><Ridge route={route} from={from} to={to} picked={i} label="Perfil de altitud de la ruta entera, con esta etapa resaltada" large /></Pickable>
-    <Detail tall told={told} hint="Toca una rampa para ver sus ajustes." name="Rampa" picked={i} count={route.k.length} onPick={pick} /><Keys items={STEEP} />
+    <Detail tall told={told} hint={top ? `La rampa más dura: ${top.title}` : ''} name="Rampa" picked={i} count={route.k.length} onPick={pick} /><Keys items={STEEP} />
   </Stack>;
 }
 
@@ -48,7 +48,7 @@ export function RoutePage() {
     {real && <Section title={many ? `Etapa ${index + 1}. ${stage.title}` : stage.title} id="etapa" hint={`${level(work.t)}. ${stage.why}`} />}
     <Forecast legs={work.t} />
     {real && <Section><Segmented label="Ritmo" options={SPEEDS} value={me.pace} onChange={pace => { change({ pace }); }} /><Text soft small id="ritmo">{(PACES[me.pace] ?? FIRM).talk}</Text></Section>}
-    {real && <Section title="Esfuerzo"><Stepper size="s" label="esfuerzo" value={extra(me.eff)} onStep={by => { change({ eff: me.eff + by }); }} canDown={me.eff > EFFORT[0]} canUp={me.eff < EFFORT[1]} /></Section>}
+    {real && <Section title="Esfuerzo"><Stepper size="s" label="esfuerzo" value={HARDER[me.eff] ?? ''} onStep={by => { change({ eff: me.eff + by }); }} canDown={me.eff > EFFORT[0]} canUp={me.eff < EFFORT[1]} /></Section>}
     <Button kind="main" id="empezar" onPress={() => { begin(work); }}>{real && many ? `Empezar la etapa ${index + 1}` : 'Empezar'}</Button>
     <div><AutoSwitch desk={false} />{file && hasDown(file) && <Switch id="bajadas" label="Hacer las bajadas" hint="Van en llano, porque la cinta no baja." on={!file.skip} onChange={() => { toggleDowns(stage); }} />}<Inside work={work} /></div>
     {stage.own && <Inline><Remove id={stage.own} /></Inline>}

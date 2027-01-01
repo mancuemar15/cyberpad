@@ -13,9 +13,8 @@ import styles from './grounds.module.css';
 
 const steps = (run: Run) => run.counts ? num(run.steps) : '–';
 export function GoGround({ run, moment: m }: { run: Run; moment: Moment }) {
-  const { name, talk } = ZONES[m.zone];
   return <Ground inc={m.inc} zone={m.zone}>
-    <div className={styles.head}><div><h2>{name}</h2><p className={styles.talk}>{talk}</p></div><p className={styles.steps} data-testid="pasos"><b>{steps(run)}</b>pasos</p></div>
+    <div className={styles.head}><h2>{ZONES[m.zone].name}</h2><p className={styles.steps} data-testid="pasos"><b>{steps(run)}</b>pasos</p></div>
     <p className={styles.line}>{m.hint}</p>
     <div className={styles.trail}><Trail legs={run.work.t} at={run.el / 60} /></div>
   </Ground>;

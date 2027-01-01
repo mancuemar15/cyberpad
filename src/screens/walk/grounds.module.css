@@ -1,5 +1,4 @@
 .head { display: grid; grid-template-columns: 1fr auto; gap: var(--s3); }
-.talk { height: 2lh; font: var(--t-small); text-wrap: balance; }
 .line { min-height: 1lh; overflow: hidden; font: var(--t-strong); text-overflow: ellipsis; white-space: nowrap; }
 .clamp { display: -webkit-box; overflow: hidden; font: var(--t-small); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .heading { font: var(--t-heading); font-stretch: var(--wide); }
@@ -11,10 +10,9 @@
 .to b { display: flex; align-items: center; gap: var(--s2); font: var(--f-l); font-size: 11.5cqw; font-stretch: var(--wide); letter-spacing: var(--tight); white-space: nowrap; }
 .to small { align-self: end; font: var(--t-strong); letter-spacing: 0; }
 
-@container (height < 560px) { .talk { display: none; } .trail { --h-trail: var(--s5); } }
+@container (height < 560px) { .trail { --h-trail: var(--s5); } }
 @container (height < 440px) { .trail { display: none; } }
 @media (min-width: 900px) {
-  .talk { height: 1lh; }
   .steps b, .to b { font: var(--f-l); font-stretch: var(--wider); }
   .trail { --h-trail: var(--s6); }
 }

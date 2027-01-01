@@ -1,6 +1,6 @@
 // Lo que se enseña de un entreno antes de hacerlo. Lo comparten Hoy, Rutas y Trabajar.
 import { useState } from 'react';
-import { describeLeg } from '../../domain/describe.ts';
+import { describeLeg, hardest } from '../../domain/describe.ts';
 import { ZONES, zoneOf } from '../../domain/effort.ts';
 import { dec } from '../../domain/format.ts';
 import type { Leg, Workout } from '../../domain/workout.ts';
@@ -17,7 +17,7 @@ export function Chart({ legs, label }: { legs: readonly Leg[]; label: string }) 
   const [i, pick] = usePicked(legs.join('|')), told = i === null ? null : describeLeg(legs, i);
   return <Stack gap="s">
     <Pickable label="Tramos de la sesión" count={legs.length} picked={i} onPick={pick} say={told ? `${told.title}. ${told.text}` : NONE}><Profile legs={legs} label={label} picked={i} /></Pickable>
-    <Detail told={told} hint="Toca una barra para ver sus ajustes." name="Tramo" picked={i} count={legs.length} onPick={pick} />
+    <Detail told={told} hint={hardest(legs)} name="Tramo" picked={i} count={legs.length} onPick={pick} />
     <Legend zones={byZone(legs)} />
   </Stack>;
 }
@@ -29,15 +29,14 @@ export function Forecast({ legs }: { legs: readonly Leg[] }) {
 
 export function AutoSwitch({ desk }: { desk: boolean }) {
   const on = useMe(() => isAuto(desk));
-  return <Switch id="automatico" label="Cambios automáticos" hint={on ? 'La cinta cambia sola. Siempre avisa antes.' : 'Los cambios los haces tú. También avisa antes.'} on={on} onChange={() => { toggleAuto(desk); }} />;
+  return <Switch id="automatico" label="Cambios automáticos" hint={on ? 'Cambia sola y te avisa 10 s antes.' : 'Te avisa 10 s antes y cambias tú.'} on={on} onChange={() => { toggleAuto(desk); }} />;
 }
 
 // Por qué es así, tramo a tramo. onReroute: cuando el recorrido es al azar y se puede cambiar.
 export function Inside({ work, onReroute }: { work: Workout; onReroute?: () => void }) {
-  const n = work.t.length;
-  return <Fold title={n === 1 ? 'Ver el tramo' : `Ver los ${n} tramos`} id="por-dentro">
+  return <Fold title="Cómo es esta sesión" id="por-dentro">
     <Text id="por-que">{work.why}</Text>
     <Rows label="Tramos">{work.t.map((x, i) => <Row key={i} title={goal(x)} hint={`${dec(x[0], x[0] % 1 ? 1 : 0)} min`}><Keys items={[[zoneOf(x[1], x[2]), ZONES[zoneOf(x[1], x[2])].name]]} /></Row>)}</Rows>
-    {onReroute && <Inline><Button kind="quiet" onPress={onReroute}>Cambiar recorrido</Button></Inline>}
+    {onReroute && <Inline><Button kind="quiet" onPress={onReroute}>Otro recorrido</Button></Inline>}
   </Fold>;
 }

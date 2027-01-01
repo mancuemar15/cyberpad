@@ -83,8 +83,8 @@ test('tocar una barra enseña sus ajustes sin mover nada, y desplazar la página
   const wrong = [];
   for (const [name, size] of [['hoy', 'iphone'], ['hoy', 'pequeno'], ['trabajar-2-horas', 'iphone'], ['ruta', 'iphone'], ['sesion', 'iphone'], ['hoy', 'escritorio']]) {
     const p = await open(name, { size, hasTouch: size !== 'escritorio' }), told = () => p.locator('[data-testid=ajustes-tramo]').first().textContent(), where = () => p.evaluate(() => [...document.querySelectorAll('h2, dl, button')].map(e => Math.round(e.getBoundingClientRect().top)).join());
-    const before = await where(), box = await p.locator('[data-testid=elegible]').first().boundingBox(), y = box.y + box.height - 12; if (!/^Toca/.test(await told())) wrong.push(`${name}: no explica qué hacer`);
-    if (size !== 'escritorio') { await swipe(p, y, y - 120); if (!/^Toca/.test(await told())) wrong.push(`${name}: desplazar la página elige una barra`); await p.evaluate(() => { document.querySelector('main').scrollTop = 0; }); }
+    const before = await where(), box = await p.locator('[data-testid=elegible]').first().boundingBox(), y = box.y + box.height - 12; if (!/^(Lo más duro|La rampa más dura|Todo en llano)/.test(await told())) wrong.push(`${name}: no explica qué hacer`);
+    if (size !== 'escritorio') { await swipe(p, y, y - 120); if (!/^(Lo más duro|La rampa más dura|Todo en llano)/.test(await told())) wrong.push(`${name}: desplazar la página elige una barra`); await p.evaluate(() => { document.querySelector('main').scrollTop = 0; }); }
     const seen = new Set(); for (const f of [.1, .5, .9]) { if (size === 'escritorio') await p.mouse.click(box.x + box.width * f, y); else await p.touchscreen.tap(box.x + box.width * f, y); await p.clock.runFor(50); seen.add(await told()); if (await where() !== before) wrong.push(`${name}, ${size}: algo se mueve al elegir`); }
     if (seen.size !== 3 || [...seen].some(x => !/km\/h y \d+ %|Bajada quitada/.test(x))) wrong.push(`${name}, ${size}: ${[...seen].join(' | ')}`); wrong.push(...(await faults(p)).map(x => `${name}, ${size}: ${x}`)); await p.context().close();
   }
