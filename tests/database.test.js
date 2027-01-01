@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { as, database, supabase } from './apoyo.js';
 
 const sync = (id, changes = {}, since = 0) => as(id, 'select public.cyberpad_sincronizar($1::jsonb, $2::bigint) as o', [JSON.stringify(changes), since]).then(r => r[0].o);
-const one = { d: 1798712345678, a: 1798710000001, n: 'Base', s: 1800, km: 2.345, r: -1, p: [[0, 3, 0], [65, 4.5, 8]] };
+const one = { d: 1798712345678, a: 1798710000001, n: 'Base', s: 1800, km: 2.345, r: -1, by: 'movil001', p: [[0, 3, 0], [65, 4.5, 8]] };
 
 test('sin cuenta no se puede hacer nada', async () => {
   await assert.rejects(sync(null), /permission denied/);
@@ -20,6 +20,7 @@ test('cada usuario ve y escribe solo lo suyo, y nadie borra', async () => {
 test('lo que se sube vuelve igual, y repetirlo no cambia nada', async () => {
   const a = await supabase(), first = await sync(a.id, { sesiones: [one] }); assert.deepEqual(first.sesiones, [one]);
   const again = await sync(a.id, { sesiones: [{ ...one, n: 'otra' }] }, first.rev); assert.deepEqual([again.rev, again.sesiones], [first.rev, []]);
+  const old = { d: 1000, s: 60 }, o = await sync(a.id, { sesiones: [old] }, first.rev); await sync(a.id, { sesiones: [old] }); assert.deepEqual(o.sesiones, [old]); assert.equal((await sync(a.id)).sesiones.length, 2, 'tampoco las antiguas, sin aparato');
 });
 test('en los ajustes vale el cambio más reciente y los días solo crecen', async () => {
   const a = await supabase(), d = s => ({ movil001: { '2026-12-30': { s, km: s / 10, steps: s, up: 1, k: 1 } } });

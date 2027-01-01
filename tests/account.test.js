@@ -45,6 +45,12 @@ describe('cuenta y base de datos', { concurrency: 3 }, () => {
     assert.equal((await saved(a)).log.length, 4); assert.deepEqual((await saved(a)).log, (await saved(z)).log);
     await done(a, z);
   });
+  test('dos sesiones guardadas en el mismo milisegundo en dos aparatos: se conservan las dos', async () => {
+    const cloud = await supabase(), s = x => ({ i: 1, log: [entry(5000, x)], days: {} }), a = await cloud.device(s({ by: 'movil001', n: 'Móvil' })), z = await cloud.device(s({ by: 'orden001', n: 'Ordenador' }));
+    await enter(a, cloud); await enter(z, cloud); await sync(a); await sync(z);
+    for (const p of [a, z]) assert.deepEqual((await saved(p)).log.map(x => x.n).sort(), ['Móvil', 'Ordenador']); assert.equal((await cloud.rows('select 1 from cyberpad.sesiones where usuario = $1')).length, 2);
+    await done(a, z);
+  });
   test('respuesta perdida: lo repite sin duplicar', async () => {
     const cloud = await supabase();
     const a = await cloud.device({ i: 1, log: [entry(1000)], days: { '2026-01-02': day(100, 1) } }); cloud.mode = 'perdida'; assert.match(await enter(a, cloud), /Sin conexión/); cloud.mode = ''; await sync(a); const o = await saved(a); assert.deepEqual([o.out, o.log.length], [{ log: [], days: [], routes: [] }, 1]); assert.deepEqual(await cloud.rows('select segundos from cyberpad.dias where usuario = $1'), [{ segundos: 100 }]);

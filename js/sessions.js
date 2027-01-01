@@ -27,6 +27,7 @@ function sessionItem(x) {
     if (x.up !== undefined) add('Subida', `${num(x.up)} m`); if (x.steps) add('Pasos', num(x.steps)); if (x.k) add('Calorías estimadas', `${num(x.k)} kcal`);
     if (!x.desk && x.r !== undefined) add('Cómo fue', FEEL[x.r]); if (x.ok === false) add('Completada', 'Menos de la mitad');
     if (x.m !== undefined) add('Datos', x.m ? 'Medidos por la cinta' : 'Previstos, sin cinta conectada');
+    if (me.names[x.by]) add('Aparato', me.names[x.by]);
     e.append(facts); if (!t.length) return;
     const legs = document.createElement('ul'); legs.className = 'facts'; legs.append(...x.p.map(q => row('li', `Desde ${clock(q[0])}`, goal(q))));
     e.append(Object.assign(document.createElement('h3'), { textContent: 'Ritmo y cuesta' }), legs);

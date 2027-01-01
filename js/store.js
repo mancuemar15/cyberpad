@@ -22,9 +22,10 @@ const VALID = {
 export const isAmount = x => Number.isFinite(x) && x >= 0, isTime = x => Number.isInteger(x) && x >= 0 && x < 1e13;
 
 // Una sesión: hora de guardarla (d) y de empezar (a), nombre, segundos, km, subida, pasos, kcal, cómo fue (r), ruta (id), si era trabajando,
-// si llegó a la mitad, si fue dura, si los datos son de la cinta (m) y cada cambio de ritmo (p): [segundo, km/h, % de cuesta].
+// si llegó a la mitad, si fue dura, si los datos son de la cinta (m), en qué aparato se hizo (by) y cada cambio
+// de ritmo (p): [segundo, km/h, % de cuesta].
 const SESSION = {
-  d: isTime, a: isTime, n: isText, s: isAmount, km: isAmount, up: isAmount, steps: isAmount, k: isAmount, r: int(-1, 1), id: isText, desk: yes, ok: yes, hard: yes, m: yes,
+  d: isTime, a: isTime, n: isText, s: isAmount, km: isAmount, up: isAmount, steps: isAmount, k: isAmount, r: int(-1, 1), id: isText, desk: yes, ok: yes, hard: yes, m: yes, by: x => isId(x),
   p: x => Array.isArray(x) && x.length <= 1000 && x.every(q => Array.isArray(q) && q.length === 3 && q.every(isAmount)),
 };
 export const isId = x => typeof x === 'string' && /^[a-z0-9]{6,16}$/.test(x), isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);

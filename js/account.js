@@ -35,7 +35,8 @@ export function merge(c, truth) {
     }
   }
   me.names = { ...me.names, ...c.names, [me.dev]: me.names[me.dev] };
-  const log = new Map(c.log.map(x => [x.d, x])); for (const x of me.log) if (!log.has(x.d) || !truth || out.log.has(x.d)) log.set(x.d, x);
+  const key = x => `${x.d}/${x.by || ''}`, log = new Map(c.log.map(x => [key(x), x]));   // dos aparatos pueden guardar en el mismo instante
+  for (const x of me.log) if (!log.has(key(x)) || !truth || out.log.has(x.d)) log.set(key(x), x);
   me.log = [...log.values()].sort((a, b) => a.d - b.d);
   for (const [id, x] of Object.entries(c.routes)) if (x.at >= (me.routes[id]?.at ?? -1)) me.routes[id] = x;
   for (const f in START) if (f in c && (c.at[f] > me.at[f] || c.at[f] === me.at[f] && (truth || c[f] > me[f]))) {
