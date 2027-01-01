@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { describeLeg, describeSlope } from './describe.ts';
+import { describeLeg, describeSlope, hardest } from './describe.ts';
 import { inclines, stages } from './gpx.ts';
 import type { Route } from './gpx.ts';
 import { silhouetteOf } from './ridge.ts';
@@ -23,4 +23,9 @@ describe('una rampa de la ruta', () => {
 test('la cuesta que se enseña de cada rampa es la misma que se manda a la cinta', () => {
   const r: Route = { n: 'x', km: 4, up: 1, k: [[1, 4.4], [1, 4.4], [1, 4.4], [1, 20]], alt: [], xy: [] }, sent = stages(r).flatMap(s => s.k), at = (km: number) => { let pos = 0; return sent.find(x => (pos += x[0]) >= km - 1e-9)?.[1]; };
   inclines(r).forEach((inc, i) => { expect(at(i + .5), `km ${i}`).toBe(inc); });
+});
+
+describe('lo más duro de un vistazo', () => {
+  test('el tramo que más cuesta, no el más rápido', () => { expect(hardest([[3, 3, 0], [5, 5.5, 0], [4, 4, 12], [2, 2.5, 0]])).toBe('Lo más duro: 4,0 km/h y 12 %'); });
+  test('si no hay cuestas, lo dice', () => { expect(hardest([[2, 1.8, 0], [27, 2.4, 0], [1, 1.5, 0]])).toBe('Todo en llano, hasta 2,4 km/h'); expect(hardest([])).toBe(''); });
 });

@@ -12,7 +12,7 @@ const TEXT = {
 } as const;
 export type StopState = keyof typeof TEXT;
 
-const MISS = { hint: 'No ha parado: toca corto', short: 'Toca corto' }, SAY = 3000;
+const MISS = { hint: 'No ha parado. Da un toque corto.', short: 'Toque corto' }, SAY = 3000;
 
 // Siempre visible y sin confirmación. Como todo, cuenta el toque corto; si no ha contado, lo dice aquí mismo: docs/adr/0016.
 // Nunca se desactiva: sin conexión avisa de que no llega. side: fuera del entreno, al lado de otro botón.

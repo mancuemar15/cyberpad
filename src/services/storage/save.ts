@@ -77,7 +77,7 @@ export function load() {
   try { if (raw) { const x: unknown = JSON.parse(raw); if (!isObj(x)) throw new Error('no es un objeto'); o = x; } }
   catch {                                                  // ilegible: se aparta en vez de pisarlo
     try { localStorage.setItem(BROKEN, raw ?? ''); } catch { /* no cabe */ }
-    trouble('broken', 'Los datos guardados en este aparato estaban dañados y he empezado de cero. Los he apartado: puedes copiarlos en Ajustes.');
+    trouble('broken', 'Los datos guardados en este aparato estaban dañados y se empieza de cero. Están apartados: puedes copiarlos en Ajustes.');
   }
   const now = restore(o, newId()); let broken: string | null = null; try { broken = localStorage.getItem(BROKEN); } catch { /* nada apartado */ }
   storage.setState({ me: { ...now, names: { ...now.names, [now.dev]: deviceName() } }, pending: NOTHING, broken }); was = settingsOf(now);

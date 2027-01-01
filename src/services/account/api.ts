@@ -12,7 +12,7 @@ export async function ask(path: string, body: unknown, token?: string): Promise<
     const r = await fetch(DB.url + path, { method: 'POST', cache: 'no-store', signal: stop.signal, headers: { apikey: DB.key, 'Content-Type': 'application/json', ...token && { Authorization: `Bearer ${token}` } }, body: JSON.stringify(body) }), text = await r.text();
     let o: unknown = null; try { o = JSON.parse(text); } catch { /* respuesta vacía */ }
     return { status: r.status, o: isObj(o) ? o : null };
-  } catch { throw new Failure('Sin conexión con la base de datos. Lo intentaré otra vez más tarde.'); }
+  } catch { throw new Failure('Sin conexión con la base de datos. Se intentará otra vez más tarde.'); }
   finally { clearTimeout(t); }
 }
 

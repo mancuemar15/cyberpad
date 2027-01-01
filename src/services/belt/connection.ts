@@ -75,7 +75,7 @@ async function tryOpen(times: number, text: string) {
     say(`${text} Intento ${i} de ${times}.`);
     try { await open(); return true; }
     catch (e) {
-      if (e instanceof NotATreadmill) { set({ pickAny: true }); finish('Conecta, pero no ofrece el servicio estándar FTMS. ¿Has elegido la cinta y no otro aparato?'); return false; }
+      if (e instanceof NotATreadmill) { set({ pickAny: true }); finish('Eso no parece la cinta. Elige otro aparato.'); return false; }
       try { device?.gatt?.disconnect(); } catch { /* ya estaba cortada */ }
       if (i < times) await Promise.race([wait(1500), new Promise<void>(ok => { hurry = ok; })]);
     }
@@ -99,7 +99,7 @@ async function dropped() {
   const ok = await tryOpen(20, 'Reconectando.');
   set({ busy: false });
   if (ok && get().wanted && !attached()) { void dropped(); return; }   // se cortó otra vez mientras leía la ficha
-  if (!ok && get().wanted) finish('No he podido reconectar. Acércate a la cinta y pulsa Conectar.');
+  if (!ok && get().wanted) finish('No se ha podido reconectar. Acércate a la cinta y pulsa Conectar.');
 }
 
 export const whyNot = () => ios() ? 'En el iPhone, la cinta solo se conecta desde la app Bluefy. Pulsa Conectar para copiar la dirección y ábrela allí.'
@@ -122,7 +122,7 @@ export async function connect(any = false) {
     if (!await tryOpen(3, 'Conectando.') && get().wanted) finish('La cinta no responde. Comprueba que la app de Urevo está cerrada y que la cinta está encendida, y prueba otra vez.');
   } catch (e) {
     const { name, message } = e instanceof Error ? e : { name: '', message: '' };   // Bluefy puede rechazar con un número suelto o sin mensaje, por ejemplo al cancelar la lista
-    if (/adapter/i.test(message)) say('No encuentro el Bluetooth de este aparato. Actívalo y prueba otra vez.');
+    if (/adapter/i.test(message)) say('El Bluetooth de este aparato no responde. Actívalo y prueba otra vez.');
     else if (name === 'NotFoundError' || !message) { set({ pickAny: true }); say('No se ha elegido ninguna cinta. Si no salía en la lista, prueba a ver todos los aparatos.'); }
     else if (name === 'SecurityError') say('Esta vista previa bloquea el Bluetooth. Abre el archivo directamente en Chrome.');
     else say(`No se ha podido buscar: ${message}. Comprueba que el Bluetooth está encendido.`);

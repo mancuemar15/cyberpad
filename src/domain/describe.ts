@@ -1,5 +1,5 @@
 // Con palabras: qué lleva un tramo de un entreno o una rampa de una ruta. Es lo que sale al tocar una gráfica.
-import { slopeZone, ZONES, zoneOf } from './effort.ts';
+import { met, slopeZone, ZONES, zoneOf } from './effort.ts';
 import { clock, dec } from './format.ts';
 import { LIMIT } from './limits.ts';
 import type { Silhouette } from './ridge.ts';
@@ -14,6 +14,12 @@ export function describeLeg(legs: readonly Leg[], i: number): Told | null {
   const from = Math.round(total(legs.slice(0, i)) * 60), lasts = Math.round(leg[0] * 60), to = from + lasts, whole = [from, lasts].every(x => x % 60 === 0);
   const time = whole ? `${lasts / 60} min, del ${from / 60} al ${to / 60}` : `${clock(lasts)} min, de ${clock(from)} a ${clock(to)}`;
   return { title: goal(leg), text: `Tramo ${i + 1} de ${legs.length}. ${time}. ${ZONES[zoneOf(leg[1], leg[2])].name}.` };
+}
+
+// Lo que se dice de un entreno antes de tocar nada.
+export function hardest(legs: readonly Leg[]) {
+  const top = legs.reduce<Leg | null>((a, x) => !a || met(x[1], x[2]) > met(a[1], a[2]) ? x : a, null); if (!top) return '';
+  return legs.some(x => x[2] > 0) ? `Lo más duro: ${goal(top)}` : `Todo en llano, hasta ${dec(top[1], 1)} km/h`;
 }
 
 // inclines: la cuesta que se manda a la cinta en cada rampa. exact: si no, dentro de la rampa la cuesta va y viene un punto.

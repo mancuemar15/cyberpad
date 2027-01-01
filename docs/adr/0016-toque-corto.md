@@ -23,6 +23,6 @@ El dueño eligió la primera sabiendo que Parar quedaba incluido.
 
 ## Consecuencias
 
-- **Un toque que no cuenta no falla en silencio:** el botón dice «No ha parado: toca corto» durante tres segundos.
+- **Un toque que no cuenta no falla en silencio:** el botón dice «No ha parado. Da un toque corto.» durante tres segundos.
 - Para una emergencia, el mando físico de la cinta sigue siendo lo primero.
 - Las gráficas se siguen pudiendo recorrer deslizando (`data-drag`), y en los campos de texto se puede mantener pulsado para pegar.

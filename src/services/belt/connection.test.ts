@@ -8,7 +8,7 @@ describe('si se corta', () => {
   const cut = async (kmh: number) => { const w = await world({ i: 0 }); await w.connect(kmh); const before = w.orders().length; w.sim.far = true; w.sim.cut(); await w.pass(300); return { ...w, before }; };
   test('avisa, guarda el último dato y no da por hecho que la banda ha parado', async () => { const w = await cut(3); expect(w.state()).toMatchObject({ linked: false, control: false, cut: true, wanted: true }); expect(w.state().live.kmh).toBe(3); });
   test('reconecta sola y solo vuelve a pedir el control', async () => { const w = await cut(3); w.sim.far = false; await w.pass(5000); expect(w.state()).toMatchObject({ linked: true, cut: false }); expect(w.orders().slice(w.before)).toEqual([ASK]); });
-  test('tras 20 intentos lo deja, pero sigue avisando', async () => { const w = await cut(3); await w.pass(60000); expect(w.state()).toMatchObject({ wanted: false, cut: true }); expect(w.state().message).toMatch(/No he podido reconectar/); });
+  test('tras 20 intentos lo deja, pero sigue avisando', async () => { const w = await cut(3); await w.pass(60000); expect(w.state()).toMatchObject({ wanted: false, cut: true }); expect(w.state().message).toMatch(/No se ha podido reconectar/); });
   test('reintentar ahora no espera al siguiente intento', async () => { const w = await cut(3); w.sim.far = false; w.connection.retry(); await w.pass(200); expect(w.state().linked).toBe(true); });
   test('seguir con el mando quita el aviso sin dejar de reconectar', async () => { const w = await cut(3); w.connection.carryOn(); expect(w.state().cut).toBe(false); w.sim.far = false; await w.pass(5000); expect(w.state().linked).toBe(true); });
 });

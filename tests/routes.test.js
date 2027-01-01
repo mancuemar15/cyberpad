@@ -23,8 +23,8 @@ describe('rutas propias en la web', { concurrency: 3 }, () => {
   test('el ajuste de esfuerzo cambia las cuestas, tiene tope, se recuerda y llega al otro aparato', async () => {
     const cloud = await supabase(), a = await cloud.device(), z = await cloud.device(); await enter(a, cloud); await go(a, 'route'); await openFirst(a);
     const effort = () => text(a, '[role=group][aria-label=esfuerzo] output'); assert.equal(await effort(), 'Normal'); assert.match(await text(a, 'ritmo'), /no podrías cantar/); const min = async () => Number(await text(a, '[data-testid=previsto] dd')), usual = await min();
-    await tap(a, MORE); assert.equal(await effort(), '+0,5 MET'); assert.ok(await min() < usual); for (let i = 0; i < 6; i++) await tap(a, MORE); assert.equal(await effort(), '+2,0 MET'); assert.equal(await disabled(a, MORE), true);
-    for (let i = 0; i < 9; i++) await tap(a, LESS); assert.equal(await effort(), '−1,0 MET'); assert.ok(await min() > usual);
+    await tap(a, MORE); assert.equal(await effort(), 'Un poco más duro'); assert.ok(await min() < usual); for (let i = 0; i < 6; i++) await tap(a, MORE); assert.equal(await effort(), 'Mucho más duro'); assert.equal(await disabled(a, MORE), true);
+    for (let i = 0; i < 9; i++) await tap(a, LESS); assert.equal(await effort(), 'Más suave'); assert.ok(await min() > usual);
     await sync(a); await enter(z, cloud); assert.equal((await saved(z)).eff, -2); assert.deepEqual(await cloud.rows("select valor from cyberpad.ajustes where clave = 'esfuerzo' and usuario = $1"), [{ valor: -2 }]); await done(a, z);
   });
   test('al trabajar y en el plan no sale el ajuste de esfuerzo', async () => { const p = await device(); for (const m of ['train', 'desk', 'data', 'more']) { await go(p, m); assert.equal(await there(p, MORE), false, m); } await done(p); });

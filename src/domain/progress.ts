@@ -23,6 +23,10 @@ function answer(me: Plan, run: Done, feel: Feel): Plan {
   if (!half(run) || run.work.real) return me;
   return isHard(run) ? { ...me, steep: clamp((me.steep ?? me.off) + feel, STEEPNESS) } : { ...me, off: clamp(me.off + feel, HARDNESS) };
 }
+// Qué cambia la respuesta. Una ruta real o media sesión no cambian nada.
+export function sayAnswer(run: Done) {
+  return !half(run) || run.work.real ? 'Se guarda con la sesión.' : `«Fácil» sube un punto la cuesta de tus días ${isHard(run) ? 'duros' : 'suaves'}. «Muy duro» la baja.`;
+}
 export function advance(me: Plan, run: Done, feel: Feel): Plan {
   const now = answer({ i: me.i, off: me.off, seed: me.seed, steep: me.steep }, run, feel), own = half(run) && !run.custom && !run.work.desk && !run.work.route && run.i === me.i;
   return walks(me, run) || swaps(me, run) || own ? step(now) : now;

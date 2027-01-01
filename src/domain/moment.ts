@@ -39,7 +39,7 @@ export function momentOf({ run, belt, auto, now }: MomentInput): Moment {
   const phase: Phase = belt.cut ? 'cut' : run.paused ? 'held' : run.idle ? 'wait' : left <= WARNING && next ? 'soon' : 'go';
   const off = measured && !old && kmh > 0 && (turn(kmh, leg[1], .25) !== 'same' || belt.inc !== undefined && turn(inc, leg[2], .6) !== 'same');
   const hint = old ? 'Si no responde, usa el mando'
-    : off ? itself ? now - (run.at ?? 0) < 25000 ? `Ajustando a ${goal(leg)}` : 'Respeto tu ritmo en este tramo' : `Pon ${goal(leg)}${belt.control ? '' : ' con el mando'}`
+    : off ? itself ? now - (run.at ?? 0) < 25000 ? `Ajustando a ${goal(leg)}` : 'Este tramo, a tu ritmo' : `Pon ${goal(leg)}${belt.control ? '' : ' con el mando'}`
     : next ? `Después, ${goal(next)}` : 'Y terminas';
   return { phase, index, leg, next, last: !next, left, rest, kmh, inc, measured, old, zone: zoneOf(kmh || leg[1], inc), itself,
     turn: { kmh: turn(kmh, next?.[1] ?? kmh, .05), inc: turn(inc, next?.[2] ?? inc, .5) }, hint };

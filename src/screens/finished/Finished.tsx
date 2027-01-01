@@ -1,5 +1,5 @@
 import { clock, dec, num } from '../../domain/format.ts';
-import { resultOf } from '../../domain/progress.ts';
+import { resultOf, sayAnswer } from '../../domain/progress.ts';
 import { legsOf } from '../../domain/week.ts';
 import { total } from '../../domain/workout.ts';
 import { discard, save } from '../../services/workout/session.ts';
@@ -17,7 +17,7 @@ export function Finished({ run }: { run: Run }) {
     <Facts wide id="resultado" items={facts} />
     {moving && <Text><b>La cinta sigue en marcha: para cuando quieras.</b></Text>}
     <div data-testid="valorar">{run.work.desk ? <Button kind="main" id="valorar-0" onPress={() => { save(0); }}>Guardar</Button>
-      : <Section title="¿Cómo ha ido?" hint="Con tu respuesta ajusto las próximas cuestas."><Equal><Button id="valorar-1" onPress={() => { save(1); }}>Fácil</Button><Button id="valorar-0" onPress={() => { save(0); }}>En su punto</Button><Button id="valorar--1" onPress={() => { save(-1); }}>Muy duro</Button></Equal></Section>}</div>
+      : <Section title="¿Cómo ha ido?" hint={sayAnswer(run)}><Equal><Button id="valorar-1" onPress={() => { save(1); }}>Fácil</Button><Button id="valorar-0" onPress={() => { save(0); }}>En su punto</Button><Button id="valorar--1" onPress={() => { save(-1); }}>Muy duro</Button></Equal></Section>}</div>
     <Inline><Button kind="quiet" id="descartar" onPress={discard}>No guardar esta sesión</Button></Inline>
   </Stack></Page>;
 }
