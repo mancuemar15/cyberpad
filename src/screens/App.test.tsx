@@ -32,6 +32,10 @@ describe('caminando', () => {
   test('avisa 10 segundos antes y dice a qué cambia', async () => { const w = await open({ auto: true }); await w.connect(3); await w.walk(); await w.pass(49500); expect(text('suelo')).toMatch(/Cambia en \d+ segundos?4,0 km\/h10 %/); expect(w.orders().some(x => x === '03 64 00')).toBe(false); await w.pass(12000); expect(w.orders()).toContain('03 64 00'); });
   test('si cambias tú, el aviso te lo pide', async () => { const w = await open({ auto: false }); await w.connect(3); await w.walk(); await w.pass(49500); expect(text('suelo')).toMatch(/En \d+ segundos?, cambia a/); });
 });
+test('caminando no dice cómo te encuentras, que no lo sabe; al elegir ritmo en una ruta sí explica qué es cada uno', async () => {
+  const w = await open({ i: 1 }); await w.connect(4, { inc: 10, goalInc: 10 }); await w.walk(); await w.pass(1000); expect(screen.getByRole('heading', { name: 'Fuerte' })).toBeTruthy(); expect(document.body.textContent).not.toMatch(/frases|charlar/);
+  const z = await open(); await z.tap('Rutas'); await z.tap(/^O Cebreiro/); expect(text('ritmo')).toMatch(/frases completas/);
+});
 describe('Ajustar', () => {
   test('los mandos de velocidad y cuesta no están a la vista hasta que se piden', async () => { const w = await open(); await w.connect(3); await w.walk(); expect(button('Subir velocidad')).toBeNull(); await w.tap('Ajustar'); await w.tap('Subir velocidad'); await w.pass(2000); expect(w.orders()).toContain('02 5e 01'); await w.tap('Listo'); expect(button('Subir velocidad')).toBeNull(); });
   test('se cierran solos si no los usas, y al avisar de un cambio', async () => { const w = await open(); await w.connect(3); await w.walk(); await w.tap('Ajustar'); await w.pass(21000); expect(button('Subir velocidad')).toBeNull(); await w.tap('Ajustar'); await w.pass(19000); expect(button('Subir velocidad')).toBeTruthy(); await w.pass(14000); expect(button('Subir velocidad')).toBeNull(); });

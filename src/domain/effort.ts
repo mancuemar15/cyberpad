@@ -2,10 +2,10 @@
 import { clamp, LIMIT } from './limits.ts';
 
 export type Zone = 'easy' | 'mid' | 'hard';
-export const ZONES: Record<Zone, { name: string; talk: string }> = {
-  easy: { name: 'Suave', talk: 'Puedes charlar sin problema.' },
-  mid: { name: 'Medio', talk: 'Hablas con frases completas.' },
-  hard: { name: 'Fuerte', talk: 'Solo te salen frases cortas.' },
+export const ZONES: Record<Zone, { name: string }> = {
+  easy: { name: 'Suave' },
+  mid: { name: 'Medio' },
+  hard: { name: 'Fuerte' },
 };
 export const ZONE_NAMES = Object.keys(ZONES) as Zone[];
 
