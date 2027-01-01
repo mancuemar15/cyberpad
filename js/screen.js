@@ -3,7 +3,7 @@ import { $, clamp, dec, num, row } from './base.js';
 import { cp, fit } from './control.js';
 import { dayKey, dayKeys, dayOf } from './days.js';
 import { drawDay, status, still } from './header.js';
-import { build, buildDesk, buildRoute, climb, DESK, effort, goal, GRADES, kcalPlan, km, level, met, MINUTES, PACES, ROUTES, SESSIONS, shapeOf, SHAPES, summit, total, tough, WEEKS } from './plan.js';
+import { build, buildDesk, buildRoute, climb, DESK, EFFORT, effort, goal, GRADES, kcalPlan, km, level, met, MINUTES, PACES, ROUTES, SESSIONS, shapeOf, SHAPES, summit, total, tough, WEEKS } from './plan.js';
 import { drawOwn, ownRoutes } from './routes.js';
 import { drawLog } from './sessions.js';
 import { S } from './state.js';
@@ -17,14 +17,14 @@ export const auto = () => (S.run ? S.run.work.desk : S.page === 'desk') ? me.aut
 // Dibuja la pestaña actual. Cada una tiene una sola acción principal: Empezar.
 export function drawPage() {
   const desk = S.page === 'desk', route = S.page === 'route', plan = S.page === 'train' && !S.custom, hide = (id, x) => { $(id).hidden = x; };
-  work = S.run ? S.run.work : S.custom && S.page === 'train' ? S.custom : desk ? buildDesk(me.d, me.min, me.h, shapeOf(me.mix)) : route ? buildRoute(me.r, me.pace, me.off, ownRoutes()) : build(S.view, me.off, me.seed);
+  work = S.run ? S.run.work : S.custom && S.page === 'train' ? S.custom : desk ? buildDesk(me.d, me.min, me.h, shapeOf(me.mix)) : route ? buildRoute(me.r, me.pace, me.off, ownRoutes(), me.eff) : build(S.view, me.off, me.seed);
   hide('list', !!S.run || !route || S.routeOpen); hide('more', !!S.run || S.page !== 'more'); hide('session', !S.run && (S.page === 'more' || route && !S.routeOpen));
   document.body.classList.toggle('run', !!S.run && !S.run.over); document.body.classList.toggle('desk', desk); hide('tabs', !!S.run); fit(); hide('now', !S.run || !!S.run.over); hide('idle', !!S.run); hide('doing', !S.run || !!S.run.over); hide('rate', !S.run?.over); hide('fix', !S.run || !!S.run.over);
   hide('autobox', !(S.linked && cp) || !!S.run?.over); $('auto').textContent = `Cambios automáticos: ${auto() ? 'sí' : 'no'}`;
   $('autop').textContent = auto() ? desk || S.run?.work.desk ? `La cinta sube y baja la cuesta sola.${me.bip ? '' : ' Si quieres un aviso antes, activa el pitido en Ajustes.'}` : 'La cinta cambia sola de velocidad y cuesta en cada tramo.' : 'Los cambios los haces tú, aquí abajo o con el mando.';
   if (S.run) $('doing').append($('autobox')); else $('tgo').after($('autobox'));
   $('pnote').textContent = S.linked && cp ? 'Pausa detiene también la cinta.' : 'Pausa solo detiene el cronómetro. La cinta se para con el mando.';
-  hide('pick', !!S.run); hide('pace', !route || !work.real); hide('kind', !desk); hide('deskbox', !desk); hide('planbox', !plan); hide('week', desk || route); hide('peakline', desk || route);
+  hide('pick', !!S.run); hide('pace', !route || !work.real); hide('effbox', !route || !work.real || !!S.run); hide('kind', !desk); hide('deskbox', !desk); hide('planbox', !plan); hide('week', desk || route); hide('peakline', desk || route);
   document.querySelectorAll('#tabs button').forEach(b => { b.classList.toggle('on', b.dataset.m === S.page); b.setAttribute('aria-current', b.dataset.m === S.page ? 'page' : 'false'); });
   status();
 
@@ -35,6 +35,7 @@ export function drawPage() {
   $('tmeta').textContent = S.run ? '' : `${dec(total(work.t), 0)} min${desk ? ` a ${dec(work.t[1][1], 1)} km/h${work.about}` : `, ${level(work.t).toLowerCase()}`}${me.kg ? `, unas ${dec(kcalPlan(work.t, me.kg), 0)} kcal` : ''}`;
   $('warn').textContent = desk ? '' : tough(work.t) >= 65 && hard && Date.now() - hard.d < 40 * 36e5 ? 'Tu última sesión dura fue hace menos de dos días. Hoy te conviene más una suave.' : plan && S.view === me.i && today ? 'Hoy ya has entrenado. Esta puede esperar a mañana.' : '';
   chips('pace', PACES.map(x => x[0]), me.pace, j => { me.pace = j; });
+  $('effn').textContent = me.eff ? `${me.eff > 0 ? '+' : '−'}${dec(Math.abs(me.eff) / 2, 1)} MET` : 'Normal'; $('effdn').disabled = me.eff <= EFFORT[0]; $('effup').disabled = me.eff >= EFFORT[1]; $('efft').textContent = PACES[me.pace][3];
   chips('kind', DESK.map(x => x.s), me.d, j => { me.d = j; });
   chips('grade', GRADES.map(x => x.top ? `${x.n}, ${x.top} %` : x.n), me.h, j => { me.h = j; });
   chips('mins', MINUTES.map(x => `${x} min`), MINUTES.indexOf(me.min), j => { me.min = MINUTES[j]; });
@@ -58,7 +59,7 @@ export function drawPage() {
   const title = text => Object.assign(document.createElement('h3'), { textContent: text }), info = t => `${dec(total(t), 0)} min, ${level(t).toLowerCase()}`;
   $('plan').replaceChildren(...WEEKS.flatMap((name, w) => [title(name), ...SESSIONS.map((s, d) => { const i = w * 5 + d, t = build(i, me.off, me.seed).t; return item(s.n, i < me.i ? 'Hecha' : info(t), t, false, i === S.view && !S.custom, () => { S.custom = null; S.view = i; $('planbox').open = false; }); })]));
   const mine = ownRoutes();
-  $('routes').replaceChildren(...[...mine, ...ROUTES].flatMap(([name, all]) => [title(name), ...all.map(x => { const o = buildRoute(x.id, me.pace, me.off, mine), short = x.s || x.n.replace(/^.*?: /, ''); return item(short[0].toUpperCase() + short.slice(1), `${me.log.some(l => l.id === x.id && l.ok) ? 'Hecha. ' : ''}${info(o.t)}`, o.t, o.real, false, () => { me.r = x.id; S.routeOpen = true; keep(); }); })]));
+  $('routes').replaceChildren(...[...mine, ...ROUTES].flatMap(([name, all]) => [title(name), ...all.map(x => { const o = buildRoute(x.id, me.pace, me.off, mine, me.eff), short = x.s || x.n.replace(/^.*?: /, ''); return item(short[0].toUpperCase() + short.slice(1), `${me.log.some(l => l.id === x.id && l.ok) ? 'Hecha. ' : ''}${info(o.t)}`, o.t, o.real, false, () => { me.r = x.id; S.routeOpen = true; keep(); }); })]));
   $('snd').textContent = `Voz al entrenar: ${me.snd ? 'sí' : 'no'}`; $('bip').textContent = `Pitido al trabajar: ${me.bip ? 'sí' : 'no'}`;
 }
 export const bars = (t, slope) => t.map(x => { const i = document.createElement('i'); i.style.cssText = `flex:${x[0]} 0 0;height:${clamp(slope ? x[2] / (slope === true ? 14 : slope) * 100 : (met(x[1], x[2]) - 1.2) / 7.3 * 100, [slope ? 2 : 6, 100])}%`; return i; });
@@ -98,6 +99,7 @@ export function init() {
   $('tgo').onclick = () => begin();
   $('scrub').oninput = () => { if (film) stopPlay(); peek(Number($('scrub').value)); };
   $('play').onclick = () => { if (film) stopPlay(); else playAll(); };
+  for (const [id, x] of [['effdn', -1], ['effup', 1]]) $(id).onclick = () => { me.eff = clamp(me.eff + x, EFFORT); keep(); drawPage(); };
   $('remix').onclick = () => { me.mix = (me.mix + 1) % SHAPES.length; keep(); drawPage(); };
   $('reroute').onclick = () => { me.seed = Math.floor(Math.random() * 1e6); keep(); drawPage(); };
   $('back').onclick = () => { if (S.page === 'route') S.routeOpen = false; else { S.custom = null; S.view = me.i; } drawPage(); };

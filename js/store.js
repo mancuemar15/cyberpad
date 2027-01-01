@@ -4,7 +4,7 @@ import { $ } from './base.js';
 import { finish } from './bluetooth.js';
 import { addDay, dayKey, EMPTY, mark, markAll, out } from './days.js';
 import { isRoute } from './gpx.js';
-import { DESK, GRADES, MINUTES, PACES, SHAPES } from './plan.js';
+import { DESK, EFFORT, GRADES, MINUTES, PACES, SHAPES } from './plan.js';
 import { S } from './state.js';
 
 /*FIN*/
@@ -12,12 +12,12 @@ import { S } from './state.js';
 // localStorage tiene la copia de trabajo, para no depender de internet. Lo que llega de fuera (lo guardado, una copia pegada o la base
 // de datos) pasa siempre por clean().
 export const KEY = 'cyberpad.plan', BROKEN = `${KEY}.roto`;
-export const PREFS = { snd: true, d: 0, min: 30, h: 2, mix: 0, autod: true, bip: false, r: 'c1', pace: 1, auto: false };
+export const PREFS = { snd: true, d: 0, min: 30, h: 2, mix: 0, autod: true, bip: false, r: 'c1', pace: 1, eff: 0, auto: false };
 export const START = { i: 0, off: 0, seed: 7, kg: 0, ...PREFS };  // ajustes, con la hora de su último cambio en me.at
 export const int = (a, b) => x => Number.isInteger(x) && x >= a && x <= b, yes = x => typeof x === 'boolean', isText = x => typeof x === 'string';
 const VALID = {
   i: int(0, 19), off: int(-3, 2), seed: int(0, 1e9), kg: x => x === 0 || Number.isFinite(x) && x >= 35 && x <= 250,
-  snd: yes, d: int(0, DESK.length - 1), min: x => MINUTES.includes(x), h: int(0, GRADES.length - 1), mix: int(0, SHAPES.length - 1), autod: yes, bip: yes, r: isText, pace: int(0, PACES.length - 1), auto: yes,
+  snd: yes, d: int(0, DESK.length - 1), min: x => MINUTES.includes(x), h: int(0, GRADES.length - 1), mix: int(0, SHAPES.length - 1), autod: yes, bip: yes, r: isText, pace: int(0, PACES.length - 1), eff: int(...EFFORT), auto: yes,
 };
 export const isAmount = x => Number.isFinite(x) && x >= 0, isTime = x => Number.isInteger(x) && x >= 0 && x < 1e13;
 

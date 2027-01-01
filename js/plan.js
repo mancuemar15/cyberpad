@@ -100,15 +100,23 @@ export const ROUTES = [
     { id: 'r3', n: 'Reto: 4x4 en cuesta', t: up => times(4, () => [[4, 4.8, up(12)], [3, 3.5, 2]]), why: 'Cuatro bloques de 4 minutos muy fuertes con 3 suaves entre medias. Es de lo más intenso que hay aquí: hazla descansado y nunca dos días seguidos.' },
   ]],
 ];
-export const PACES = [['Paseo', 5], ['Firme', 6.2], ['Fuerte', 7.4]];
+// Ritmos de las rutas: nombre, MET que se buscan, tope en llano en km/h y cómo se nota al hablar. De dónde salen, en el README.
+export const PACES = [
+  ['Paseo', 4, 4, 'Puedes mantener una conversación normal.'],
+  ['Firme', 5, 4.8, 'Dices frases completas, pero no podrías cantar.'],
+  ['Fuerte', 6, 5.5, 'Solo te salen frases cortas.'],
+];
+export const EFFORT = [-2, 4];                             // ajuste personal, en pasos de medio MET
 
-// Velocidad para mantener el mismo esfuerzo: en la montaña también frenas cuando se empina.
-export const paceAt = (m, inc) => Math.round(clamp((m - 1) * 3.5 / (.1 + 1.8 * inc / 100) * 60 / 1000, [2, 5.5]) * 10) / 10;
+// Velocidad para mantener el mismo esfuerzo: en la montaña también frenas cuando se empina. En llano manda el tope: para gastar lo
+// mismo habría que ir demasiado deprisa.
+export const paceAt = ([, m, top], inc, extra = 0) => Math.round(clamp((m + extra / 2 - 1) * 3.5 / (.1 + 1.8 * inc / 100) * 60 / 1000, [2, top]) * 10) / 10;
+
 // mine: rutas propias, con la misma forma que ROUTES. exact: los tramos ya son los de verdad y no hace falta variarlos.
 export const routeOf = (id, mine = []) => [...mine, ...ROUTES].flatMap(g => g[1]).find(x => x.id === id) || ROUTES[0][1][0];
-export function buildRoute(id, pace, off, mine) {
+export function buildRoute(id, pace, off, mine, extra) {
   const o = routeOf(id, mine), real = !!o.k, up = x => clamp(x + off, LIMIT.inc);
-  const at = (d, inc) => { const k = paceAt(PACES[pace][1], inc); return [Math.max(.1, Math.round(d / k * 600) / 10), k, inc]; };
+  const at = (d, inc) => { const k = paceAt(PACES[pace], inc, extra); return [Math.max(.1, Math.round(d / k * 600) / 10), k, inc]; };
   const body = !real ? o.t(up) : o.exact ? o.k.map(x => at(...x)) : o.k.flatMap(([d, g], j) => {
     const w = d >= 1 ? [0, 1, -1, 0] : [1, -1], sign = j % 2 ? -1 : 1;
     return w.map(v => at(d / w.length, clamp(g + v * sign, LIMIT.inc)));
