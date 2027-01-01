@@ -9,7 +9,7 @@ export const DESK: readonly Desk[] = [
   { n: 'Revisar a fondo', s: 'Revisar', k: 2, m: 5, p: .7, why: 'Para diffs largos, depurar o decidir la arquitectura: menos cambios y cuestas más bajas, para no perder el hilo. Si te atascas, para la cinta y resuélvelo quieto.' },
   { n: 'Esperas y llamadas', s: 'Llamadas', k: 3.2, m: 3, p: .8, why: 'Para cuando el agente tiene trabajo para rato, o estás en una reunión. Si se te nota la respiración al hablar, baja la cuesta.' },
 ];
-export const MINUTES: readonly number[] = [20, 30, 45, 60];
+export const MINUTES: readonly number[] = [20, 30, 45, 60, 90, 120];
 
 // Cuesta máxima al trabajar, en %.
 export const GRADES: readonly { n: string; top: number; why: string }[] = [

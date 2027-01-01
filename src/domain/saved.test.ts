@@ -19,4 +19,5 @@ test('la copia lleva todo lo que hace falta y se puede volver a leer', () => {
   const a = me({ i: 6, kg: 70, log: [{ d: 1000, s: 60 }], days: { '2026-01-02': day({ s: 100 }) } }), c = clean(JSON.parse(pack(a)) as object, 'otrootro');
   expect([c.i, c.kg, c.log, c.by]).toEqual([6, 70, a.log, { esteeste: a.days }]); expect(pack(a)).toMatch(/^\{"cyberpad":1,/);
 });
+test('los minutos de trabajo elegidos antes siguen valiendo, y los nuevos se recuerdan', () => { for (const min of [20, 30, 45, 60, 90, 120]) expect(clean({ min }, 'esteeste').min).toBe(min); expect(clean({ min: 75 }, 'esteeste').min).toBeUndefined(); });
 test('los valores de fábrica están dentro de lo válido', () => { const c = clean(START, 'esteeste'); for (const f of Object.keys(START) as (keyof typeof START)[]) expect(c[f], f).toBe(START[f]); });

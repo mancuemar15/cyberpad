@@ -15,6 +15,10 @@ test('ninguna sesión, ruta ni modo de trabajo se sale de los límites de la cin
   }
   for (const d in DESK) for (const m of MINUTES) for (const g in GRADES) for (const s in SHAPES) { const w = buildDesk(Number(d), m, Number(g), Number(s)); inside(w.t, w.n); expect(total(w.t)).toBeCloseTo(m, 2); }
 });
+test('trabajando se puede caminar hasta dos horas, sin más velocidad ni más cuesta que en una', () => {
+  const top = (min: number) => { const { t } = buildDesk(0, min, 2, 1); return [Math.max(...t.map(x => x[1])), Math.max(...t.map(x => x[2]))]; };
+  expect(MINUTES).toEqual([20, 30, 45, 60, 90, 120]); for (const min of [90, 120]) { expect(total(buildDesk(0, min, 2, 1).t)).toBeCloseTo(min, 2); expect(top(min)).toEqual(top(60)); }
+});
 test('velocidades de cada ritmo según la cuesta', () => {
   const want: Record<number, number[]> = { 0: [4, 4.8, 5.5], 2: [4, 4.8, 5.5], 4: [3.7, 4.8, 5.5], 6: [3, 4, 5], 8: [2.6, 3.4, 4.3], 10: [2.2, 3, 3.7], 12: [2, 2.7, 3.3], 14: [2, 2.4, 3] };
   for (const inc in want) expect(PACES.map(p => paceAt(p, Number(inc))), `${inc} %`).toEqual(want[inc]);
