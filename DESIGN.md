@@ -27,12 +27,13 @@ Cada color tiene un trabajo. Ninguno decora.
 | `accent-text` | `#1B3BFF` | `#8EA2FF` | El acento cuando es texto o línea |
 | `stop` | `#C8102E` | `#D91E36` | **Solo Parar y peligro** |
 | `zone-easy` | `#00A48F` | igual | Esfuerzo suave, menos de 3,6 MET |
-| `zone-mid` | `#E8A700` | igual | Esfuerzo medio, hasta 5,7 MET |
-| `zone-hard` | `#EB4B23` | igual | Esfuerzo fuerte |
+| `zone-mid` | `#EDB100` | igual | Esfuerzo medio, hasta 5,7 MET |
+| `zone-hard` | `#EE5F12` | igual | Esfuerzo fuerte |
 
 - Las zonas son datos: nunca van en botones ni en adornos. Encima llevan siempre `zone-ink` (`#0C0E12`), en los dos modos.
+- En el perfil de una ruta, el color es el esfuerzo que pide cada cuesta andando a 4 km/h: hasta 2 %, de 3 a 8 % y más de 8 %.
 - El color nunca va solo: cada zona lleva su nombre, y en las gráficas, además, su altura.
-- Las tres zonas se distinguen con daltonismo (separación mínima de 12 en OKLab; el mínimo aceptable es 8).
+- Las tres zonas se distinguen con daltonismo (separación mínima de 13 en OKLab; el mínimo aceptable es 8).
 
 ## Letra
 
@@ -40,13 +41,15 @@ Cada color tiene un trabajo. Ninguno decora.
 
 | Papel | Tamaño | Peso | Ancho |
 |---|---|---|---|
-| `figure-xl` Velocidad al caminar | 7 a 12 rem, según la pantalla | 700 | 120 % |
+| `figure-xl` Velocidad al caminar | De lado a lado, según la pantalla | 700 | 120 % |
 | `figure-l` Cuesta y tiempo | 3 a 4 rem | 700 | 115 % |
 | `figure-m` Datos de una fila | 1,5 rem | 650 | 110 % |
-| `title` Título de pantalla | 2 rem | 700 | 115 % |
+| `title` Lo principal de la pantalla | 2,375 rem | 700 | 115 % |
+| `screen` Nombre de la pestaña | 1,5 rem | 700 | 115 % |
 | `heading` Sección | 1,25 rem | 650 | 110 % |
 | `body` Texto | 1,0625 rem | 400 | 100 % |
-| `small` Apoyo. Nada por debajo | 0,9375 rem | 450 | 100 % |
+| `small` Apoyo | 0,9375 rem | 450 | 100 % |
+| `mini` Solo los nombres de las pestañas | 0,8125 rem | 550 | 100 % |
 
 Siempre en `rem`, para que crezcan con el texto del sistema. Las cifras, de ancho fijo, para que no bailen.
 
