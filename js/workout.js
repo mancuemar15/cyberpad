@@ -92,7 +92,7 @@ export function init() {
     const r = b.dataset.r;
     if (r !== 'x') {
       if (half() && !S.run.work.real) me.off = clamp(me.off + Number(r), [-3, 2]);
-      me.log = [...me.log, { d: Date.now(), a: S.run.start, n: S.run.work.n, s: Math.round(S.run.sec), km: Math.round(S.run.km * 1000) / 1000, up: Math.round(S.run.up), steps: Math.round(S.run.steps), k: Math.round(S.run.kcal), r: Number(r), id: S.run.work.id, desk: !!S.run.work.desk, ok: half(), hard: !S.run.work.desk && half() && tough(S.run.work.t) >= 65, m: !!S.run.real, p: S.run.p }];
+      me.log = [...me.log, { d: Date.now(), a: S.run.start, n: S.run.work.n, s: Math.round(S.run.sec), km: Math.round(S.run.km * 1000) / 1000, up: Math.round(S.run.up), steps: Math.round(S.run.steps), k: Math.round(S.run.kcal), r: Number(r), id: S.run.work.id, desk: !!S.run.work.desk, ok: half(), hard: !S.run.work.desk && half() && tough(S.run.work.t) >= 65, m: !!S.run.real, by: me.dev, p: S.run.p }];
       mark('log', me.log.at(-1).d); if (S.run.loose) mark('days', `${me.dev}/${dayKey()}`);
       if (restDay()) me.i++;
       else if (swaps() || half() && !S.run.custom && !S.run.work.desk && !S.run.work.route && S.run.i === me.i) { me.i++; if (me.i >= 20) { me.i = 0; me.seed++; me.off = clamp(me.off + 1, [-3, 2]); } }
