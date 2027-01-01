@@ -3,6 +3,7 @@ import { soon } from './account.js';
 import { $ } from './base.js';
 import { finish } from './bluetooth.js';
 import { addDay, dayKey, EMPTY, mark, markAll, out } from './days.js';
+import { isRoute } from './gpx.js';
 import { DESK, GRADES, MINUTES, PACES, SHAPES } from './plan.js';
 import { S } from './state.js';
 
@@ -31,11 +32,12 @@ export const isDay = k => { if (!/^[12]\d{3}-\d\d-\d\d$/.test(k)) return false; 
 const cleanDays = o => Object.fromEntries(Object.entries(isObj(o) ? o : {}).filter(([k, x]) => isDay(k) && isObj(x))
   .map(([k, x]) => [k, Object.fromEntries(Object.keys(EMPTY).map(f => [f, Number.isFinite(x[f]) ? Math.max(0, x[f]) : 0]))]));
 export function clean(o, own) {                                   // own: aparato al que se apuntan los días si no dicen de cuál son
-  const c = { at: {}, by: {}, names: {}, log: [], belt: null };
+  const c = { at: {}, by: {}, names: {}, log: [], routes: {}, belt: null };
   for (const f in VALID) if (VALID[f](o[f])) c[f] = o[f];
   if (Array.isArray(o.log)) c.log = o.log.filter(x => isObj(x) && isTime(x.d) && isAmount(x.s)).map(x => Object.fromEntries(Object.entries(x).filter(([f, v]) => Object.hasOwn(SESSION, f) && SESSION[f](v)))).sort((a, b) => a.d - b.d);
   for (const [k, x] of Object.entries(isObj(o.by) ? o.by : { ...o.far, [isId(o.dev) ? o.dev : own]: o.days })) if (isId(k)) c.by[k] = cleanDays(x);
   for (const [k, x] of Object.entries(isObj(o.names) ? o.names : {})) if (isId(k) && isText(x)) c.names[k] = x.slice(0, 40);
+  for (const [k, x] of Object.entries(isObj(o.routes) ? o.routes : {})) if (isId(k) && isObj(x) && isTime(x.at) && (x.v === null || isRoute(x.v))) c.routes[k] = { at: x.at, v: x.v };   // v vacío: ruta quitada
   if (isObj(o.belt) && ['s', 'm', 'n', 'c', 'at'].every(f => Number.isFinite(o.belt[f]))) { const { s, m, n, c: kc, at } = o.belt; c.belt = { s, m, n, c: kc, at }; }
   const last = c.log.filter(x => x.ok && !x.desk).pop()?.d || 0;   // datos anteriores a me.at: manda quien entrenó el último
   const own1 = f => f in c && c[f] !== START[f];           // elegido a propósito, no el valor de fábrica
@@ -53,7 +55,7 @@ export function keep() {
   if (!S.mine) return;
   for (const f in START) if (me[f] !== was[f]) { was[f] = me[f]; me.at[f] = Math.max(Date.now(), me.at[f] + 1); soon(5000); }
   savedAt = Date.now();
-  try { localStorage.setItem(KEY, JSON.stringify({ ...me, run: S.run, out: { log: [...out.log], days: [...out.days] } })); trouble('save'); }
+  try { localStorage.setItem(KEY, JSON.stringify({ ...me, run: S.run, out: { log: [...out.log], days: [...out.days], routes: [...out.routes] } })); trouble('save'); }
   catch { trouble('save', 'No se han podido guardar los datos en este aparato. Cópialos en Ajustes antes de cerrar la página.'); }
 }
 

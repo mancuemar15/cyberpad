@@ -8,12 +8,12 @@ const one = { d: 1798712345678, a: 1798710000001, n: 'Base', s: 1800, km: 2.345,
 
 test('sin cuenta no se puede hacer nada', async () => {
   await assert.rejects(sync(null), /permission denied/);
-  for (const t of ['sesiones', 'dias', 'ajustes', 'aparatos']) await assert.rejects(as(null, `select * from cyberpad.${t}`), /permission denied/);
+  for (const t of ['sesiones', 'dias', 'ajustes', 'aparatos', 'rutas']) await assert.rejects(as(null, `select * from cyberpad.${t}`), /permission denied/);
 });
 test('cada usuario ve y escribe solo lo suyo, y nadie borra', async () => {
-  const a = await supabase(), b = await supabase(); await sync(a.id, { sesiones: [one], dias: { movil001: { '2026-12-30': { s: 1, km: 1, steps: 1, up: 1, k: 1 } } }, ajustes: { peso: { v: 75, at: 1 } }, aparatos: { movil001: 'iPhone' } });
-  const o = await sync(b.id); assert.deepEqual([o.sesiones, o.dias, o.ajustes, o.aparatos], [[], {}, {}, {}]);
-  for (const t of ['sesiones', 'dias', 'ajustes', 'aparatos']) { assert.equal((await as(b.id, `select * from cyberpad.${t} where usuario = $1`, [a.id])).length, 0); await assert.rejects(as(a.id, `delete from cyberpad.${t}`), /permission denied/); }
+  const a = await supabase(), b = await supabase(); await sync(a.id, { sesiones: [one], dias: { movil001: { '2026-12-30': { s: 1, km: 1, steps: 1, up: 1, k: 1 } } }, ajustes: { peso: { v: 75, at: 1 } }, aparatos: { movil001: 'iPhone' }, rutas: { ruta0001: { at: 1, v: { n: 'Mía' } } } });
+  const o = await sync(b.id); assert.deepEqual([o.sesiones, o.dias, o.ajustes, o.aparatos, o.rutas], [[], {}, {}, {}, {}]);
+  for (const t of ['sesiones', 'dias', 'ajustes', 'aparatos', 'rutas']) { assert.equal((await as(b.id, `select * from cyberpad.${t} where usuario = $1`, [a.id])).length, 0); await assert.rejects(as(a.id, `delete from cyberpad.${t}`), /permission denied/); }
   await assert.rejects(as(b.id, 'insert into cyberpad.sesiones (usuario, guardada, segundos) values ($1, now(), 1)', [a.id]), /row-level security/);
   await as(b.id, "update cyberpad.sesiones set nombre = 'x'"); assert.equal((await sync(a.id)).sesiones[0].n, 'Base');
 });

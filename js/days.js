@@ -14,10 +14,11 @@ export function addDay(x, sign = 1, key = dayKey()) {
 }
 
 // Pendiente de subir a la base de datos. since apunta lo que cambia mientras hay una subida en curso.
-export const out = { log: new Set(), days: new Set() }, since = { log: new Set(), days: new Set() };
+export const out = { log: new Set(), days: new Set(), routes: new Set() }, since = { log: new Set(), days: new Set(), routes: new Set() };
 export function mark(kind, id) { out[kind].add(id); since[kind].add(id); S.dirty = true; }
 export function markAll() {
   for (const x of me.log) mark('log', x.d);
+  for (const id in me.routes) mark('routes', id);
   for (const [id, days] of Object.entries({ ...me.far, [me.dev]: me.days })) for (const k in days) mark('days', `${id}/${k}`);
 }
 

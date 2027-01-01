@@ -103,13 +103,15 @@ export const ROUTES = [
 export const PACES = [['Paseo', 5], ['Firme', 6.2], ['Fuerte', 7.4]];
 
 // Velocidad para mantener el mismo esfuerzo: en la montaña también frenas cuando se empina.
-const paceAt = (m, inc) => Math.round(clamp((m - 1) * 3.5 / (.1 + 1.8 * inc / 100) * 60 / 1000, [2, 5.5]) * 10) / 10;
-const routeOf = id => ROUTES.flatMap(g => g[1]).find(x => x.id === id) || ROUTES[0][1][0];
-export function buildRoute(id, pace, off) {
-  const o = routeOf(id), real = !!o.k, up = x => clamp(x + off, LIMIT.inc);
-  const body = !real ? o.t(up) : o.k.flatMap(([d, g], j) => {
+export const paceAt = (m, inc) => Math.round(clamp((m - 1) * 3.5 / (.1 + 1.8 * inc / 100) * 60 / 1000, [2, 5.5]) * 10) / 10;
+// mine: rutas propias, con la misma forma que ROUTES. exact: los tramos ya son los de verdad y no hace falta variarlos.
+export const routeOf = (id, mine = []) => [...mine, ...ROUTES].flatMap(g => g[1]).find(x => x.id === id) || ROUTES[0][1][0];
+export function buildRoute(id, pace, off, mine) {
+  const o = routeOf(id, mine), real = !!o.k, up = x => clamp(x + off, LIMIT.inc);
+  const at = (d, inc) => { const k = paceAt(PACES[pace][1], inc); return [Math.max(.1, Math.round(d / k * 600) / 10), k, inc]; };
+  const body = !real ? o.t(up) : o.exact ? o.k.map(x => at(...x)) : o.k.flatMap(([d, g], j) => {
     const w = d >= 1 ? [0, 1, -1, 0] : [1, -1], sign = j % 2 ? -1 : 1;
-    return w.map(v => { const inc = clamp(g + v * sign, LIMIT.inc), k = paceAt(PACES[pace][1], inc); return [Math.round(d / w.length / k * 600) / 10, k, inc]; });
+    return w.map(v => at(d / w.length, clamp(g + v * sign, LIMIT.inc)));
   });
   return { n: o.n, why: o.why, route: true, real, id, t: [...WARM, ...body, ...COOL] };
 }
