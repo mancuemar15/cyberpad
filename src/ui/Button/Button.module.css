@@ -1,0 +1,12 @@
+.button, .round { border: var(--stroke) solid var(--control); background: var(--bg); color: var(--ink); cursor: pointer; transition: opacity var(--fast); }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--h-control); padding: var(--s1) var(--s5); border-radius: var(--r-control); font: var(--t-strong); }
+.button[data-pressed], .round[data-pressed] { opacity: .7; }
+.button[data-disabled], .round[data-disabled] { opacity: .4; cursor: default; }
+
+.line { white-space: nowrap; }
+.main { width: 100%; min-height: var(--h-main); border-color: var(--accent); background: var(--accent); color: var(--on-accent); font: var(--t-action); }
+.walk { flex: 1; min-height: var(--h-walk); padding-inline: var(--s2); border-color: transparent; background: var(--raised); white-space: nowrap; }
+.quiet { min-height: var(--touch); padding-inline: 0; border-color: transparent; background: none; color: var(--accent-text); text-align: start; }
+
+.round { display: grid; flex: none; place-items: center; width: var(--round); height: var(--round); padding: 0; border-radius: var(--r-full); }
+.small { width: var(--round-s); height: var(--round-s); }

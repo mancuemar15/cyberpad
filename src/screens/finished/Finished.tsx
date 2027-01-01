@@ -1,0 +1,23 @@
+import { clock, dec, num } from '../../domain/format.ts';
+import { resultOf } from '../../domain/progress.ts';
+import { legsOf } from '../../domain/week.ts';
+import { total } from '../../domain/workout.ts';
+import { discard, save } from '../../services/workout/session.ts';
+import type { Run } from '../../services/workout/state.ts';
+import { Button, Equal, Facts, Inline, Page, Section, Stack, Text, Title } from '../../ui/index.ts';
+import { useBelt, useMe } from '../hooks.ts';
+import { Chart } from '../session/session.tsx';
+
+export function Finished({ run }: { run: Run }) {
+  const moving = useBelt(s => s.linked && (s.live.kmh ?? 0) > 0), plan = useMe(({ i, off, seed }) => ({ i, off, seed })), kg = useMe(me => me.kg), legs = legsOf({ s: run.sec, p: run.p }), whole = run.sec >= total(run.work.t) * 54;
+  const facts: [string, string][] = [['duración', clock(Math.round(run.sec))], ['km', dec(run.km, 2)], ['pasos', run.counts ? num(run.steps) : '–'], ['m de subida', num(run.up)]]; if (kg) facts.push(['kcal', num(run.kcal)]);
+  return <Page title="Terminado"><Stack>
+    <Title hint={`${whole ? 'Sesión completa.' : 'Sesión acortada.'} ${resultOf(plan, run)}`}>{run.work.n}</Title>
+    {legs.length > 0 && <Chart legs={legs} label="Ritmo real" />}
+    <Facts wide id="resultado" items={facts} />
+    {moving && <Text><b>La cinta sigue en marcha: para cuando quieras.</b></Text>}
+    <div data-testid="valorar">{run.work.desk ? <Button kind="main" id="valorar-0" onPress={() => { save(0); }}>Guardar</Button>
+      : <Section title="¿Cómo ha ido?" hint="Con tu respuesta ajusto las próximas cuestas."><Equal><Button id="valorar-1" onPress={() => { save(1); }}>Fácil</Button><Button id="valorar-0" onPress={() => { save(0); }}>En su punto</Button><Button id="valorar--1" onPress={() => { save(-1); }}>Muy duro</Button></Equal></Section>}</div>
+    <Inline><Button kind="quiet" id="descartar" onPress={discard}>No guardar esta sesión</Button></Inline>
+  </Stack></Page>;
+}

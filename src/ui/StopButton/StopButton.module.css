@@ -1,0 +1,8 @@
+.stop { display: flex; flex: none; align-items: center; justify-content: center; gap: var(--s3); width: 100%; height: var(--h-stop); padding: 0 var(--s4); border: 0; border-radius: var(--r-panel); background: var(--stop); color: var(--on-stop); font: var(--t-stop); font-stretch: var(--wider); cursor: pointer; touch-action: none; user-select: none; }
+.stop[data-pressed] { opacity: .8; }
+.stop span { text-align: start; }
+.stop small { display: block; margin-top: var(--s1); font: var(--t-small); font-stretch: 100%; }
+.far { border: var(--s0) dashed currentcolor; background: var(--bg); color: var(--stop-text); }
+.side { height: var(--h-stop-side); font: var(--t-screen); font-stretch: var(--wider); }
+.side.far small { font: var(--t-mini); }
+@media (min-width: 900px) { .stop:not(.side) { font: var(--t-stop-wide); font-stretch: var(--wider); } }

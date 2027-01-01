@@ -31,5 +31,5 @@
   const service = { getCharacteristic: async id => id.startsWith('00002acd') ? data : id.startsWith('00002ad9') ? control : no() };
   const d = emitter(), gatt = d.gatt = { connected: false, connect: async () => { if (b.far) throw new Error('lejos'); gatt.connected = true; return gatt; }, disconnect: () => { gatt.connected = false; }, getPrimaryService: async id => id.startsWith('00001826') ? service : no() };
   d.name = 'URTM051'; b.cut = () => { gatt.connected = false; d.fire('gattserverdisconnected', {}); };
-  Object.defineProperty(navigator, 'bluetooth', { value: { requestDevice: async () => d, getDevices: async () => [] } });
+  Object.defineProperty(navigator, 'bluetooth', { configurable: true, value: { requestDevice: async () => d, getDevices: async () => [] } });
 })();

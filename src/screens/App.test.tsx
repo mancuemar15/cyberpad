@@ -1,0 +1,59 @@
+// La app entera con los servicios de verdad, la cinta simulada y un reloj que mueve la prueba. Solo se sustituye la cinta.
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { world } from '../services/testing.ts';
+import type { World } from '../services/testing.ts';
+
+const WORK = { n: 'Corta', why: '', t: [[1, 3, 0], [1, 4, 10], [1, 3, 1]] as const };
+type Screen = World & { tap: (name: RegExp | string) => Promise<void>; walk: () => Promise<void> };
+async function open(saved?: object): Promise<Screen> {
+  const w = await world(saved), { App } = await import('./App.tsx'); render(<App />);
+  const pass = (ms: number) => act(() => w.pass(ms));
+  return { ...w, pass, connect: (...x) => act(() => w.connect(...x)), tap: async name => { act(() => { fireEvent.click(screen.getByRole('button', { name })); }); await pass(100); }, walk: () => act(async () => { w.session.begin(WORK); await w.pass(600); }) };
+}
+const button = (name: RegExp | string) => screen.queryByRole('button', { name }), text = (id: string) => screen.queryByTestId(id)?.textContent ?? '';
+afterEach(() => { vi.useRealTimers(); });
+
+describe('Parar', () => {
+  test('sin cinta no estorba, y con cinta está en todas las pestañas, también con la banda quieta', async () => {
+    const w = await open(); expect(button(/^Parar/)).toBeNull(); await w.connect(0);
+    for (const tab of ['Hoy', 'Rutas', 'Trabajar', 'Datos', 'Ajustes']) { await w.tap(tab); expect(button('Parar'), tab).toBeTruthy(); }
+  });
+  test('en el entreno está en todos los momentos: andando, en pausa, parada, avisando y sin conexión', async () => {
+    const w = await open(); await w.walk(); expect(button(/^Parar/)).toBeTruthy(); await w.connect(3); expect(button('Parar')).toBeTruthy(); await w.pass(48500); expect(text('suelo')).toMatch(/Cambia|cambia/); expect(button('Parar')).toBeTruthy();
+    await w.tap('Pausa'); await w.pass(5000); expect(button('Parar')).toBeTruthy(); await w.tap('Seguir'); await w.pass(4000); expect(text('suelo')).toMatch(/Banda parada/); expect(button('Parar')).toBeTruthy();
+    w.sim.far = true; act(() => { w.sim.cut(); }); await w.pass(600); expect(button(/Parar.*No llega/)).toBeTruthy();
+  });
+  test('para la banda', async () => { const w = await open(); await w.connect(3); await w.walk(); await w.tap('Parar'); await w.pass(4000); expect(w.orders().at(-1)).toBe('08 01'); expect(w.sim.kmh).toBe(0); });
+});
+describe('caminando', () => {
+  test('enseña velocidad, cuesta, tiempo y pasos, y lo que viene después', async () => { const w = await open(); await w.connect(3, { n: 1200, s: 700, m: 600 }); await w.walk(); await w.pass(10000); expect(text('velocidad')).toBe('3,0km/h'); expect(text('cuesta')).toBe('0 %cuesta'); expect(text('tiempo')).toMatch(/^0:[45]\d/); expect(text('pasos')).toMatch(/^\d+pasos$/); expect(text('suelo')).toMatch(/Suave.*Después, 4,0 km\/h y 10 %/); });
+  test('sin cinta enseña lo que toca y no inventa los pasos', async () => { const w = await open(); await w.walk(); expect(text('velocidad')).toMatch(/^3,0/); expect(text('pasos')).toBe('–pasos'); });
+  test('avisa 10 segundos antes y dice a qué cambia', async () => { const w = await open({ auto: true }); await w.connect(3); await w.walk(); await w.pass(49500); expect(text('suelo')).toMatch(/Cambia en \d+ segundos?4,0 km\/h10 %/); expect(w.orders().some(x => x === '03 64 00')).toBe(false); await w.pass(12000); expect(w.orders()).toContain('03 64 00'); });
+  test('si cambias tú, el aviso te lo pide', async () => { const w = await open({ auto: false }); await w.connect(3); await w.walk(); await w.pass(49500); expect(text('suelo')).toMatch(/En \d+ segundos?, cambia a/); });
+});
+describe('Ajustar', () => {
+  test('los mandos de velocidad y cuesta no están a la vista hasta que se piden', async () => { const w = await open(); await w.connect(3); await w.walk(); expect(button('Subir velocidad')).toBeNull(); await w.tap('Ajustar'); await w.tap('Subir velocidad'); await w.pass(2000); expect(w.orders()).toContain('02 5e 01'); await w.tap('Listo'); expect(button('Subir velocidad')).toBeNull(); });
+  test('se cierran solos si no los usas, y al avisar de un cambio', async () => { const w = await open(); await w.connect(3); await w.walk(); await w.tap('Ajustar'); await w.pass(21000); expect(button('Subir velocidad')).toBeNull(); await w.tap('Ajustar'); await w.pass(19000); expect(button('Subir velocidad')).toBeTruthy(); await w.pass(14000); expect(button('Subir velocidad')).toBeNull(); });
+  test('desde ahí se quitan los cambios automáticos y se pasa de tramo', async () => { const w = await open({ auto: true }); await w.connect(3); await w.walk(); await w.tap('Ajustar'); await w.tap(/Cambios automáticos: sí/); expect(w.me().auto).toBe(false); await w.tap('Siguiente'); expect(w.run()?.el).toBeGreaterThanOrEqual(60); });
+});
+describe('si se pierde la conexión caminando', () => {
+  const cut = async () => { const w = await open(); await w.connect(3); await w.walk(); await w.pass(5000); w.sim.far = true; act(() => { w.sim.cut(); }); await w.pass(4000); return w; };
+  test('lo dice, no asume que ha parado y pide usar el mando', async () => { await cut(); const alert = screen.getByRole('alert'); expect(alert.textContent).toMatch(/Conexión perdida.*puede seguir en marcha.*mando/); expect(alert.textContent).toMatch(/Reconectando. Intento \d+ de 20/); expect(text('velocidad')).toMatch(/^3,0/); expect(screen.getByText(/Dato de hace \d+ s/)).toBeTruthy(); });
+  test('se puede seguir con el mando y volver a pausar o terminar', async () => { const w = await cut(); await w.tap('Usar el mando'); expect(screen.queryByRole('alert')).toBeNull(); expect(button('Pausa')).toBeTruthy(); });
+  test('fuera del entreno también avisa', async () => { const w = await open(); await w.connect(3); w.sim.far = true; act(() => { w.sim.cut(); }); await w.pass(300); expect(screen.getByRole('alert').textContent).toMatch(/puede seguir en marcha/); expect(button(/Parar.*Usa el mando/)).toBeTruthy(); expect(text('estado')).toBe('Conexión perdida'); });
+});
+describe('arrancar', () => {
+  test('pide dos toques, también en el entreno', async () => { const w = await open(); await w.connect(0); await w.walk(); await w.tap('Arrancar'); await w.pass(300); expect(w.orders()).toEqual(['00']); await w.tap('Toca otra vez'); await w.pass(3000); expect(w.orders()).toEqual(['00', '07']); });
+});
+describe('al terminar', () => {
+  test('se valora y queda en Datos', async () => { const w = await open({ kg: 70 }); await w.walk(); await w.tap('Pausa'); await w.tap('Terminar'); expect(screen.getByText(/¿Cómo ha ido\?/)).toBeTruthy(); await w.tap('En su punto'); expect(w.me().log).toHaveLength(1); await w.tap('Datos'); const rows = within(screen.getByTestId('sesiones')).getAllByRole('button'); expect(rows[0]?.textContent).toMatch(/Corta/); fireEvent.click(rows[0]!); expect(screen.getByRole('heading', { name: 'Corta' })).toBeTruthy(); });
+});
+describe('pantallas', () => {
+  test('Hoy: la sesión que toca, con una sola acción principal', async () => { await open({ i: 1 }); expect(screen.getByRole('heading', { name: 'Cuestas de fuerza' })).toBeTruthy(); expect(text('cual')).toMatch(/Semana 1, sesión 2 de 5/); expect(button('Empezar')).toBeTruthy(); });
+  test('Hoy: elegir otra sesión del plan y volver', async () => { const w = await open({ i: 1 }); await w.tap('Elegir otra sesión del plan'); act(() => { fireEvent.click(screen.getAllByRole('button', { name: /^Intervalos 3\+3/ })[0]!); }); expect(screen.getByRole('heading', { name: 'Intervalos 3+3' })).toBeTruthy(); await w.tap('Sesión de hoy'); expect(screen.getByRole('heading', { name: 'Cuestas de fuerza' })).toBeTruthy(); }, 10000);
+  test('Datos vacíos: dice qué habrá y cómo empezar', async () => { const w = await open(); await w.tap('Datos'); expect(screen.getByText(/Aún no hay nada que contar/)).toBeTruthy(); await w.tap('Ver la sesión de hoy'); expect(button('Empezar')).toBeTruthy(); });
+  test('Rutas: se abre por la primera etapa sin hacer, y se puede cambiar de etapa', async () => { const w = await open({ log: [{ d: 1, s: 60, ok: true, id: 'c1' }] }); await w.tap('Rutas'); await w.tap(/^O Cebreiro/); expect(screen.getByRole('heading', { name: /La Faba a Laguna de Castilla/ })).toBeTruthy(); act(() => { fireEvent.click(screen.getByRole('radio', { name: /^3/ })); }); expect(screen.getByRole('heading', { name: /Laguna de Castilla a O Cebreiro/ })).toBeTruthy(); });
+  test('Trabajar: la tarea y los minutos se recuerdan', async () => { const w = await open(); await w.tap('Trabajar'); act(() => { fireEvent.click(screen.getByRole('radio', { name: 'Revisar' })); fireEvent.click(screen.getByRole('radio', { name: '45' })); }); expect([w.me().d, w.me().min]).toEqual([1, 45]); });
+  test('Ajustes: un peso imposible no se guarda', async () => { const w = await open({ kg: 70 }); await w.tap('Ajustes'); const field = screen.getByLabelText(/Peso/); act(() => { fireEvent.change(field, { target: { value: '7' } }); fireEvent.blur(field); }); expect(w.me().kg).toBe(70); act(() => { fireEvent.change(field, { target: { value: '74,5' } }); fireEvent.blur(field); }); expect(w.me().kg).toBe(74.5); });
+});

@@ -1,0 +1,56 @@
+import { useMemo } from 'react';
+import { useStore } from 'zustand';
+import { dayOf } from '../../domain/days.ts';
+import { dayKey, dec, hours, num } from '../../domain/format.ts';
+import { build, LONG, SESSIONS, WEEKS } from '../../domain/plan.ts';
+import { sumWeek, weekOf } from '../../domain/week.ts';
+import { HARD, level, total, tough } from '../../domain/workout.ts';
+import { accounts } from '../../services/account/state.ts';
+import { go, nav } from '../../services/nav/state.ts';
+import { change } from '../../services/storage/save.ts';
+import { begin } from '../../services/workout/session.ts';
+import { Button, Facts, Fold, Inline, Page, Profile, Row, Rows, Section, Sides, Stack, Text, Title } from '../../ui/index.ts';
+import { ConnectButton, useStatus } from '../belt/belt.tsx';
+import { useDays, useMe, useNow } from '../hooks.ts';
+import { AutoSwitch, Chart, Forecast, Inside } from '../session/session.tsx';
+import { WeekChart } from '../session/Week.tsx';
+
+const place = (i: number) => `Semana ${Math.floor(i / 5) % 4 + 1}, sesión ${i % 5 + 1} de 5`;
+const dayAt = (ms: number) => dayKey(new Date(ms));
+
+function PlanList({ current }: { current: number }) {
+  const { off, seed, i: next } = useMe(({ off, seed, i }) => ({ off, seed, i }));
+  return <Fold title="Elegir otra sesión del plan" id="plan">
+    <Text soft>Semana tipo: tres días seguidos, descanso, dos días y descanso. No juntes las cuestas y los intervalos.</Text>
+    {WEEKS.map((name, w) => <Section key={name} title={name}><Rows>{SESSIONS.map((s, d) => {
+      const i = w * 5 + d, { t } = build(i, off, seed);
+      return <Row key={s.n} title={s.n} hint={i < next ? 'Hecha' : `${dec(total(t), 0)} min, ${level(t).toLowerCase()}`} current={i === current} onPress={() => { go('train', { view: i }); }}><Profile legs={t} mini /></Row>;
+    })}</Rows></Section>)}
+  </Fold>;
+}
+
+function Side() {
+  const days = useDays(), kg = useMe(me => me.kg), time = useNow(), now = dayOf(days, dayAt(time)), week = weekOf(days, new Date(time)), sum = sumWeek(week);
+  return <Stack gap="l">
+    <Section title="Hoy llevas"><Facts id="hoy" items={[['pasos', num(now.steps)], ['km', dec(now.km, 2)], ['min', dec(Math.floor(now.s / 60), 0)], ['kcal', kg || now.k ? num(now.k) : '–']]} />{!kg && <Text soft small>Pon tu peso en Ajustes para ver las calorías.</Text>}</Section>
+    <Section title="Esta semana" hint={sum.walked ? `${hours(sum.minutes)}${sum.steps ? ` y ${num(sum.steps)} pasos` : ''} en ${sum.walked === 1 ? 'un día' : `${sum.walked} días`}` : 'Aún no has caminado esta semana.'}><WeekChart week={week} /></Section>
+  </Stack>;
+}
+
+export function Today() {
+  const me = useMe(({ i, off, seed, log }) => ({ i, off, seed, log })), { view, custom } = useStore(nav), guest = useStore(accounts, s => !s.account), status = useStatus(), time = useNow();
+  const i = view ?? me.i, work = useMemo(() => custom ?? build(i, me.off, me.seed), [custom, i, me.off, me.seed]), own = !custom && i === me.i;
+  const today = me.log.some(x => x.ok && !x.desk && dayAt(x.d) === dayAt(time)), hard = me.log.findLast(x => x.hard), tired = tough(work.t) >= HARD && !!hard && time - hard.d < 40 * 36e5;
+  const advice = tired ? 'Tu última sesión dura fue hace menos de dos días. Hoy te conviene más una suave.' : own && today ? 'Hoy ya has entrenado. Esta puede esperar a mañana.' : '';
+  return <Page title="Hoy" status={status} action={<ConnectButton />} {...!own && { back: { label: 'Sesión de hoy', onPress: () => { go('train'); } } }}>
+    <Sides side={<Side />} main={<Stack>
+      <Title id="entreno" hint={<span data-testid="cual">{custom ? 'Entreno a medida' : place(i)}. {level(work.t)}.</span>}>{work.n}</Title>
+      <Chart legs={work.t} label="Perfil de la sesión" />
+      <Forecast legs={work.t} />
+      {advice && <Text id="consejo"><b>{advice}</b></Text>}
+      <Button kind="main" id="empezar" onPress={() => { begin(work, { i, custom: !!custom }); }}>Empezar</Button>
+      {guest && <Inline><Text soft small id="invitado">Solo se guarda en este aparato.</Text><Button kind="quiet" onPress={() => { go('more'); }}>Entrar</Button></Inline>}
+      <div><AutoSwitch desk={false} /><Inside work={work} {...!custom && i % 5 === LONG && { onReroute: () => { change({ seed: Math.floor(Math.random() * 1e6) }); } }} /><PlanList current={custom ? -1 : i} /></div>
+    </Stack>} />
+  </Page>;
+}

@@ -1,0 +1,124 @@
+/* Único sitio con valores. Cada nombre dice para qué sirve, no cómo es: DESIGN.md. Lo demás usa var(--…) y Stylelint lo exige. */
+:root {
+  color-scheme: light dark;
+
+  /* Base neutra */
+  --bg: light-dark(#ffffff, #0b0f0d);
+  --raised: light-dark(#f0f5f1, #16201a);
+  --ink: light-dark(#0c0e12, #f5f6f8);
+  --soft: light-dark(#565b66, #a7adba);
+  --line: light-dark(#d6dfd8, #26332b);
+  --control: light-dark(#7c828f, #6f7685);
+
+  /* Acento: la acción principal y lo elegido */
+  --accent: light-dark(#12613c, #4fb67f);
+  --on-accent: light-dark(#ffffff, #0b0f0d);
+  --accent-text: light-dark(#12613c, #7fd6a5);
+
+  /* Solo Parar y peligro */
+  --stop: light-dark(#c8102e, #d91e36);
+  --on-stop: #ffffff;
+  --stop-text: light-dark(#c8102e, #ff6b7a);
+
+  /* Zonas de esfuerzo: solo datos */
+  --zone-easy: light-dark(#86c29c, #2c6b4a);
+  --zone-mid: light-dark(#2e9b63, #4fb67f);
+  --zone-hard: light-dark(#0f5a38, #a8ebc4);
+  --tint: 15%;
+
+  /* Letra. El ancho hace de segunda voz: cifras y títulos, expandidos */
+  --family: Archivo, "Archivo de reserva", system-ui, sans-serif;
+  --t-title: 700 2.375rem/1.08 var(--family);
+  --t-screen: 700 1.5rem/1.15 var(--family);
+  --t-heading: 650 1.25rem/1.25 var(--family);
+  --t-body: 400 1.0625rem/1.5 var(--family);
+  --t-strong: 600 1.0625rem/1.3 var(--family);
+  --t-small: 450 .9375rem/1.4 var(--family);
+  --t-mini: 550 .8125rem/1.2 var(--family);
+  --t-action: 600 1.1875rem/1.2 var(--family);
+  --t-stop: 700 1.75rem/1 var(--family);
+  --t-stop-wide: 700 2.25rem/1 var(--family);
+  --t-code: 400 .9375rem/1.6 ui-monospace, Menlo, Consolas, monospace;
+  --f-s: 650 1.375rem/1.15 var(--family);
+  --f-m: 700 2rem/1.1 var(--family);
+  --f-l: 700 3.25rem/1 var(--family);
+  --wide: 110%;
+  --wider: 116%;
+  --widest: 120%;
+  --tight: -.02em;
+  --tighter: -.035em;
+  --tightest: -.055em;
+
+  /* Espacio, en escala de 4 */
+  --s0: 2px;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --edge: 20px;
+
+  /* Forma */
+  --r-mark: 4px;
+  --r-inner: 11px;
+  --r-control: 14px;
+  --r-panel: 22px;
+  --r-full: 999px;
+  --hair: 1px;
+  --stroke: 1.5px;
+  --thick: 3px;
+
+  /* Tamaños, en rem si llevan letra dentro, para que crezcan con ella. Nada que se pulse baja de --touch, 44 px */
+  --touch: 2.75rem;
+  --h-control: 3rem;
+  --h-row: 3.75rem;
+  --h-main: 3.75rem;
+  --h-walk: 3.75rem;
+  --h-stop: 5.5rem;
+  --h-stop-side: 4.5rem;
+  --round: 72px;
+  --round-s: 48px;
+  --icon: 24px;
+  --icon-l: 28px;
+  --dot: 10px;
+  --bar: 8px;
+  --h-chart: 148px;
+  --h-columns: 190px;
+  --h-ridge: 96px;
+  --h-ridge-l: 150px;
+  --h-map: 230px;
+  --mini-w: 76px;
+  --mini-h: 40px;
+  --col: 30px;
+  --top: 4.5rem;
+  --side: 216px;
+  --page: 1240px;
+  --text: 62ch;
+  --field-s: 5.5rem;
+
+  /* Entreno: alto del suelo según la pantalla, y sitio de los nombres de las cifras */
+  --ground-l: 11.125rem;
+  --ground-m: 8.875rem;
+  --ground-s: 7.375rem;
+  --ground-pad: 1.25rem;
+  --names: 4.875rem;
+  --dock-w: 380px;
+  --h-stop-wide: 8.25rem;
+  --h-stop-low: 5rem;
+  --h-walk-low: 3.25rem;
+
+  /* Movimiento. Solo el suelo se toma su tiempo */
+  --fast: .16s;
+  --tilt: .9s;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+
+@media (min-width: 900px) {
+  :root { --edge: 48px; --h-chart: 220px; --h-map: 320px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --fast: 0s; --tilt: 0s; }
+}

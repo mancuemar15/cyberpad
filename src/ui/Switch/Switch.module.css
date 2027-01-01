@@ -1,0 +1,9 @@
+.row { display: flex; align-items: center; gap: var(--s4); min-height: var(--h-row); padding: var(--s3) 0; cursor: pointer; }
+.text { flex: 1; }
+.text b { font-weight: 600; }
+.text small { display: block; color: var(--soft); font: var(--t-small); }
+.track { position: relative; flex: none; width: calc(var(--s7) + var(--s1)); height: var(--s6); border-radius: var(--r-full); background: var(--control); }
+.track::after { content: ""; position: absolute; inset: var(--thick) auto var(--thick) var(--thick); aspect-ratio: 1; border-radius: var(--r-full); background: var(--bg); transition: translate var(--fast); }
+.row[data-selected] .track { background: var(--accent); }
+.row[data-selected] .track::after { translate: calc(var(--s4) + var(--s1)) 0; }
+.row[data-focus-visible] .track { outline: var(--thick) solid var(--accent-text); outline-offset: var(--s0); }

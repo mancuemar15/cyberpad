@@ -1,5 +1,5 @@
 // Rutas desde un archivo GPX, como los de Wikiloc: del recorrido con su altitud a etapas para la cinta.
-import { dec } from './format.ts';
+import { dec, num } from './format.ts';
 import { clamp, LIMIT } from './limits.ts';
 import type { Group, Slope } from './routes.ts';
 import { FIRM, paceAt } from './routes.ts';
@@ -129,7 +129,7 @@ export function stages(r: Route): { from: number; to: number; k: Slope[] }[] {
 export function asGroup(id: string, r: Route): Group {
   const all = stages(r), many = all.length > 1, steep = r.k.some(x => x[1] > LIMIT.inc[1]);
   const why = `El desnivel es el de tu archivo.${!hasDown(r) ? '' : r.skip ? ' Las bajadas están quitadas.' : ' Las bajadas van en llano, porque la cinta no baja.'}${steep ? ` Lo que pasa del ${LIMIT.inc[1]} % se queda en ${LIMIT.inc[1]} %.` : ''}`;
-  return { id, name: r.n, about: `Entre ${dec(Math.min(...r.alt), 0)} y ${dec(Math.max(...r.alt), 0)} m de altitud`, stages: all.map((s, i) => ({
+  return { id, name: r.n, about: `Entre ${num(Math.min(...r.alt))} y ${num(Math.max(...r.alt))}\u00a0m de altitud`, stages: all.map((s, i) => ({
     id: `${id}-${r.skip ? 's' : ''}${i + 1}`, own: id, from: s.from, to: s.to, k: s.k, exact: true, n: many ? `${r.n}: etapa ${i + 1} de ${all.length}` : r.n,
     title: many ? `Del km ${dec(s.from, 1)} al ${dec(s.to, 1)}` : 'Ruta entera', why,
   })) };

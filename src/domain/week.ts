@@ -33,5 +33,5 @@ const PEAKS = [['la Giralda', 104], ['la Torre Eiffel', 330], ['el Burj Khalifa'
 export function summit(m: number) {
   if (m < 1) return '';
   const next = PEAKS.find(x => x[1] > m), done = PEAKS.filter(x => x[1] <= m).pop(), n = (x: number) => Math.round(x).toLocaleString('es-ES', { useGrouping: 'always' });
-  return `En total has subido ${n(m)} m.${done ? ` Ya has pasado ${done[0]}.` : ''}${next ? ` Te faltan ${n(next[1] - m)} m para ${next[0]} (${n(next[1])} m).` : ' Más que el Everest desde el nivel del mar.'}`;
+  return `En total has subido ${n(m)} m.${done ? ` Ya has pasado ${done[0]}.` : ''}${next ? ` Te faltan ${n(next[1] - m)} m para ${next[0]} (${n(next[1])}\u00a0m).` : ' Más que el Everest desde el nivel del mar.'}`;
 }

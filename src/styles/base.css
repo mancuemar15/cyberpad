@@ -1,0 +1,18 @@
+@import url("./tokens.css");
+
+@font-face { font-family: Archivo; src: url("/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+/* Mientras carga, una letra del sistema con casi las mismas medidas, para que el texto no salte. */
+@font-face { font-family: "Archivo de reserva"; src: local("Arial"), local("Roboto"); size-adjust: 102%; ascent-override: 88%; descent-override: 21%; line-gap-override: 0%; }
+
+*, ::before, ::after { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--t-body); font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, p, dl, dd, ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+a { color: inherit; }
+:focus-visible { outline: var(--thick) solid var(--accent-text); outline-offset: var(--s0); }
+
+[data-zone="easy"] { --zone: var(--zone-easy); }
+[data-zone="mid"] { --zone: var(--zone-mid); }
+[data-zone="hard"] { --zone: var(--zone-hard); }

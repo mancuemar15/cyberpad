@@ -13,7 +13,7 @@ const oneFile = (): Plugin => ({
     for (const [name, file] of Object.entries(bundle)) {
       const at = name.replace(/[.]/g, '\\.');
       if (file.type === 'chunk') inline(new RegExp(`<script type="module"[^>]*src="[^"]*${at}"></script>`), `<script type="module">\n${file.code.replaceAll('</script', '<\\/script').trim()}\n</script>`);
-      else if (name.endsWith('.css')) inline(new RegExp(`<link rel="stylesheet"[^>]*href="[^"]*${at}">`), `<style>\n${String(file.source).trim()}\n</style>`);
+      else if (name.endsWith('.css')) inline(new RegExp(`<link rel="stylesheet"[^>]*href="[^"]*${at}">`), `<style>\n${String(file.source).replaceAll('url(../', 'url(./').trim()}\n</style>`);
       else continue;
       delete bundle[name];
     }

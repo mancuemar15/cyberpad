@@ -1,0 +1,3 @@
+.icon { flex: none; width: var(--icon); height: var(--icon); stroke-width: 2; }
+.l { width: var(--icon-l); height: var(--icon-l); stroke-width: 3; }
+.filled { fill: currentcolor; }

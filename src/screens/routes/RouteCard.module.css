@@ -1,0 +1,2 @@
+.name { display: block; font: var(--t-heading); font-stretch: var(--wide); letter-spacing: var(--tight); overflow-wrap: anywhere; }
+.about { display: block; margin-bottom: var(--s3); color: var(--soft); }

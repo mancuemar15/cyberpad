@@ -1,0 +1,8 @@
+/* No encoge nunca: las cifras ocupan lo que sobre. */
+.dock { position: relative; display: grid; flex: none; gap: var(--s3); padding: var(--s3) var(--edge) max(var(--s4), env(safe-area-inset-bottom)); background: var(--bg); }
+.row { display: flex; gap: var(--s3); }
+.side { display: grid; gap: var(--s5); }
+/* Por encima, para no mover nada. */
+.note { position: absolute; inset: auto 0 100%; }
+@media (max-height: 700px) { .dock { --h-walk: var(--h-walk-low); --h-stop: var(--h-stop-low); gap: var(--s2); } }
+@media (min-width: 900px) { .dock { --h-stop: var(--h-stop-wide); --edge: var(--s6); align-content: end; gap: var(--s5); width: var(--dock-w); padding-block: var(--s5) var(--s6); border-left: var(--hair) solid var(--line); } }
