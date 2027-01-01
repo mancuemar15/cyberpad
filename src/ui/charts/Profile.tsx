@@ -10,12 +10,11 @@ import styles from './Profile.module.css';
 const tall = ([, kmh, inc]: Leg) => clamp((met(kmh, inc) - 1.6) / 6.2 * 100, [8, 100]);
 const size = (x: Leg) => ({ '--w': x[0], '--h': `${tall(x).toFixed(1)}%` } as const);
 
-// Un entreno de un vistazo: el ancho es el tiempo; la altura y el color, el esfuerzo. at: minuto que se señala. picked: tramo elegido; los demás se
-// apagan. Sin label es decorativo.
-export function Profile({ legs, label, at, picked = null, mini = false }: { legs: readonly Leg[]; label?: string; at?: number; picked?: number | null; mini?: boolean }) {
+// Un entreno de un vistazo: el ancho es el tiempo; la altura y el color, el esfuerzo. picked: tramo elegido; los demás se apagan.
+// Sin label es decorativo.
+export function Profile({ legs, label, picked = null, mini = false }: { legs: readonly Leg[]; label?: string; picked?: number | null; mini?: boolean }) {
   return <div className={join(styles.profile, mini && styles.mini, picked !== null && styles.picking)} {...label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true }}>
     {legs.map((x, i) => <i key={i} data-i={i} data-picked={i === picked || undefined} data-zone={zoneOf(x[1], x[2])} style={vars(size(x))} />)}
-    {at !== undefined && <span className={styles.mark} style={vars({ '--at': `${(at / total(legs) * 100).toFixed(2)}%` })} />}
   </div>;
 }
 

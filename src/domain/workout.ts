@@ -24,16 +24,6 @@ export const tough = (t: readonly Leg[]) => sum(t, x => x[0] * Math.max(0, met(x
 export const level = (t: readonly Leg[]) => { const d = tough(t); return d < 25 ? 'Suave' : d < 65 ? 'Media' : d < 140 ? 'Exigente' : 'Muy exigente'; };
 export const HARD = 65;                                    // a partir de aquí conviene descansar al día siguiente
 
-export function legAt(t: readonly Leg[], minute: number): Leg {
-  for (const x of t) { if (minute < x[0]) return x; minute -= x[0]; }
-  return t[t.length - 1] ?? [0, LIMIT.kmh[0], 0];
-}
-export function upTo(t: readonly Leg[], minute: number): Leg[] {
-  const o: Leg[] = [];
-  for (const x of t) { if (minute <= 0) break; o.push([Math.min(x[0], minute), x[1], x[2]]); minute -= x[0]; }
-  return o;
-}
-
 // Código pegado: {"n":"Nombre","t":[[minutos, km/h, % cuesta], ...]}
 export function parse(text: string): Workout {
   let o: { n?: unknown; why?: unknown; t?: unknown };

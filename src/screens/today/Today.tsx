@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useStore } from 'zustand';
 import { dayOf } from '../../domain/days.ts';
 import { dayKey, dec, hours, num } from '../../domain/format.ts';
-import { GOAL, sayGoal } from '../../domain/goal.ts';
+import { GOAL } from '../../domain/goal.ts';
 import { build, LONG, SESSIONS, WEEKS } from '../../domain/plan.ts';
 import type { Plan } from '../../domain/progress.ts';
 import { outdoors } from '../../domain/progress.ts';
@@ -14,7 +14,7 @@ import { change } from '../../services/storage/save.ts';
 import { begin } from '../../services/workout/session.ts';
 import { Button, Facts, Fold, Inline, Meter, Page, Profile, Row, Rows, Section, Sides, Stack, Text, Title } from '../../ui/index.ts';
 import { ConnectButton, useStatus } from '../belt/belt.tsx';
-import { useDays, useFlash, useMe, useNow } from '../hooks.ts';
+import { useDays, useFlash, useGoal, useMe, useNow } from '../hooks.ts';
 import { AutoSwitch, Chart, Forecast, Inside } from '../session/session.tsx';
 import { WeekChart } from '../session/Week.tsx';
 
@@ -39,9 +39,9 @@ function sayWeek({ walked, minutes, steps, reached }: ReturnType<typeof sumWeek>
 
 // El objetivo es de cada día: va justo debajo de Empezar, para verlo sin buscarlo.
 function Steps() {
-  const days = useDays(), kg = useMe(me => me.kg), now = dayOf(days, dayAt(useNow()));
+  const days = useDays(), kg = useMe(me => me.kg), now = dayOf(days, dayAt(useNow())), goal = useGoal();
   return <Section title="Hoy llevas"><Stack>
-    <Meter id="objetivo" label="Pasos de hoy" value={now.steps} max={GOAL} figure={num(now.steps)} unit={`de ${num(GOAL)} pasos`}>{sayGoal(now.steps, days.log)}</Meter>
+    <Meter id="objetivo" label="Pasos de hoy" value={now.steps} max={GOAL} figure={num(now.steps)} unit={`de ${num(GOAL)} pasos`}>{goal}</Meter>
     <Facts id="hoy" items={[['km', dec(now.km, 2)], ['min', dec(Math.floor(now.s / 60), 0)], ['kcal', kg || now.k ? num(now.k) : '–']]} />
     {!kg && <Text soft small>Pon tu peso en Ajustes para ver las calorías.</Text>}
   </Stack></Section>;

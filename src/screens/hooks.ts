@@ -5,6 +5,10 @@ import { useShallow } from 'zustand/react/shallow';
 import { ownGroups } from '../domain/own.ts';
 import type { Me } from '../domain/saved.ts';
 import type { AllDays } from '../domain/days.ts';
+import { dayOf } from '../domain/days.ts';
+import { DESK } from '../domain/desk.ts';
+import { dayKey } from '../domain/format.ts';
+import { sayGoal } from '../domain/goal.ts';
 import type { BeltState } from '../services/belt/state.ts';
 import { belt, isMoving } from '../services/belt/state.ts';
 import { storage } from '../services/storage/state.ts';
@@ -15,6 +19,11 @@ export const useDays = (): AllDays & Pick<Me, 'log'> => useMe(me => ({ days: me.
 // La hora, que avanza de minuto en minuto. Dibujar no puede mirar el reloj por su cuenta.
 export const useNow = () => useBelt(s => Math.floor(s.now / 6e4) * 6e4);
 export const useMoving = () => useBelt(s => isMoving(s, s.now));
+// Lo que falta para el objetivo de hoy, a la velocidad de la banda o, si está quieta, a la de la tarea elegida en Trabajar.
+export function useGoal() {
+  const days = useDays(), { steps } = dayOf(days, dayKey(new Date(useNow()))), chosen = useMe(me => DESK[me.d]?.k ?? 0), moving = useMoving(), live = useBelt(s => s.live.kmh ?? 0);
+  return sayGoal(steps, days.log, moving ? live : chosen);
+}
 export function useOwnGroups() { const routes = useMe(me => me.routes); return useMemo(() => ownGroups(routes), [routes]); }
 
 const WIDE = '(min-width: 900px)';                         // el mismo corte que en las hojas de estilo
