@@ -12,7 +12,7 @@ Es un proyecto personal. No tiene relación con UREVO.
 - **Hacer subidas reales.** O Cebreiro, Alpe d'Huez y Lagos de Covadonga por etapas, con su pendiente medida, además de tres retos.
 - **Caminar trabajando.** Ritmos lentos para programar con IA, revisar código o estar en una llamada, a velocidad fija, con cuestas que suben y bajan y sin voz.
 - **Ver lo que cuenta.** Velocidad, distancia, subida acumulada, pasos y calorías estimadas.
-- **Seguir en otro aparato.** El plan, el historial y el peso se comparten entre el móvil y el ordenador, si quieres.
+- **Tener tus datos en cualquier aparato.** Entras con correo y contraseña y todo está en tu base de datos.
 
 ## Estado
 
@@ -22,7 +22,7 @@ Es un proyecto personal. No tiene relación con UREVO.
 | Plan, rutas, modo trabajar y vista previa | Hecho |
 | Controlar la cinta: parar, pausar, arrancar, velocidad e inclinación | Hecho y funcionando con la cinta real |
 | Cambios automáticos en entrenos y rutas | Hecho. Probado con una cinta simulada, pendiente de una sesión real completa |
-| Compartir datos entre aparatos | Hecho. Probado con un GitHub simulado, pendiente de usarse con uno real |
+| Cuenta y base de datos | Hecho. Probado con un Postgres real y una API de Supabase simulada, pendiente del proyecto de verdad |
 
 ## Cómo se usa
 
@@ -48,19 +48,15 @@ También funciona sin conectar: el cronómetro y los avisos van igual, y la dist
 
 La web funciona en una sola pestaña a la vez. Si la abres en otra, esa espera a que cierres la primera o a que pulses **Usarla aquí**.
 
-### Usarla en varios aparatos
+### Tu cuenta
 
-Los datos se comparten a través de un repositorio privado de tu cuenta de GitHub. En **Ajustes, Varios aparatos** están los enlaces:
+En **Ajustes, Tu cuenta** se entra con correo y contraseña. Desde ese momento todo se guarda en la base de datos: sesiones, totales por día, plan, peso y preferencias. Al entrar en otro aparato aparece todo.
 
-1. [Crea un repositorio privado](https://github.com/new?name=cyberpad-datos&visibility=private) llamado `cyberpad-datos`. Solo una vez. No uses el de la web, que es público.
-2. [Crea una clave](https://github.com/settings/personal-access-tokens/new?name=CyberPad&expires_in=366&contents=write) por aparato. En **Repository access**, elige **Only select repositories** y marca solo `cyberpad-datos`. En **Permissions**, **Contents** tiene que estar en **Read and write**.
-3. Pega la clave en Ajustes y pulsa **Unir este aparato**.
+Se sube al abrir la web, al volver a ella, al conectar y desconectar la cinta, al terminar una sesión, unos segundos después de cambiar un ajuste y cada 10 minutos mientras caminas. En el aparato queda una copia de trabajo: sin internet se puede seguir caminando y se sube después.
 
-Se sincroniza al abrir la web, al volver a ella, al conectar y desconectar la cinta, al terminar una sesión y cada 10 minutos mientras caminas. Sin internet todo sigue igual y se pone al día después.
-
-- **Se comparte:** plan, dureza, peso, historial, totales por día y por dónde iban los contadores de la cinta.
-- **No se comparte:** voz, pitido, cambios automáticos, últimas opciones elegidas y la sesión en marcha.
-- **La clave caduca al año.** La web avisa cuando GitHub deja de aceptarla.
+- **La sesión en marcha** no pasa a otro aparato hasta que se termina y se valora.
+- **Salir** borra la copia del aparato, pero solo si ya está todo subido.
+- **Sin entrar** la web funciona igual y los datos se quedan en ese aparato.
 
 ### Tus sesiones
 
@@ -77,7 +73,7 @@ Caminar conectado sin pulsar **Empezar** solo suma al total del día.
 | **Hoy** | La sesión que toca. Dentro, la vista previa, el resto del plan, tus sesiones una a una y los totales por día |
 | **Rutas** | Subidas reales por etapas y retos |
 | **Trabajar** | Tarea, recorrido de cuestas, cuesta máxima y duración |
-| **Ajustes** | Peso, avisos, pegar un entreno, varios aparatos, copia de los datos, ficha de la cinta y demo |
+| **Ajustes** | Peso, avisos, cuenta, pegar un entreno, copia de los datos, ficha de la cinta y demo |
 
 ## Cómo decide los entrenos
 
@@ -107,7 +103,7 @@ Para pedírselo a una IA:
 
 ## Cómo está hecho
 
-Todo está en `index.html`: sin dependencias, sin compilación y sin servidor. `.nojekyll` evita que GitHub Pages lo procese.
+La web es un solo archivo, `index.html`: sin dependencias ni compilación. La base de datos está en `supabase/migrations`. `.nojekyll` evita que GitHub Pages procese nada.
 
 El código va por bloques, señalados con comentarios:
 
@@ -122,7 +118,7 @@ El código va por bloques, señalados con comentarios:
 | Entrenos, entre `/*PLAN*/` y `/*FIN*/` | Lógica pura, sin tocar la página: sesiones, rutas, MET, calorías y `parse()` |
 | Guardar en este aparato | `clean()` valida todo lo que llega de fuera, `keep()` guarda y un turno evita que haya dos pestañas a la vez |
 | Sesiones guardadas | Lista, detalle y exportación a CSV |
-| Compartir entre aparatos | `pack()` prepara el archivo, `merge()` junta dos versiones y `sync()` habla con GitHub |
+| Cuenta y base de datos | `ticket()` mantiene la sesión abierta, `sync()` sube lo nuevo y baja lo que falta, y `merge()` lo junta con lo de aquí |
 | Resto | `card2()` dibuja la pestaña actual y `tick()` lleva la sesión en marcha |
 
 ### Cambios habituales
@@ -140,14 +136,25 @@ El código va por bloques, señalados con comentarios:
 - Ninguna orden se manda fuera de `order()`. Las reglas de seguridad de más abajo dependen de ello.
 - Los ajustes viven en `localStorage`, en la clave `cyberpad.plan`. Si cambias su forma, conserva los datos ya guardados.
 - Todo dato que se lea de fuera pasa por `clean()`. Un campo nuevo que no esté en `VALID`, o en `SESSION` si es de una sesión, se pierde al recargar.
-- `merge()` tiene que dar lo mismo en cualquier orden y al repetirse, y `pack()` el mismo texto con los mismos datos. Si no, los aparatos se subirían cambios sin parar.
-- Lo que aún se puede descartar no se sube: los totales por día solo crecen, y lo subido no se puede restar.
-- La clave de GitHub va aparte, en `cyberpad.github`, y no entra ni en las copias ni en el archivo compartido.
-- Todo texto que venga de fuera se pinta con `textContent`.
+- Lo que cambie en `me.log` o en los días hay que apuntarlo con `mark()`. Si no, no se sube.
+- Lo que aún se puede descartar no se sube: en la base de datos los totales por día solo crecen.
+- Repetir una subida no debe cambiar nada: si se pierde la respuesta, el aparato la manda otra vez.
+- Otro aparato no puede cambiar las preferencias mientras hay una sesión en marcha. Podría activar los cambios automáticos con alguien encima.
+- Los cambios en la base de datos van en un archivo nuevo de `supabase/migrations`. Los que ya están aplicados no se tocan.
+- La sesión de la cuenta va aparte, en `cyberpad.cuenta`, y no entra en las copias. La contraseña no se guarda.
 
 ### Publicar
 
-Cada cambio en `main` se publica solo en GitHub Pages, en un minuto más o menos.
+Cada cambio en `main` se publica solo en GitHub Pages, en un minuto más o menos. Si el proyecto de Supabase está conectado al repositorio, también aplica las migraciones nuevas.
+
+### Preparar la base de datos
+
+1. Crea un proyecto en [Supabase](https://supabase.com), con la Data API activada.
+2. En **Settings, Integrations**, conecta este repositorio, con `main` como rama de producción y **Deploy to production** activado. Otra opción es pegar los archivos de `supabase/migrations` en el **SQL Editor** y ejecutarlos.
+3. En **Authentication, Users**, crea tu usuario con **Auto Confirm**. En **Sign In / Providers**, desactiva que se registren usuarios nuevos.
+4. Pon en `DB`, dentro de `index.html`, la dirección del proyecto y la clave **publishable**. Es pública por diseño. La clave secreta no se pone nunca.
+
+Todo va en el esquema `cyberpad`, así que también cabe en un proyecto que tenga otras cosas.
 
 ## Bluetooth
 
@@ -185,23 +192,41 @@ Hay además dos canales propios de Urevo, `FFF0` y `FEE0`. La web no escribe nad
 
 ## Datos guardados
 
-Todo está en `localStorage`, clave `cyberpad.plan`:
+### En la base de datos
+
+| Tabla | Contenido |
+|---|---|
+| `cyberpad.sesiones` | Una fila por sesión: cuándo, qué, duración, km, subida, pasos, kcal, cómo fue y cada cambio de ritmo |
+| `cyberpad.dias` | Todo lo caminado cada día en cada aparato, con sesión o sin ella. Ya incluye las sesiones |
+| `cyberpad.ajustes` | Plan, peso, preferencias y contadores de la cinta. Vale el cambio más reciente de cada uno |
+| `cyberpad.aparatos` | Nombre de cada aparato |
+
+Por ejemplo, para ver los kilómetros por mes en el **SQL Editor**:
+
+```sql
+select date_trunc('month', guardada)::date as mes, count(*) as sesiones, round(sum(km)::numeric, 1) as km
+from cyberpad.sesiones group by 1 order by 1;
+```
+
+La web solo llama a la función `cyberpad_sincronizar()`, que recibe lo nuevo y devuelve lo que ese aparato no ha visto. Corregir una fila a mano en el panel llega a los aparatos; borrarla no la quita de los que ya la tienen.
+
+### En el aparato
+
+La copia de trabajo está en `localStorage`, clave `cyberpad.plan`:
 
 | Campo | Contenido |
 |---|---|
-| `days` | Totales por día de este aparato: segundos, km, pasos, subida y kcal |
-| `far` | Lo mismo de los demás aparatos. En pantalla se suma todo |
-| `dev`, `names` | Identificador de este aparato y nombre de cada uno |
+| `log` | Sesiones terminadas. Los campos están en `SESSION` |
+| `days`, `far` | Totales por día de este aparato y de los demás. En pantalla se suma todo |
 | `belt` | Últimos contadores vistos de la cinta |
 | `run` | Sesión en marcha, para recuperarla al recargar |
-| `log` | Sesiones terminadas, con sus totales, cómo fueron y cada cambio de ritmo. Los campos están en `SESSION` |
-| `i`, `off`, `seed`, `kg` | Avance del plan, ajuste de dureza, recorrido y peso |
-| `at` | Hora del último cambio de esos cuatro. Al juntar dos aparatos, vale el más reciente |
-| Resto | Preferencias de este aparato |
-
-En el repositorio privado hay un solo archivo, `cyberpad.json`, con los datos de todos los aparatos. Cada cambio es un commit, así que se puede volver a una versión anterior. Al sincronizar, la web lo lee, le suma lo suyo y lo guarda; si otro aparato lo ha cambiado mientras tanto, GitHub lo rechaza y se repite.
+| `out`, `rev`, `origin` | Lo pendiente de subir, hasta dónde se ha bajado y de qué base de datos |
+| `dev`, `names` | Identificador de este aparato y nombre de cada uno |
+| `at` y resto | Plan, peso y preferencias, con la hora de su último cambio |
 
 Si lo guardado no se puede leer, se aparta en `cyberpad.plan.roto` y se avisa.
+
+### Los contadores de la cinta
 
 La cinta pone sus contadores a cero al pararse, así que la web no los muestra tal cual. `ledger()` compara cada mensaje con `belt` y suma la diferencia al día. Si la banda siguió en marcha durante una recarga o un corte, al volver se suma también lo que faltaba. Una sesión hecha sin cinta conectada se apunta con lo previsto en cada tramo.
 
@@ -211,9 +236,9 @@ En Ajustes también se pueden copiar los datos y pegarlos en el mismo cuadro que
 
 ## Privacidad
 
-No hay servidor propio, cuentas ni analítica. El peso, el plan y el historial se guardan en el navegador, y se pierden si se borran sus datos. Lo único externo que se carga son las fuentes de Google Fonts.
+Si entras con tu cuenta, tus datos se guardan en tu proyecto de Supabase. Cada usuario solo puede leer y escribir sus propias filas. Si no entras, no salen del navegador. No hay analítica, y aparte de eso lo único externo que se carga son las fuentes de Google Fonts.
 
-Si unes un aparato, esos datos se guardan además en tu repositorio privado de GitHub, y la clave en el navegador. Todas las webs publicadas en el mismo `usuario.github.io` comparten almacenamiento y podrían leerla: por eso la clave debe servir solo para el repositorio de datos. Si pierdes un aparato, bórrala en GitHub.
+El navegador recuerda que has entrado, pero no la contraseña. Todas las webs publicadas en el mismo `usuario.github.io` comparten almacenamiento y podrían leer esa sesión. En un aparato que no sea tuyo, pulsa **Salir** al terminar.
 
 ## Seguridad
 
@@ -237,7 +262,7 @@ Lo que garantiza el código, y no debe perderse al cambiarlo:
 - [x] Probar el control con la cinta real
 - [ ] Completar un entreno con cambios automáticos
 - [ ] Comprobar si los pasos llegan por FTMS
-- [ ] Unir dos aparatos con un repositorio real, uno de ellos con Bluefy
+- [ ] Entrar con la base de datos real en dos aparatos, uno de ellos con Bluefy
 
 ## Fuentes
 
