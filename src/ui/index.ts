@@ -7,6 +7,7 @@ export { Switch } from './Switch/Switch.tsx';
 export { Stepper } from './Stepper/Stepper.tsx';
 export { Icon, type IconName } from './Icon/Icon.tsx';
 export { Figure } from './Figure/Figure.tsx';
+export { Meter } from './Meter/Meter.tsx';
 export { Ground } from './Ground/Ground.tsx';
 export { Keys, Legend, Profile, Trail } from './charts/Profile.tsx';
 export { Detail, Pickable } from './charts/Pickable.tsx';

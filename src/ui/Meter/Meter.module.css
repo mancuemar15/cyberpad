@@ -1,0 +1,6 @@
+.meter { display: grid; gap: var(--s2); font: var(--t-small); }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s3); color: var(--soft); }
+.head label, .head :first-child { color: var(--ink); font: var(--t-strong); }
+.track { height: var(--s2); border-radius: var(--r-mark); background: var(--line); overflow: hidden; }
+.track i { display: block; width: var(--part); height: 100%; background: var(--zone-mid); }
+.note { min-height: var(--line-small); color: var(--soft); }

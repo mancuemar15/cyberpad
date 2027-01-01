@@ -3,6 +3,7 @@ import type { AllDays } from './days.ts';
 import { dayOf } from './days.ts';
 import type { Zone } from './effort.ts';
 import { dayKey } from './format.ts';
+import { GOAL } from './goal.ts';
 import type { Leg } from './workout.ts';
 import { byZone } from './workout.ts';
 
@@ -23,7 +24,7 @@ export function weekOf(saved: Source, now = new Date(), back = 0): WeekDay[] {
 
 const SUMS = ['minutes', 'rest', 'steps', 'km', 'up', 'kcal'] as const;
 export function sumWeek(week: readonly WeekDay[]) {
-  const o = { minutes: 0, rest: 0, steps: 0, km: 0, up: 0, kcal: 0, zones: { easy: 0, mid: 0, hard: 0 }, walked: week.filter(x => x.minutes >= 1).length };
+  const o = { minutes: 0, rest: 0, steps: 0, km: 0, up: 0, kcal: 0, zones: { easy: 0, mid: 0, hard: 0 }, walked: week.filter(x => x.minutes >= 1).length, reached: week.filter(x => x.steps >= GOAL).length };
   for (const x of week) { for (const f of SUMS) o[f] += x[f]; o.zones.easy += x.zones.easy; o.zones.mid += x.zones.mid; o.zones.hard += x.zones.hard; }
   return o;
 }

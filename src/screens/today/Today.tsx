@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useStore } from 'zustand';
 import { dayOf } from '../../domain/days.ts';
 import { dayKey, dec, hours, num } from '../../domain/format.ts';
+import { GOAL, sayGoal } from '../../domain/goal.ts';
 import { build, LONG, SESSIONS, WEEKS } from '../../domain/plan.ts';
 import type { Plan } from '../../domain/progress.ts';
 import { outdoors } from '../../domain/progress.ts';
@@ -11,7 +12,7 @@ import { accounts } from '../../services/account/state.ts';
 import { go, nav } from '../../services/nav/state.ts';
 import { change } from '../../services/storage/save.ts';
 import { begin } from '../../services/workout/session.ts';
-import { Button, Facts, Fold, Inline, Page, Profile, Row, Rows, Section, Sides, Stack, Text, Title } from '../../ui/index.ts';
+import { Button, Facts, Fold, Inline, Meter, Page, Profile, Row, Rows, Section, Sides, Stack, Text, Title } from '../../ui/index.ts';
 import { ConnectButton, useStatus } from '../belt/belt.tsx';
 import { useDays, useFlash, useMe, useNow } from '../hooks.ts';
 import { AutoSwitch, Chart, Forecast, Inside } from '../session/session.tsx';
@@ -34,8 +35,8 @@ function PlanList({ current }: { current: number }) {
 function Side() {
   const days = useDays(), kg = useMe(me => me.kg), time = useNow(), now = dayOf(days, dayAt(time)), week = weekOf(days, new Date(time)), sum = sumWeek(week);
   return <Stack gap="l">
-    <Section title="Hoy llevas"><Facts id="hoy" items={[['pasos', num(now.steps)], ['km', dec(now.km, 2)], ['min', dec(Math.floor(now.s / 60), 0)], ['kcal', kg || now.k ? num(now.k) : '–']]} />{!kg && <Text soft small>Pon tu peso en Ajustes para ver las calorías.</Text>}</Section>
-    <Section title="Esta semana" hint={sum.walked ? `${hours(sum.minutes)}${sum.steps ? ` y ${num(sum.steps)} pasos` : ''} en ${sum.walked === 1 ? 'un día' : `${sum.walked} días`}` : 'Aún no has caminado esta semana.'}><WeekChart week={week} /></Section>
+    <Section title="Hoy llevas"><Facts id="hoy" items={[['pasos', num(now.steps)], ['km', dec(now.km, 2)], ['min', dec(Math.floor(now.s / 60), 0)], ['kcal', kg || now.k ? num(now.k) : '–']]} /><Meter id="objetivo" label="Objetivo de hoy" value={now.steps} max={GOAL} text={`${num(now.steps)} de ${num(GOAL)} pasos`}>{sayGoal(now.steps, days.log)}</Meter>{!kg && <Text soft small>Pon tu peso en Ajustes para ver las calorías.</Text>}</Section>
+    <Section title="Esta semana" hint={sum.walked ? `${hours(sum.minutes)}${sum.steps ? ` y ${num(sum.steps)} pasos` : ''} en ${sum.walked === 1 ? 'un día' : `${sum.walked} días`}` : 'Aún no has caminado esta semana.'}><WeekChart week={week} />{sum.reached > 0 && <Text soft small>Objetivo de pasos cumplido {sum.reached === 1 ? 'un día' : `${sum.reached} días`}.</Text>}</Section>
   </Stack>;
 }
 

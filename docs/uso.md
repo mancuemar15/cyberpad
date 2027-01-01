@@ -31,6 +31,8 @@ Si se pierde la conexión, el suelo se pone rojo y las cifras, grises: son el ú
 
 Si refrescas la página, sigues en la misma pestaña.
 
+**Tu objetivo es de 10.000 pasos al día** y empieza de cero cada día. En **Hoy** ves los que llevas y cuántos días de la semana lo has cumplido; en **Trabajar**, los minutos que te faltan. Solo cuentan los pasos en la cinta: la web no ve los del móvil.
+
 ¿Has hecho la **Ruta larga** en la calle o en el monte? Cuando te toque, pulsa **La he hecho fuera** dos veces y el plan pasa a la siguiente.
 
 ## Con más detalle
