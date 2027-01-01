@@ -10,8 +10,11 @@ export interface Run {
   sec: number; km: number; up: number; kcal: number; steps: number;   // lo caminado
   counts: boolean; real: boolean; loose: Day | null;        // si la cinta da pasos, si hay datos medidos y lo apuntado al día sin cinta
   p: readonly Pace[];                                      // cambios de ritmo
+  vest?: number;                                           // kilos del chaleco, si se lleva
   paused: boolean; over?: boolean; idle?: boolean;          // en pausa, terminada sin valorar y esperando a que arranque la banda
   seg: number; warned: number;                             // último tramo anunciado y avisado
   still?: number; since?: number; done?: number; at?: number;   // desde cuándo está quieta o en marcha, último tramo mandado a la cinta y cuándo
 }
-export const runs = createStore<{ run: Run | null; said: string }>(() => ({ run: null, said: '' }));   // said: último aviso, para el lector de pantalla
+// said: último aviso, para el lector de pantalla. Para la próxima sesión, vest: kilos del chaleco, y eased: si se ha pedido ajustar la cuesta a él
+// (nada: aún no se ha contestado y vale lo recomendado).
+export const runs = createStore<{ run: Run | null; said: string; vest: number; eased: boolean | null }>(() => ({ run: null, said: '', vest: 0, eased: null }));

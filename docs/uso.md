@@ -33,7 +33,11 @@ Si refrescas la página, sigues en la misma pestaña.
 
 **Tu objetivo es de 10.000 pasos al día** y empieza de cero cada día. En **Hoy** ves los que llevas y cuántos días de la semana lo has cumplido; en **Trabajar**, los minutos que te faltan. Solo cuentan los pasos en la cinta: la web no ve los del móvil.
 
-¿Has hecho la **Ruta larga** en la calle o en el monte? Cuando te toque, pulsa **La he hecho fuera** dos veces y el plan pasa a la siguiente.
+**Hoy te dice qué conviene** según el día y lo que lleves de semana, con su motivo. Es un consejo: en **Elegir otra sesión del plan** puedes hacer la que quieras. Debajo de los pasos sale cuánto caminar trabajando; al tocarlo, se queda puesto en **Trabajar**.
+
+Lo que la cinta no puede saber lo apuntas tú: la **fuerza en casa**, con los kilos del chaleco, y la **ruta larga hecha fuera**.
+
+**¿Caminas con chaleco lastrado?** Debajo de Empezar, Hoy te dice si conviene y por qué. Al elegir los kilos te pregunta si quieres **ajustar la cuesta** para que cueste lo mismo, con lo recomendado ya marcado. También puedes llevarlo en **Trabajar** y en las rutas; ahí la cuesta no cambia. Cuenta en el esfuerzo y las calorías, y queda en la sesión. Cada una empieza sin él. Antes, mira en la etiqueta de la cinta el peso máximo: cuenta el tuyo más el chaleco.
 
 ## Con más detalle
 

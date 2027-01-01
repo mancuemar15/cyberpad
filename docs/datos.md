@@ -13,7 +13,7 @@ En un aparato que no sea tuyo, pulsa **Salir** al terminar. El navegador recuerd
 
 | Tabla | Contenido |
 |---|---|
-| `cyberpad.sesiones` | Una fila por sesión: cuándo, en qué aparato, qué, duración, km, subida, pasos, kcal, cómo fue y cada cambio de ritmo |
+| `cyberpad.sesiones` | Una fila por sesión: cuándo, en qué aparato, qué, duración, km, subida, pasos, kcal, kilos del chaleco, cómo fue y cada cambio de ritmo |
 | `cyberpad.dias` | Todo lo caminado cada día en cada aparato, con sesión o sin ella. Ya incluye las sesiones |
 | `cyberpad.ajustes` | Plan, peso, preferencias y contadores de la cinta. Vale el cambio más reciente de cada uno |
 | `cyberpad.rutas` | Tus rutas: nombre, km, subida y, en `datos`, los tramos y el recorrido |
@@ -41,6 +41,7 @@ La copia de trabajo está en `localStorage`, clave `cyberpad.plan`:
 | `run` | Sesión en marcha, para recuperarla al recargar |
 | `out`, `rev`, `origin` | Lo pendiente de subir, hasta dónde se ha bajado y de qué base de datos |
 | `dev`, `names` | Identificador de este aparato y nombre de cada uno |
+| `marks` | Fuerza en casa, con los kilos del chaleco, y rutas largas hechas fuera: `2027-01-08F7,2027-01-09L` |
 | `at` y resto | Plan, peso y preferencias, con la hora de su último cambio |
 
 Si lo guardado no se puede leer, se aparta en `cyberpad.plan.roto` y se avisa.

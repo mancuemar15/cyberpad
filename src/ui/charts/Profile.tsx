@@ -7,14 +7,14 @@ import { total } from '../../domain/workout.ts';
 import { join, vars } from '../vars.ts';
 import styles from './Profile.module.css';
 
-const tall = ([, kmh, inc]: Leg) => clamp((met(kmh, inc) - 1.6) / 6.2 * 100, [8, 100]);
-const size = (x: Leg) => ({ '--w': x[0], '--h': `${tall(x).toFixed(1)}%` } as const);
+const tall = ([, kmh, inc]: Leg, load: number) => clamp((met(kmh, inc, load) - 1.6) / 6.2 * 100, [8, 100]);
+const size = (x: Leg, load = 1) => ({ '--w': x[0], '--h': `${tall(x, load).toFixed(1)}%` } as const);
 
-// Un entreno de un vistazo: el ancho es el tiempo; la altura y el color, el esfuerzo. picked: tramo elegido; los demás se apagan.
+// Un entreno de un vistazo: el ancho es el tiempo; la altura y el color, el esfuerzo. picked: tramo elegido; los demás se apagan. load: lo que añade el chaleco.
 // Sin label es decorativo.
-export function Profile({ legs, label, picked = null, mini = false }: { legs: readonly Leg[]; label?: string; picked?: number | null; mini?: boolean }) {
+export function Profile({ legs, label, picked = null, mini = false, load = 1 }: { legs: readonly Leg[]; label?: string; picked?: number | null; mini?: boolean; load?: number }) {
   return <div className={join(styles.profile, mini && styles.mini, picked !== null && styles.picking)} {...label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true }}>
-    {legs.map((x, i) => <i key={i} data-i={i} data-picked={i === picked || undefined} data-zone={zoneOf(x[1], x[2])} style={vars(size(x))} />)}
+    {legs.map((x, i) => <i key={i} data-i={i} data-picked={i === picked || undefined} data-zone={zoneOf(x[1], x[2], load)} style={vars(size(x, load))} />)}
   </div>;
 }
 

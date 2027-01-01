@@ -9,11 +9,11 @@ import { goal, total } from './workout.ts';
 
 export interface Told { title: string; text: string }
 
-export function describeLeg(legs: readonly Leg[], i: number): Told | null {
+export function describeLeg(legs: readonly Leg[], i: number, load = 1): Told | null {
   const leg = legs[i]; if (!leg) return null;
   const from = Math.round(total(legs.slice(0, i)) * 60), lasts = Math.round(leg[0] * 60), to = from + lasts, whole = [from, lasts].every(x => x % 60 === 0);
   const time = whole ? `${lasts / 60} min, del ${from / 60} al ${to / 60}` : `${clock(lasts)} min, de ${clock(from)} a ${clock(to)}`;
-  return { title: goal(leg), text: `Tramo ${i + 1} de ${legs.length}. ${time}. ${ZONES[zoneOf(leg[1], leg[2])].name}.` };
+  return { title: goal(leg), text: `Tramo ${i + 1} de ${legs.length}. ${time}. ${ZONES[zoneOf(leg[1], leg[2], load)].name}.` };
 }
 
 // Lo que se dice de un entreno antes de tocar nada.

@@ -27,10 +27,10 @@ export const dayKeys = (all: AllDays) => [...new Set([all.days, ...Object.values
 
 // Lo último que marcaban los contadores de la cinta. Se guarda: así, al recargar o tras un corte, también cuenta lo caminado entre medias.
 export interface Mark { s: number; m: number; n: number; c: number; at: number }
-export function count(before: Mark | null, live: Live, at: number, kg: number): { mark: Mark; day: Day } {
+export function count(before: Mark | null, live: Live, at: number, kg: number, vest = 0): { mark: Mark; day: Day } {
   const mark: Mark = { s: live.s ?? 0, m: live.m ?? 0, n: live.steps ?? 0, c: live.kcal ?? 0, at }, kmh = live.kmh ?? 0, inc = live.inc ?? 0;
   const same = !!before && at - before.at < 12 * 36e5 && mark.s >= before.s && mark.m >= before.m && mark.n >= before.n;   // siguen donde estaban
   const from = same ? before : kmh > 0 ? { s: 0, m: 0, n: 0, c: 0 } : mark;   // si empezaron de cero, todo es nuevo; si está quieta, solo se toma nota
   const s = mark.s - from.s, m = mark.m - from.m;
-  return { mark, day: { s, km: m / 1000, steps: mark.n - from.n, up: m * Math.sin(Math.atan(inc / 100)), k: kg ? kcalMin(kmh, inc, kg) * s / 60 : Math.max(0, mark.c - from.c) } };
+  return { mark, day: { s, km: m / 1000, steps: mark.n - from.n, up: m * Math.sin(Math.atan(inc / 100)), k: kg ? kcalMin(kmh, inc, kg, vest) * s / 60 : Math.max(0, mark.c - from.c) } };
 }

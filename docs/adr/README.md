@@ -20,6 +20,7 @@ Por qué CyberPad es como es. Lee solo la que necesites: cada una cabe en una pa
 | [0014](0014-dias-duros-aparte.md) | Los días duros se ajustan aparte y llegan al 14 % | Aceptada |
 | [0015](0015-sin-ampliar.md) | La página no se puede ampliar | Aceptada |
 | [0016](0016-toque-corto.md) | Solo cuenta el toque corto y quieto | Aceptada |
+| [0017](0017-que-toca-hoy.md) | Qué toca hoy, con reglas fijas | Aceptada |
 
 ## Añadir una
 

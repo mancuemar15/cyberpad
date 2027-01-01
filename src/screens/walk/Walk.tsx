@@ -8,7 +8,7 @@ import type { Run } from '../../services/workout/state.ts';
 import { runs } from '../../services/workout/state.ts';
 import { isAuto, toggleAuto } from '../../services/workout/session.ts';
 import { Announce, Button, Figure, Icon } from '../../ui/index.ts';
-import { useBelt, useMe, useWide } from '../hooks.ts';
+import { useBelt, useLoad, useMe, useWide } from '../hooks.ts';
 import { CutGround, GoGround, HeldGround, SoonGround, TuneGround, WaitGround } from './grounds.tsx';
 import styles from './Walk.module.css';
 import { WalkDock } from './WalkDock.tsx';
@@ -31,8 +31,8 @@ function Top({ moment, name, tuning, desk }: { moment: Moment; name: string; tun
 }
 
 export function Walk({ run }: { run: Run }) {
-  const { linked, control, cut, live, lastPacket } = useBelt(s => ({ linked: s.linked, control: s.control, cut: s.cut, live: s.live, lastPacket: s.lastPacket })), desk = !!run.work.desk, auto = useMe(() => isAuto(desk)), said = useStore(runs, s => s.said), wide = useWide();
-  const moment = momentOf({ run, belt: { linked, control, cut, kmh: live.kmh, inc: live.inc, age: Math.max(0, run.last - lastPacket) }, auto, now: run.last }), { phase, old } = moment, going = phase === 'go' || phase === 'soon';
+  const { linked, control, cut, live, lastPacket } = useBelt(s => ({ linked: s.linked, control: s.control, cut: s.cut, live: s.live, lastPacket: s.lastPacket })), desk = !!run.work.desk, auto = useMe(() => isAuto(desk)), load = useLoad(run.vest), said = useStore(runs, s => s.said), wide = useWide();
+  const moment = momentOf({ run, belt: { linked, control, cut, kmh: live.kmh, inc: live.inc, age: Math.max(0, run.last - lastPacket) }, auto, now: run.last, load }), { phase, old } = moment, going = phase === 'go' || phase === 'soon';
   const [tuning, tune] = useTuning(going && !wide), panel = tuning && phase === 'go';
   const ground = panel ? <TuneGround /> : phase === 'cut' ? <CutGround /> : phase === 'held' ? <HeldGround run={run} /> : phase === 'wait' ? <WaitGround moment={moment} /> : phase === 'soon' ? <SoonGround moment={moment} /> : <GoGround run={run} moment={moment} />;
   return <main className={styles.walk} data-testid="caminando">

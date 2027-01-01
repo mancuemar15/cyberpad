@@ -12,7 +12,7 @@ export type Phase = 'cut' | 'held' | 'wait' | 'soon' | 'go';
 export interface MomentInput {
   run: { work: Workout; el: number; paused: boolean; idle?: boolean | undefined; at?: number | undefined };   // at: cuándo se mandó el último cambio automático
   belt: { linked: boolean; control: boolean; cut: boolean; kmh?: number | undefined; inc?: number | undefined; age: number };   // age: ms desde el último dato
-  auto: boolean; now: number;
+  auto: boolean; now: number; load?: number;               // load: lo que añade el chaleco
 }
 export interface Moment {
   phase: Phase; index: number; leg: Leg; next: Leg | undefined; last: boolean;
@@ -31,7 +31,7 @@ export function where(t: readonly Leg[], el: number) {
   return { index, start };
 }
 
-export function momentOf({ run, belt, auto, now }: MomentInput): Moment {
+export function momentOf({ run, belt, auto, now, load }: MomentInput): Moment {
   const { t } = run.work, { index, start } = where(t, run.el), leg = t[Math.min(index, t.length - 1)] ?? [0, 1, 0] as const, next = t[index + 1];
   const left = Math.max(0, Math.ceil(start + leg[0] * 60 - run.el)), rest = Math.max(0, total(t) * 60 - run.el);
   const measured = (belt.linked || belt.cut) && belt.kmh !== undefined, kmh = measured ? belt.kmh ?? leg[1] : leg[1], inc = measured ? belt.inc ?? leg[2] : leg[2];
@@ -41,6 +41,6 @@ export function momentOf({ run, belt, auto, now }: MomentInput): Moment {
   const hint = old ? 'Si no responde, usa el mando'
     : off ? itself ? now - (run.at ?? 0) < 25000 ? `Ajustando a ${goal(leg)}` : 'Este tramo, a tu ritmo' : `Pon ${goal(leg)}${belt.control ? '' : ' con el mando'}`
     : next ? `Después, ${goal(next)}` : 'Y terminas';
-  return { phase, index, leg, next, last: !next, left, rest, kmh, inc, measured, old, zone: zoneOf(kmh || leg[1], inc), itself,
+  return { phase, index, leg, next, last: !next, left, rest, kmh, inc, measured, old, zone: zoneOf(kmh || leg[1], inc, load), itself,
     turn: { kmh: turn(kmh, next?.[1] ?? kmh, .05), inc: turn(inc, next?.[2] ?? inc, .5) }, hint };
 }

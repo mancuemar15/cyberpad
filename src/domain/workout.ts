@@ -15,13 +15,13 @@ const sum = (t: readonly Leg[], f: (x: Leg) => number) => t.reduce((a, x) => a +
 export const total = (t: readonly Leg[]) => sum(t, x => x[0]);
 export const km = (t: readonly Leg[]) => sum(t, x => x[0] / 60 * x[1]);
 export const climb = (t: readonly Leg[]) => sum(t, x => x[0] / 60 * x[1] * 10 * x[2]);
-export const kcalPlan = (t: readonly Leg[], kg: number) => sum(t, x => x[0] * kcalMin(x[1], x[2], kg));
+export const kcalPlan = (t: readonly Leg[], kg: number, vest = 0) => sum(t, x => x[0] * kcalMin(x[1], x[2], kg, vest));
 export const goal = (x: Leg) => `${dec(x[1], 1)} km/h y ${x[2]} %`;
-export const byZone = (t: readonly Leg[]) => { const o: Record<Zone, number> = { easy: 0, mid: 0, hard: 0 }; for (const x of t) o[zoneOf(x[1], x[2])] += x[0]; return o; };
+export const byZone = (t: readonly Leg[], load = 1) => { const o: Record<Zone, number> = { easy: 0, mid: 0, hard: 0 }; for (const x of t) o[zoneOf(x[1], x[2], load)] += x[0]; return o; };
 
-// Dureza: minutos por encima de 4 MET, contando más cuanto más intensos.
-export const tough = (t: readonly Leg[]) => sum(t, x => x[0] * Math.max(0, met(x[1], x[2]) - 4) ** 1.3);
-export const level = (t: readonly Leg[]) => { const d = tough(t); return d < 25 ? 'Suave' : d < 65 ? 'Media' : d < 140 ? 'Exigente' : 'Muy exigente'; };
+// Dureza: minutos por encima de 4 MET, contando más cuanto más intensos. load: lo que añade el chaleco.
+export const tough = (t: readonly Leg[], load = 1) => sum(t, x => x[0] * Math.max(0, met(x[1], x[2], load) - 4) ** 1.3);
+export const level = (t: readonly Leg[], load = 1) => { const d = tough(t, load); return d < 25 ? 'Suave' : d < 65 ? 'Media' : d < 140 ? 'Exigente' : 'Muy exigente'; };
 export const HARD = 65;                                    // a partir de aquí conviene descansar al día siguiente
 
 // Código pegado: {"n":"Nombre","t":[[minutos, km/h, % cuesta], ...]}

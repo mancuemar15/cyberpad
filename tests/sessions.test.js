@@ -18,7 +18,7 @@ describe('sesiones guardadas', { concurrency: 3 }, () => {
     await done(p);
   });
   test('sesión sin cinta: guarda lo previsto y lo dice', async () => {
-    const p = await device(null, { clock: '2026-06-10T18:05:00' }); await step(p, 'empezar'); for (let i = 0; i < 240; i++) await p.clock.fastForward(2000); await finish(p, '0');
+    const p = await device(null, { clock: '2026-06-08T18:05:00' }); await step(p, 'empezar'); for (let i = 0; i < 240; i++) await p.clock.fastForward(2000); await finish(p, '0');
     const x = (await saved(p)).log[0]; assert.equal(x.m, false); assert.deepEqual(x.p.map(q => q.slice(1)), [[3, 0], [4, 1], [4.8, 3]]); assert.ok(Math.abs(x.p[1][0] - 180) <= 3 && Math.abs(x.p[2][0] - 360) <= 3, JSON.stringify(x.p));
     await step(p, 'ir-data'); await openRow(p, 0); await p.clock.runFor(100); const s = await text(p, 'sesion'); assert.match(s, /Base.*duración8:\d\d/); assert.match(s, /previstos, sin cinta/); assert.match(s, /4,0 km\/h y 1 %Desde (2:5|3:0)\d/);
     await done(p);
@@ -31,7 +31,7 @@ describe('sesiones guardadas', { concurrency: 3 }, () => {
   });
   test('CSV: columnas, decimales y nombres con trampa', async () => {
     const p = await device({ i: 0, days: {}, log: [entry(Date.UTC(2026, 5, 1, 12), { a: Date.UTC(2026, 5, 1, 11), km: 2.345, m: true, p: [[0, 3, 0], [65, 4.5, 8]] }), entry(Date.UTC(2026, 5, 2), { n: '=1+1;"x"' })] }), down = p.waitForEvent('download'); await go(p, 'data'); await tap(p, 'exportar'); const d = await down;
-    const t = fs.readFileSync(await d.path(), 'utf8'), r = t.split('\r\n'); assert.match(d.suggestedFilename(), /^cyberpad-sesiones-.*\.csv$/); assert.equal(t.charCodeAt(0), 0xfeff); assert.equal(r.length, 3); assert.equal(r[0].split(';').length, r[1].split(';').length); assert.match(r[1], /^2026-06-01 11:00;2026-06-01 12:00;Base;Entreno;30;2,35;4,7;40;;100;En su punto;Sí;Sí;0:00 3,0 km\/h y 0 % \| 1:05 4,5 km\/h y 8 %$/); assert.ok(r[2].includes(`"'=1+1;""x"""`));
+    const t = fs.readFileSync(await d.path(), 'utf8'), r = t.split('\r\n'); assert.match(d.suggestedFilename(), /^cyberpad-sesiones-.*\.csv$/); assert.equal(t.charCodeAt(0), 0xfeff); assert.equal(r.length, 3); assert.equal(r[0].split(';').length, r[1].split(';').length); assert.match(r[1], /^2026-06-01 11:00;2026-06-01 12:00;Base;Entreno;30;2,35;4,7;40;;100;En su punto;Sí;Sí;0:00 3,0 km\/h y 0 % \| 1:05 4,5 km\/h y 8 %;$/); assert.ok(r[2].includes(`"'=1+1;""x"""`));
     await done(p);
   });
 });

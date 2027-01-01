@@ -24,7 +24,10 @@ export function merge(me: Me, c: Clean, { truth, pending, running, counting }: C
   const { [me.dev]: own = {}, ...far } = days, mine = me.names[me.dev];
 
   const log = new Map(c.log.map(x => [sessionKey(x), x]));
-  for (const x of me.log) if (!log.has(sessionKey(x)) || !truth || pending.log.has(x.d)) log.set(sessionKey(x), x);
+  for (const x of me.log) {
+    const k = sessionKey(x), theirs = log.get(k);
+    if (!theirs || !truth || pending.log.has(x.d)) log.set(k, x); else if (x.v && !theirs.v) log.set(k, { ...theirs, v: x.v });   // una base de datos sin la última migración no sabe de chalecos
+  }
 
   const routes = { ...me.routes };
   for (const [id, x] of Object.entries(c.routes)) if (x.at >= (routes[id]?.at ?? -1)) routes[id] = x;

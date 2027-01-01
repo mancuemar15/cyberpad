@@ -15,6 +15,8 @@ const cut = async p => { await p.evaluate(() => { window.belt.far = true; window
 const steps = n => running(461, { steps: n });
 const LONG = running(461, { steps: 99999, km: 12.84, up: 1120, kcal: 1298, work: { n: 'Collado de las Águilas: etapa 12 de 14', why: '', t: [[3, 3, 0], [59.9, 4, 10], [60, 4.5, 12]] } }), same = o => o, none = async () => {};
 
+// El lunes, Base, y ayer, día duro: hoy toca fuerza en casa.
+const strength = marks => o => ({ ...o, marks, log: [{ d: NOW - 2592e5, s: 2400, n: 'Base', ok: true, hard: false, r: 0 }, { d: NOW - 864e5, s: 2400, n: 'Cuestas de fuerza', ok: true, hard: true, r: 0 }] });
 // nombre: [qué hay guardado, qué hacer]
 export const WALKING = {
   'entreno-suave': [running(700), p => connect(p, 3.5, 2)], 'entreno-medio': [running(200), p => connect(p, 4.8, 5)], 'entreno-fuerte': [running(461), p => connect(p, 4, 10)], 'entreno-maximo': [running(461), p => connect(p, 3, 14)],
@@ -28,7 +30,8 @@ export const WALKING = {
 };
 export const PAGES = {
   'hoy': [same, none], 'hoy-vacio': [() => null, none], 'hoy-conectada': [same, p => connect(p, 0, 0)], 'hoy-en-marcha': [same, p => connect(p, 3.2, 5)], 'hoy-sin-conexion': [same, async p => { await connect(p, 3.2, 5); await cut(p); }],
-  'terminado': [running(2400, { over: true }), none], 'rutas': [same, tab('route')], 'ruta': [same, async p => { await tab('route')(p); await p.clock.runFor(100); await press(p, 'Collado'); }], 'ruta-web': [same, async p => { await tab('route')(p); await p.clock.runFor(100); await press(p, 'O Cebreiro'); }], 'reto': [same, async p => { await tab('route')(p); await p.clock.runFor(100); await press(p, 'Pirámide'); }],
+  'hoy-chaleco': [same, async p => { await press(p, '¿Chaleco?'); await p.clock.runFor(100); await press(p, '8'); }], 'hoy-chaleco-si': [o => ({ ...o, steep: 6 }), async p => { await press(p, '¿Chaleco?'); }], 'hoy-fuerza': [strength('2026-12-23F6,2026-12-25F6'), none], 'hoy-fuerza-hecha': [strength('2026-12-31F10'), none],
+  'terminado': [running(2400, { over: true }), none], 'terminado-chaleco': [running(2400, { over: true, vest: 8 }), none], 'rutas': [same, tab('route')], 'ruta': [same, async p => { await tab('route')(p); await p.clock.runFor(100); await press(p, 'Collado'); }], 'ruta-web': [same, async p => { await tab('route')(p); await p.clock.runFor(100); await press(p, 'O Cebreiro'); }], 'reto': [same, async p => { await tab('route')(p); await p.clock.runFor(100); await press(p, 'Pirámide'); }],
   'trabajar': [same, tab('desk')], 'trabajar-2-horas': [o => ({ ...o, min: 120, h: 3 }), tab('desk')], 'datos': [same, tab('data')], 'datos-vacio': [() => null, tab('data')],
   'datos-pasos': [same, async p => { await tab('data')(p); await p.clock.runFor(100); await p.evaluate(() => [...document.querySelectorAll('[role=radio]')].find(x => x.textContent === 'Pasos').click()); }],
   'sesion': [same, async p => { await tab('data')(p); await p.clock.runFor(100); await p.evaluate(() => document.querySelector('[data-testid=sesiones] button').click()); }],

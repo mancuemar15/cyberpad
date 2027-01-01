@@ -2,6 +2,7 @@
 import type { AllDays } from './days.ts';
 import { dayOf } from './days.ts';
 import type { Zone } from './effort.ts';
+import { load, ZONE_NAMES } from './effort.ts';
 import { dayKey } from './format.ts';
 import { GOAL } from './limits.ts';
 import type { Leg } from './workout.ts';
@@ -11,13 +12,15 @@ export type Pace = readonly [second: number, kmh: number, inc: number];   // des
 export const legsOf = (x: { s: number; p?: readonly Pace[] }): Leg[] => (x.p ?? []).map((q, j, p): Leg => [((p[j + 1]?.[0] ?? x.s) - q[0]) / 60, q[1], q[2]]).filter(y => y[0] > 0);
 
 export interface WeekDay { key: string; date: Date; today: boolean; zones: Record<Zone, number>; rest: number; minutes: number; steps: number; km: number; up: number; kcal: number }
-interface Source extends AllDays { log: readonly { d: number; s: number; p?: readonly Pace[] }[] }
+interface Walked { d: number; s: number; p?: readonly Pace[]; v?: number }
+interface Source extends AllDays { log: readonly Walked[]; kg?: number }
 
 export function weekOf(saved: Source, now = new Date(), back = 0): WeekDay[] {
   const today = dayKey(now), sessions = Map.groupBy(saved.log.slice(-200), x => dayKey(new Date(x.d)));
   return Array.from({ length: 7 }, (_, j) => {
     const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7 + j - back * 7, 12), key = dayKey(date), day = dayOf(saved, key);
-    const zones = byZone((sessions.get(key) ?? []).flatMap(legsOf)), minutes = day.s / 60;
+    const zones = { easy: 0, mid: 0, hard: 0 }, minutes = day.s / 60;
+    for (const x of sessions.get(key) ?? []) { const z = byZone(legsOf(x), load(saved.kg ?? 0, x.v)); for (const k of ZONE_NAMES) zones[k] += z[k]; }
     return { key, date, today: key === today, zones, rest: Math.max(0, minutes - zones.easy - zones.mid - zones.hard), minutes, steps: day.steps, km: day.km, up: day.up, kcal: day.k };
   });
 }

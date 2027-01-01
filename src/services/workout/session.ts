@@ -1,11 +1,12 @@
 // Sesión en marcha: cronómetro, tramos, avisos y resultado. Lo que se ve en cada momento lo calcula domain/moment.ts.
 import type { Day } from '../../domain/days.ts';
 import { EMPTY, FIELDS } from '../../domain/days.ts';
-import { kcalMin } from '../../domain/effort.ts';
+import { kcalMin, load } from '../../domain/effort.ts';
 import { dayKey } from '../../domain/format.ts';
 import { WARNING, where } from '../../domain/moment.ts';
 import type { Feel } from '../../domain/progress.ts';
-import { advance, half } from '../../domain/progress.ts';
+import { finish } from '../../domain/coach.ts';
+import { half } from '../../domain/progress.ts';
 import type { Session } from '../../domain/saved.ts';
 import type { Pace } from '../../domain/week.ts';
 import type { Leg, Workout } from '../../domain/workout.ts';
@@ -31,10 +32,14 @@ function tell(run: Run, text: string) {
   if (run.work.desk) { if (me().bip) beep(); } else if (me().snd) speak(text);   // trabajando nunca habla: puedes estar en una llamada
 }
 
+// Kilos del chaleco para la próxima sesión, y si la cuesta se ajusta a él. Cada una empieza sin él y vuelve a preguntar.
+export const wear = (vest: number) => { runs.setState(vest ? { vest } : { vest, eased: null }); };
+export const easeSlope = (eased: boolean) => { runs.setState({ eased }); };
+
 // i: qué sesión del plan es. custom: un entreno pegado.
 export function begin(work: Workout, { i = me().i, custom = false }: { i?: number; custom?: boolean } = {}) {
-  prepare(); void awake(); belt.setState({ pickAny: false });
-  runs.setState({ said: '', run: { work, start: Date.now(), p: [], real: false, el: 0, sec: 0, km: 0, up: 0, kcal: 0, steps: 0, counts: false, loose: null, last: Date.now(), seg: -1, warned: -1, custom, i, paused: false } });
+  prepare(); void awake(); belt.setState({ pickAny: false }); const { vest } = runs.getState();
+  runs.setState({ said: '', vest: 0, eased: null, run: { work, ...vest && { vest }, start: Date.now(), p: [], real: false, el: 0, sec: 0, km: 0, up: 0, kcal: 0, steps: 0, counts: false, loose: null, last: Date.now(), seg: -1, warned: -1, custom, i, paused: false } });
   tick(); keep();
 }
 
@@ -50,7 +55,7 @@ export function tick() {
 
   // Se cuenta con lo que marca la cinta; sin conexión, con lo que toca en el tramo.
   const real = linked && (live.kmh ?? 0) > 0 && now - lastPacket < 6000, k = real ? live.kmh ?? leg[1] : leg[1], c = real ? live.inc ?? leg[2] : leg[2], { kg } = me();
-  const d: Day = { s: dt, km: k * dt / 3600, up: k * dt / 3.6 * Math.sin(Math.atan(c / 100)), k: kg ? kcalMin(k, c, kg) * dt / 60 : 0, steps: 0 };
+  const d: Day = { s: dt, km: k * dt / 3600, up: k * dt / 3.6 * Math.sin(Math.atan(c / 100)), k: kg ? kcalMin(k, c, kg, run.vest) * dt / 60 : 0, steps: 0 };
   run.km += d.km; run.up += d.up; run.kcal += d.k; run.real ||= real;
   const q: Pace = [run.p.length ? Math.round(run.sec) : 0, Math.round(k * 10) / 10, Math.round(c)], z = run.p.at(-1);   // cambios de ritmo, con 5 s de margen
   if (dt && run.p.length < 1000 && (!z || (q[1] !== z[1] || q[2] !== z[2]) && q[0] - z[0] >= 5)) run.p = [...run.p, q];
@@ -92,8 +97,8 @@ function close() { runs.setState({ run: null }); keep(); go('train'); void sync(
 export function save(r: Feel) {
   const run = current(); if (!run) return;
   const { work } = run, now = me(), ok = half(run), desk = !!work.desk, round = Math.round;
-  const entry: Session = { d: Date.now(), a: run.start, n: work.n, s: round(run.sec), km: round(run.km * 1000) / 1000, up: round(run.up), steps: round(run.steps), k: round(run.kcal), r, ...work.id && { id: work.id }, desk, ok, hard: !desk && ok && tough(work.t) >= HARD, m: run.real, by: now.dev, p: run.p };
-  patch({ ...advance(now, run, r), log: [...now.log, entry] });
+  const entry: Session = { d: Date.now(), a: run.start, n: work.n, s: round(run.sec), km: round(run.km * 1000) / 1000, up: round(run.up), steps: round(run.steps), k: round(run.kcal), r, ...work.id && { id: work.id }, desk, ok, hard: !desk && ok && tough(work.t, load(now.kg, run.vest)) >= HARD, m: run.real, by: now.dev, p: run.p, ...run.vest && { v: run.vest } };
+  patch({ ...finish(now, run, r, new Date()), log: [...now.log, entry] });
   mark('log', entry.d); if (run.loose) mark('days', `${now.dev}/${dayKey()}`);
   close();
 }

@@ -9,9 +9,11 @@ export const ZONES: Record<Zone, { name: string }> = {
 };
 export const ZONE_NAMES = Object.keys(ZONES) as Zone[];
 
-export const met = (kmh: number, inc: number) => (kmh * 1000 / 60 * (.1 + 1.8 * inc / 100) + 3.5) / 3.5;
-export const zoneOf = (kmh: number, inc: number): Zone => { const m = met(kmh, inc); return m < 3.6 ? 'easy' : m < 5.7 ? 'mid' : 'hard'; };
+// Cuánto más cuesta moverse con chaleco: 1,1 si pesa el 10 % de tu peso. En reposo no gasta. Sin saber tu peso, 1.
+export const load = (kg: number, vest = 0) => kg ? (kg + vest) / kg : 1;
+export const met = (kmh: number, inc: number, load = 1) => (kmh * 1000 / 60 * (.1 + 1.8 * inc / 100) * load + 3.5) / 3.5;
+export const zoneOf = (kmh: number, inc: number, load = 1): Zone => { const m = met(kmh, inc, load); return m < 3.6 ? 'easy' : m < 5.7 ? 'mid' : 'hard'; };
 // Lo que pide una cuesta andando a 4 km/h: así se colorean las rutas.
 export const slopeZone = (grade: number) => zoneOf(4, clamp(grade, LIMIT.inc));
-// Calorías totales por minuto (incluyen las que gastarías en reposo), con el peso en kg.
-export const kcalMin = (kmh: number, inc: number, kg: number) => met(kmh, inc) * 3.5 * kg / 200;
+// Calorías totales por minuto (incluyen las que gastarías en reposo), con el peso y el chaleco en kg.
+export const kcalMin = (kmh: number, inc: number, kg: number, vest = 0) => met(kmh, inc, load(kg, vest)) * 3.5 * kg / 200;
