@@ -1,0 +1,22 @@
+import { expect, test } from 'vitest';
+import { EMPTY } from './days.ts';
+import { clean, pack, restore, START } from './saved.ts';
+import type { Me } from './saved.ts';
+
+const day = (x: object) => ({ ...EMPTY, ...x }), me = (x: Partial<Me> = {}): Me => ({ ...restore({}, 'esteeste'), ...x });
+
+test('lo guardado se conserva tal cual', () => {
+  const o = { i: 7, off: 1, seed: 9, kg: 75, snd: false, min: 45, log: [{ d: 1000, n: 'Base', s: 1800 }], dev: 'abcdef12', days: { '2026-01-02': day({ s: 100 }) }, belt: { s: 1, m: 2, n: 3, c: 4, at: 5 }, on: true, name: 'URTM051' };
+  expect(restore(o, 'otrootro')).toMatchObject(o);
+});
+test('lo imposible se descarta y el resto sigue', () => {
+  const c = clean({ i: 99, d: 50, h: -1, mix: 'x', pace: 9, min: 3, kg: '80', log: [null, 3, { d: 'x' }, { d: 5, s: 60, km: 'x', n: 5, p: [[1]], raro: 1 }], days: { a: 1, '2026-01-01': null, '2026-01-02': { s: 'x' } }, far: 7, belt: [] }, 'esteeste');
+  expect(c.log).toEqual([{ d: 5, s: 60 }]); expect(c.by).toEqual({ esteeste: { '2026-01-02': EMPTY } }); expect(c.belt).toBeNull(); for (const f of ['i', 'd', 'h', 'mix', 'pace', 'min', 'kg'] as const) expect(c[f]).toBeUndefined();
+});
+test('un historial anterior al registro por días los reconstruye', () => { expect(restore({ log: [{ d: +new Date(2026, 0, 5, 12), s: 1800, km: 2 }] }, 'esteeste').days['2026-01-05']).toMatchObject({ s: 1800, km: 2 }); });
+test('una ruta quitada se recuerda como quitada, y una rota no entra', () => { expect(clean({ routes: { aaaaaaaa: { at: 1, v: null }, bbbbbbbb: { at: 2, v: { n: 'x' } } } }, 'esteeste').routes).toEqual({ aaaaaaaa: { at: 1, v: null } }); });
+test('la copia lleva todo lo que hace falta y se puede volver a leer', () => {
+  const a = me({ i: 6, kg: 70, log: [{ d: 1000, s: 60 }], days: { '2026-01-02': day({ s: 100 }) } }), c = clean(JSON.parse(pack(a)) as object, 'otrootro');
+  expect([c.i, c.kg, c.log, c.by]).toEqual([6, 70, a.log, { esteeste: a.days }]); expect(pack(a)).toMatch(/^\{"cyberpad":1,/);
+});
+test('los valores de fábrica están dentro de lo válido', () => { const c = clean(START, 'esteeste'); for (const f of Object.keys(START) as (keyof typeof START)[]) expect(c[f], f).toBe(START[f]); });
