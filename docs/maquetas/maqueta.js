@@ -1,5 +1,6 @@
 // Maquetas del rediseño: dibujan las pantallas propuestas con datos de ejemplo y la lógica real de los entrenos. No controlan nada.
 //   npm run sim, y abrir http://localhost:5173/docs/maquetas/index.html?p=hoy
+//   c: fucsia, violeta o azul, las paletas a elegir. z: easy, mid o hard, el momento del entreno.
 //   p: hoy, entreno, aviso, ajustar, sin-conexion, rutas, ruta, trabajar, datos, sesion, ajustes
 import { clock, dec, num } from '../../js/base.js';
 import { asGroup, stages } from '../../js/gpx.js';
@@ -7,6 +8,7 @@ import { build, buildDesk, buildRoute, climb, kcalPlan, km, met, ROUTES, summit,
 import { sample } from '../../sim/datos.js';
 import { ICONS } from './iconos.js';
 
+const Q = new URLSearchParams(location.search); if (Q.has('c')) document.documentElement.dataset.palette = Q.get('c');
 const NOW = new Date('2026-12-31T19:40:00'), D = sample(+NOW), KG = D.kg;
 const i = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 const zoneOf = (k, inc) => { const m = met(k, inc); return m < 3.6 ? 'easy' : m < 5.7 ? 'mid' : 'hard'; }, ZONES = { easy: ['Suave', 'Puedes charlar sin problema.'], mid: ['Medio', 'Hablas con frases completas.'], hard: ['Fuerte', 'Solo te salen frases cortas.'] };
@@ -50,8 +52,9 @@ const STOP = `<button class="stop">${i('parar')}Parar</button>`, wide = matchMed
 const steps = (a, b) => `<div class="adjust"><div class="stepper"><button class="round" aria-label="Bajar velocidad">${i('menos')}</button><p><b>${a}</b>km/h</p><button class="round" aria-label="Subir velocidad">${i('mas')}</button></div><div class="stepper"><button class="round" aria-label="Bajar cuesta">${i('menos')}</button><p><b>${b} %</b>cuesta</p><button class="round" aria-label="Subir cuesta">${i('mas')}</button></div></div>`;
 const more = `<div class="adjust__more"><button class="link">${i('saltar')}Siguiente tramo</button><button class="link">Terminar</button></div>`;
 const dock = (a, b) => wide ? `${steps(a, b)}<button class="btn btn--walk">${i('pausa')}Pausa</button>${more}${STOP}` : `<div class="dock__row"><button class="btn btn--walk">${i('ajustar')}Ajustar</button><button class="btn btn--walk">${i('pausa')}Pausa</button></div>${STOP}`;
-const ground = (z, next, el) => `<section class="ground" data-zone="${z}"><h2>${ZONES[z][0]}</h2><p>${ZONES[z][1]}</p><p class="next">${next}</p>${trail(el)}</section>`;
-S.entreno = () => walk({ kmh: '4,0', inc: 10, left: '2:16' }, ground('hard', 'Después, 3,5 km/h y 2 %', 7.7), dock('4,0', 10));
+const ground = (z, next, el, steps) => `<section class="ground" data-zone="${z}"><div class="ground__row"><div><h2>${ZONES[z][0]}</h2><p class="talk">${ZONES[z][1]}</p></div><p class="steps"><b>${num(steps)}</b>pasos</p></div><p class="next">${next}</p>${trail(el)}</section>`;
+const MOMENTS = { easy: [{ kmh: '3,5', inc: 2, left: '1:48' }, 'Después, 4,0 km/h y 10 %', 11.2, 2312], mid: [{ kmh: '4,8', inc: 5, left: '3:20' }, 'Después, 4,8 km/h y 3 %', 21.7, 4630], hard: [{ kmh: '4,0', inc: 10, left: '2:16' }, 'Después, 3,5 km/h y 2 %', 7.7, 2043] };
+S.entreno = () => { const z = Q.get('z') || 'hard', [o, next, el, steps] = MOMENTS[z]; return walk(o, ground(z, next, el, steps), dock(o.kmh, o.inc)); };
 S.aviso = () => walk({ kmh: '3,5', inc: 2, left: '0:04' }, `<section class="ground soon" data-zone="hard" role="status"><h2>Cambia en 4 segundos</h2><p class="to"><b>${i('sube')}4,0 <small>km/h</small></b><b>${i('sube')}10 %</b></p><div class="count"><i style="width:40%"></i></div></section>`, dock('3,5', 2));
 S.ajustar = () => wide ? S.entreno() : walk({ kmh: '4,0', inc: 10, left: '2:16', small: true }, '', `${steps('4,0', 10)}${more}<button class="btn btn--walk">Listo</button>${STOP}`);
 S['sin-conexion'] = () => walk({ kmh: '4,0', inc: 10, left: '2:05', cut: true }, `<section class="ground cut" role="alert" style="--rise:0px"><h2>Conexión perdida</h2><p>La cinta puede seguir en marcha. Párala con su mando o con sus botones.</p><p class="next">Reconectando, intento 2 de 20</p></section>`, `<button class="stop stop--far">${i('sinbt')}<span>Parar<small>Ahora no llega a la cinta. Usa el mando.</small></span></button>`, 'stale');
@@ -92,5 +95,5 @@ S.ajustes = () => page('ajustes', 'Ajustes', `<div class="two"><div><section><h2
   <div><section><h2>Cinta</h2><div class="rows"><div><span class="grow"><b>URTM051</b><br><span class="small soft">1 a 6 km/h, 0 a 14 %. Firmware V90.08.15</span></span></div><button><span class="grow">Ficha y últimas órdenes</span>${i('ir')}</button><button><span class="grow">Seguridad</span>${i('ir')}</button></div></section>
   <section><h2>Entrenos y datos</h2><div class="rows"><button><span class="grow">Pegar un entreno o una copia</span>${i('ir')}</button><button><span class="grow">Copiar mis datos</span>${i('ir')}</button><button><span class="grow">Instalar CyberPad</span>${i('ir')}</button></div></section></div></div>`, `<button class="btn">${i('bt')}Conectar</button>`);
 
-const p = new URLSearchParams(location.search).get('p') || 'hoy';
+const p = Q.get('p') || 'hoy';
 document.body.innerHTML = (S[p] || S.hoy)();

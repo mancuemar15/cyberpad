@@ -43,9 +43,10 @@ Lo que incumple las reglas, de más a menos grave:
 - **Ajustar en dos pasos:** los botones de velocidad y cuesta quedan detrás de **Ajustar** en el móvil, para no tocarlos sin querer. En escritorio están siempre, porque se usan con ratón.
 - **Aviso de cambio:** ocupa el suelo los 10 segundos anteriores, también al trabajar. La voz y el pitido siguen siendo opcionales.
 - **Sin conexión:** Parar sigue en su sitio, en discontinuo, y dice que no llega. No se guarda ninguna orden para después, porque nada se repite tras un corte.
-- **Pasos, km y kcal al caminar:** salen de la pantalla principal para dejar sitio a velocidad, cuesta y tiempo. Se ven al pausar y al terminar. Pendiente de lo que diga el dueño en la pausa.
+- **Pasos siempre a la vista:** el dueño los echó en falta. Van grandes sobre el suelo, a la derecha, donde la cuesta deja hueco. Solo los tapa el aviso de cambio, 10 segundos. Km y kcal, al pausar y al terminar.
+- **Fuera el naranja** de las zonas: no le gusta al dueño. Tres paletas a elegir, todas comprobadas con daltonismo: violeta, fucsia y azul (`?c=` en las maquetas).
 - **Icono de la app:** pasará a cobalto en el paso 6.
 
 ## Estado
 
-Paso 4: capturas enseñadas el 1 de enero de 2027. **Esperando el visto bueno.** La app no se ha tocado.
+Paso 4: segunda ronda, con los pasos y tres paletas. **Esperando que elija una.** La app no se ha tocado.
