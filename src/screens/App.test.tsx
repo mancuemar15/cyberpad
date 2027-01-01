@@ -66,6 +66,14 @@ describe('ruta larga fuera', () => {
 });
 test('responder a un día duro cambia los duros y deja igual los suaves', async () => { const w = await open({ i: 3, off: 1 }); await w.walk(); act(() => { w.runs.setState(s => ({ run: s.run && { ...s.run, el: 2400, sec: 2400 } })); }); await w.pass(1000); await w.tap('Fácil'); expect(w.me()).toMatchObject({ i: 4, off: 1, steep: 2 }); });
 
+describe('objetivo de 10.000 pasos', () => {
+  const walked = (steps: number) => ({ days: { '2026-06-08': { s: 60, km: 1, steps: 11000, up: 0, k: 0 }, '2026-06-10': { s: 3600, km: 2, steps, up: 0, k: 0 } } }), goal = () => screen.getByRole('meter', { name: 'Pasos de hoy' }).getAttribute('aria-valuetext');
+  test('en Hoy, lo que llevas y lo que falta, y cuántos días de la semana lo has cumplido', async () => { await open(walked(6200)); expect(goal()).toBe('6.200 de 10.000 pasos'); expect(screen.getByText('Te faltan 3.800 pasos, unos 50 min trabajando.')).toBeTruthy(); expect(screen.getByText(/en 2 días, uno con el objetivo cumplido/)).toBeTruthy(); });
+  test('cada día empieza de cero', async () => { const w = await open(walked(10400)); expect(screen.getByText('Objetivo de pasos cumplido.')).toBeTruthy(); expect(screen.getByText(/en 2 días, 2 con el objetivo cumplido/)).toBeTruthy(); vi.setSystemTime(new Date(2026, 5, 11, 7)); await w.pass(1000); expect(goal()).toBe('0 de 10.000 pasos'); });
+  test('en Trabajar, al elegir los minutos', async () => { const w = await open(walked(6200)); await w.tap('Trabajar'); expect(text('pasos-que-faltan')).toBe('Te faltan 3.800 pasos, unos 50 min trabajando.'); });
+  test('en Datos, una línea en la gráfica de pasos', async () => { const w = await open(walked(6200)); await w.tap('Datos'); expect(document.querySelector('[data-mark]')).toBeNull(); act(() => { screen.getByRole('radio', { name: 'Pasos' }).click(); }); expect(document.querySelector('[data-mark]')).toBeTruthy(); expect(screen.getByText(/La línea es tu objetivo/)).toBeTruthy(); });
+});
+
 describe('pantallas', () => {
   test('Hoy: la sesión que toca, con una sola acción principal', async () => { await open({ i: 1 }); expect(screen.getByRole('heading', { name: 'Cuestas de fuerza' })).toBeTruthy(); expect(text('cual')).toMatch(/Semana 1, sesión 2 de 5/); expect(button('Empezar')).toBeTruthy(); });
   test('Hoy: elegir otra sesión del plan y volver', async () => { const w = await open({ i: 1 }); await w.tap('Elegir otra sesión del plan'); act(() => { fireEvent.click(screen.getAllByRole('button', { name: /^Intervalos 3\+3/ })[0]!); }); expect(screen.getByRole('heading', { name: 'Intervalos 3+3' })).toBeTruthy(); await w.tap('Sesión de hoy'); expect(screen.getByRole('heading', { name: 'Cuestas de fuerza' })).toBeTruthy(); }, 10000);

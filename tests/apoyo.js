@@ -67,7 +67,7 @@ export const go = async (p, tab) => { await tap(p, `ir-${tab}`); await p.waitFor
 export const UP = '[aria-label="Subir velocidad"]', DOWN = '[aria-label="Bajar velocidad"]', STEEPER = '[aria-label="Subir cuesta"]', FLATTER = '[aria-label="Bajar cuesta"]';
 export const alertOf = p => text(p, 'problema');
 // Lo caminado hoy: pasos, km y minutos.
-export const today = async p => { await go(p, 'train'); return p.evaluate(() => [...document.querySelectorAll('[data-testid=hoy] dd')].slice(0, 3).map(x => x.textContent)); };
+export const today = async p => { await go(p, 'train'); return p.evaluate(() => [document.querySelector('[data-testid=objetivo] b'), ...document.querySelectorAll('[data-testid=hoy] dd')].slice(0, 3).map(x => x.textContent)); };   // pasos, km y minutos
 
 // Terminar antes de tiempo está detrás de Pausa.
 export async function end(p) { if (await text(p, 'pausa') === 'Pausa') await tap(p, 'pausa'); await p.waitForTimeout(40); await tap(p, 'terminar'); await p.waitForTimeout(40); }

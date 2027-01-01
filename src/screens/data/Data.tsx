@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { dayKeys, dayOf } from '../../domain/days.ts';
 import { date, dec, num, when } from '../../domain/format.ts';
+import { GOAL } from '../../domain/goal.ts';
 import type { Session } from '../../domain/saved.ts';
 import { sessionKey } from '../../domain/saved.ts';
 import { legsOf, summit, sumWeek, weekOf } from '../../domain/week.ts';
@@ -33,7 +34,7 @@ export function Data() {
     <Sides main={<Stack>
       <Segmented label="Qué ver" options={METRICS} value={metric} onChange={setMetric} />
       <Figure id="semana" value={TOTAL[metric](now[metric])} label={`${SAY[metric]}. La pasada, ${TOTAL[metric](before[metric])}.`} />
-      <Stack gap="s"><WeekChart week={week} metric={metric} />{metric === 'minutes' ? <Legend zones={now.zones} rest={now.rest} /> : metric === 'steps' && <Text soft small>Miles de pasos al día</Text>}</Stack>
+      <Stack gap="s"><WeekChart week={week} metric={metric} />{metric === 'minutes' ? <Legend zones={now.zones} rest={now.rest} /> : metric === 'steps' && <Text soft small>Miles de pasos al día. La línea es tu objetivo, {num(GOAL)}.</Text>}</Stack>
       <Facts wide items={[['pasos', num(now.steps)], ['km', dec(now.km, 1)], ['m de subida', num(now.up)], ['kcal', num(now.kcal)]]} />
     </Stack>} side={<Stack gap="l">
       {up >= 1 && <Section title="Tu subida"><Text>{summit(up)}</Text></Section>}

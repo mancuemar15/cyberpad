@@ -1,7 +1,8 @@
 .profile { position: relative; display: flex; align-items: flex-end; gap: var(--s0); height: var(--h-chart); margin-inline: calc(var(--edge) * -1); }
 .profile i, .trail i { flex: var(--w) 0 0; height: var(--h); border-radius: var(--r-mark) var(--r-mark) 0 0; }
 .profile i { background: var(--zone); transition: opacity var(--fast); }
-.picking i:not([data-picked]) { opacity: .3; }
+.picking i:not([data-picked]) { opacity: .25; }
+.picking [data-picked] { box-shadow: 0 var(--thick) 0 var(--ink); }   /* no solo color */
 .mini { flex: none; gap: var(--hair); width: var(--mini-w); height: var(--mini-h); margin: 0; }
 .mini i { border-radius: var(--s0) var(--s0) 0 0; }
 .mark { position: absolute; inset-block: calc(var(--s1) * -1); left: var(--at); width: var(--thick); margin-left: calc(var(--thick) / -2); border-radius: var(--r-full); background: var(--ink); }

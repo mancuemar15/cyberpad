@@ -23,6 +23,8 @@ Viven en `src/ui` y se importan siempre de `src/ui/index.ts`. Por dentro usan Re
 | Algo que no hace falta ver siempre | `Fold` | Una pantalla nueva |
 | Cifras sueltas | `Facts` | Una tabla |
 | Una cifra protagonista | `Figure` | Un título |
+| Cuánto se lleva de un total | `Meter` | Una gráfica |
+| Un valor por día, con un objetivo | `Columns` con `mark` | Otra columna |
 | Un entreno de un vistazo | `Profile` con `Legend` | Solo el color |
 | Que una gráfica se pueda tocar | `Pickable` alrededor y `Detail` debajo | Un aviso flotante |
 | Un valor por día | `Columns` | Una tarta |
