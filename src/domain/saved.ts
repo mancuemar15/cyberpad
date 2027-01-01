@@ -2,6 +2,7 @@
 // Lo que llega de fuera (lo guardado, una copia pegada o la base de datos) pasa siempre por clean().
 import type { Days, Mark } from './days.ts';
 import { add, EMPTY } from './days.ts';
+import { MARKS } from './coach.ts';
 import { DESK, GRADES, MINUTES, SHAPES } from './desk.ts';
 import { dayKey, isDay } from './format.ts';
 import type { Route } from './gpx.ts';
@@ -27,13 +28,14 @@ export interface OwnRoute { at: number; v: Route | null }  // v vacío: ruta qui
 export interface Settings {
   i: number; off: number; seed: number; kg: number;         // plan: sesión que toca, dureza y recorrido. Peso
   steep: Steep;                                            // dureza de los días duros
+  marks: string;                                           // lo que la cinta no puede saber: coach.ts
   snd: boolean; bip: boolean; auto: boolean; autod: boolean;   // voz, pitido y cambios automáticos al entrenar y al trabajar
   d: number; min: number; h: number; mix: number;          // trabajar: tarea, minutos, cuesta máxima y forma
   r: string; pace: number; eff: number;                    // ruta, ritmo y ajuste de esfuerzo
 }
 export type Setting = keyof Settings;
 export const PREFS = { snd: true, d: 0, min: 30, h: 2, mix: 0, autod: true, bip: false, r: 'c1', pace: 1, eff: 0, auto: false } satisfies Partial<Settings>;
-export const START: Settings = { i: 0, off: 0, seed: 7, kg: 0, steep: null, ...PREFS };
+export const START: Settings = { i: 0, off: 0, seed: 7, kg: 0, steep: null, marks: '', ...PREFS };
 export const SETTINGS = Object.keys(START) as Setting[];
 export const isPref = (f: Setting) => f in PREFS;
 
@@ -56,7 +58,7 @@ export const isPaces = (x: unknown): x is Pace[] => Array.isArray(x) && x.length
 const VALID: Record<Setting, (x: unknown) => boolean> = {
   i: int(0, SIZE - 1), off: int(...HARDNESS), steep: int(...STEEPNESS), seed: int(0, 1e9), kg: x => x === 0 || isKg(x),
   snd: yes, bip: yes, auto: yes, autod: yes, d: int(0, DESK.length - 1), min: x => MINUTES.includes(x as number), h: int(0, GRADES.length - 1), mix: int(0, SHAPES.length - 1),
-  r: isText, pace: int(0, PACES.length - 1), eff: int(...EFFORT),
+  marks: x => isText(x) && x.length <= 4000 && MARKS.test(x), r: isText, pace: int(0, PACES.length - 1), eff: int(...EFFORT),
 };
 const SESSION: Record<keyof Session, (x: unknown) => boolean> = { d: isTime, a: isTime, n: isText, s: isAmount, km: isAmount, up: isAmount, steps: isAmount, k: isAmount, r: int(-1, 1), id: isText, desk: yes, ok: yes, hard: yes, m: yes, by: isId, p: isPaces };
 
@@ -78,7 +80,7 @@ export function clean(input: unknown, own: string): Clean {
   const times = isObj(o.at) ? o.at : {}, at = {} as Record<Setting, number>;
   for (const f of SETTINGS) {
     const chosen = f in set && set[f] !== START[f], t = times[f];   // elegido a propósito, no el valor de fábrica
-    at[f] = isTime(t) ? t : f === 'kg' || f === 'steep' ? (chosen ? last || 1 : 0) : isPref(f) ? Number(chosen) : last || Number(chosen);
+    at[f] = isTime(t) ? t : f === 'kg' || f === 'steep' || f === 'marks' ? (chosen ? last || 1 : 0) : isPref(f) ? Number(chosen) : last || Number(chosen);
   }
   return { ...set as Partial<Settings>, at, by, names, log, routes, belt };
 }

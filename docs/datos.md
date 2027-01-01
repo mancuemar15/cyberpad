@@ -41,6 +41,7 @@ La copia de trabajo está en `localStorage`, clave `cyberpad.plan`:
 | `run` | Sesión en marcha, para recuperarla al recargar |
 | `out`, `rev`, `origin` | Lo pendiente de subir, hasta dónde se ha bajado y de qué base de datos |
 | `dev`, `names` | Identificador de este aparato y nombre de cada uno |
+| `marks` | Fuerza en casa, con los kilos del chaleco, y rutas largas hechas fuera: `2027-01-08F7,2027-01-09L` |
 | `at` y resto | Plan, peso y preferencias, con la hora de su último cambio |
 
 Si lo guardado no se puede leer, se aparta en `cyberpad.plan.roto` y se avisa.

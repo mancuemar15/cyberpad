@@ -5,7 +5,8 @@ import { kcalMin } from '../../domain/effort.ts';
 import { dayKey } from '../../domain/format.ts';
 import { WARNING, where } from '../../domain/moment.ts';
 import type { Feel } from '../../domain/progress.ts';
-import { advance, half } from '../../domain/progress.ts';
+import { finish } from '../../domain/coach.ts';
+import { half } from '../../domain/progress.ts';
 import type { Session } from '../../domain/saved.ts';
 import type { Pace } from '../../domain/week.ts';
 import type { Leg, Workout } from '../../domain/workout.ts';
@@ -93,7 +94,7 @@ export function save(r: Feel) {
   const run = current(); if (!run) return;
   const { work } = run, now = me(), ok = half(run), desk = !!work.desk, round = Math.round;
   const entry: Session = { d: Date.now(), a: run.start, n: work.n, s: round(run.sec), km: round(run.km * 1000) / 1000, up: round(run.up), steps: round(run.steps), k: round(run.kcal), r, ...work.id && { id: work.id }, desk, ok, hard: !desk && ok && tough(work.t) >= HARD, m: run.real, by: now.dev, p: run.p };
-  patch({ ...advance(now, run, r), log: [...now.log, entry] });
+  patch({ ...finish(now, run, r, new Date()), log: [...now.log, entry] });
   mark('log', entry.d); if (run.loose) mark('days', `${now.dev}/${dayKey()}`);
   close();
 }

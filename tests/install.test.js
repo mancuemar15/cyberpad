@@ -31,7 +31,7 @@ describe('aplicación instalada', { concurrency: 3 }, () => {
     await done(p);
   });
   test('sin internet abre, hace una sesión y la recupera al recargar', async () => {
-    const p = await open(); await ready(p); await p.context().setOffline(true); await p.reload(); assert.equal(await text(p, 'entreno'), 'Base');
+    const p = await open(); await ready(p); const today = await text(p, 'entreno'); assert.ok(today); await p.context().setOffline(true); await p.reload(); assert.equal(await text(p, 'entreno'), today, 'aconseja lo mismo sin internet');
     await tap(p, 'empezar'); await p.waitForTimeout(700); await p.reload(); await p.waitForTimeout(200); assert.ok(await there(p, 'caminando'));
     await p.goto(`${p.site.url}?x=1`); assert.match(await p.title(), /CyberPad/); await done(p);
   });

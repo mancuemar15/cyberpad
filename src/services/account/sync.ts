@@ -18,7 +18,7 @@ import { accounts } from './state.ts';
 
 const ACCOUNT = 'cyberpad.cuenta';
 // Cómo se llama cada ajuste en la base de datos.
-const NAMES: Record<Setting, string> = { i: 'sesion_del_plan', off: 'dureza', steep: 'dureza_dias_duros', seed: 'recorrido', kg: 'peso', snd: 'voz', bip: 'pitido', auto: 'automatico_al_entrenar', autod: 'automatico_al_trabajar', r: 'ruta', pace: 'ritmo', eff: 'esfuerzo', d: 'tarea', min: 'minutos', h: 'cuesta_maxima', mix: 'forma' };
+const NAMES: Record<Setting, string> = { i: 'sesion_del_plan', off: 'dureza', steep: 'dureza_dias_duros', marks: 'marcas', seed: 'recorrido', kg: 'peso', snd: 'voz', bip: 'pitido', auto: 'automatico_al_entrenar', autod: 'automatico_al_trabajar', r: 'ruta', pace: 'ritmo', eff: 'esfuerzo', d: 'tarea', min: 'minutos', h: 'cuesta_maxima', mix: 'forma' };
 let job: Promise<string> | null = null, repeat = false, later = 0, dirty = false;
 
 const who = () => accounts.getState().account, tell = (message: string) => { accounts.setState({ message }); };

@@ -1,18 +1,19 @@
 import { clock, dec, num } from '../../domain/format.ts';
-import { resultOf, sayAnswer } from '../../domain/progress.ts';
+import { sayResult } from '../../domain/coach.ts';
+import { sayAnswer } from '../../domain/progress.ts';
 import { legsOf } from '../../domain/week.ts';
 import { total } from '../../domain/workout.ts';
 import { discard, save } from '../../services/workout/session.ts';
 import type { Run } from '../../services/workout/state.ts';
 import { Button, Equal, Facts, Inline, Page, Section, Stack, Text, Title } from '../../ui/index.ts';
-import { useBelt, useMe } from '../hooks.ts';
+import { useBelt, useCoached, useMe, useNow } from '../hooks.ts';
 import { Chart } from '../session/session.tsx';
 
 export function Finished({ run }: { run: Run }) {
-  const moving = useBelt(s => s.linked && (s.live.kmh ?? 0) > 0), plan = useMe(({ i, off, seed, steep }) => ({ i, off, seed, steep })), kg = useMe(me => me.kg), legs = legsOf({ s: run.sec, p: run.p }), whole = run.sec >= total(run.work.t) * 54;
+  const moving = useBelt(s => s.linked && (s.live.kmh ?? 0) > 0), me = useCoached(), now = useNow(), kg = useMe(me => me.kg), legs = legsOf({ s: run.sec, p: run.p }), whole = run.sec >= total(run.work.t) * 54;
   const facts: [string, string][] = [['duración', clock(Math.round(run.sec))], ['km', dec(run.km, 2)], ['pasos', run.counts ? num(run.steps) : '–'], ['m de subida', num(run.up)]]; if (kg) facts.push(['kcal', num(run.kcal)]);
   return <Page title="Terminado"><Stack>
-    <Title hint={`${whole ? 'Sesión completa.' : 'Sesión acortada.'} ${resultOf(plan, run)}`}>{run.work.n}</Title>
+    <Title hint={`${whole ? 'Sesión completa.' : 'Sesión acortada.'} ${sayResult(me, run, new Date(now))}`}>{run.work.n}</Title>
     {legs.length > 0 && <Chart legs={legs} label="Ritmo real" />}
     <Facts wide id="resultado" items={facts} />
     {moving && <Text><b>La cinta sigue en marcha: para cuando quieras.</b></Text>}

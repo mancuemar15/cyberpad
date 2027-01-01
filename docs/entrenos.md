@@ -1,6 +1,6 @@
 # De dónde salen los entrenos
 
-- **El plan** dura 4 semanas, con 5 sesiones cada una. Sube tres y baja la cuarta.
+- **El plan** dura 4 semanas, con 5 sesiones cada una. Sube tres y baja la cuarta. Cada día te dice qué toca y por qué.
 - **Dos días duros** (Cuestas de fuerza e Intervalos) mejoran la forma por intensidad. **Los suaves**, por tiempo.
 - **Se ajusta a ti.** Al terminar respondes si ha sido fácil, en su punto o muy duro, y las próximas cuestas de ese tipo suben o bajan un punto.
 - **El esfuerzo se mide en MET**, juntando velocidad y cuesta: suave es menos de 3,6; medio, hasta 5,7; fuerte, lo demás.
@@ -24,7 +24,7 @@ Es una guía, no un consejo médico.
   Por qué estas duraciones: [ADR-0014](adr/0014-dias-duros-aparte.md).
 - **Cómo de fuerte.** En los tramos fuertes de los intervalos solo deberías poder decir unas pocas palabras. Si puedes charlar, responde «Fácil».
 - **Ajuste.** Al terminar se responde fácil, en su punto o muy duro. Eso sube o baja un punto la inclinación de las próximas sesiones del mismo tipo: las suaves entre -3 y +2, y los días duros y los retos entre -3 y +6. En la descarga, los días duros no pasan del 11 %. Son reglas fijas, no IA.
-- **Avance.** Con menos de la mitad de la sesión, el plan no avanza. Una ruta o un reto vale por la sesión dura o larga que tocaba. Treinta minutos trabajando valen por el Paseo activo. La Ruta larga se puede marcar como hecha fuera: el plan sigue, sin apuntar kilómetros ni pasos.
+- **Qué toca hoy.** Depende del día de la semana y de lo que lleves hecho: dos días duros sin juntarlos, uno suave, dos de fuerza en casa y la ruta larga. Las reglas y sus límites: [ADR-0017](adr/0017-que-toca-hoy.md). Con menos de la mitad de la sesión no cuenta. Un reto vale por un día duro; una ruta, por un día duro entre semana y por la larga en fin de semana.
 - **Pasos.** El objetivo es de 10.000 al día. Casi todo el beneficio llega entre 7.000 y 9.000, y hasta 12.000 aún añade algo. Los pasos los cuenta la cinta. Los minutos que faltan dependen de la velocidad: la que lleva la banda o, si está quieta, la de la tarea elegida en Trabajar. Parten de los pasos por minuto medidos en cinta en adultos de 21 a 40 años (76 a 2 km/h, 84 a 2,4, 96 a 3,2) y se corrigen con tu zancada, según tus cinco últimas sesiones medidas. El cálculo está en `src/domain/goal.ts`.
 - **Trabajar.** La velocidad es fija según la tarea, para poder teclear, y lo que cambia es la cuesta. Hay cinco recorridos (olas, colinas, escalones, repechos y pirámide): cada día toca uno y **Otro recorrido** lo cambia. La cuesta máxima es 6, 10 o 14 %, y se reduce al revisar a fondo o en llamadas. En las bajadas nunca se queda en llano, para que la sesión no se haga floja. Aquí los cambios automáticos vienen activados y se eligen aparte de los del plan.
 - **Ritmo de las rutas.** La ruta fija los kilómetros y las cuestas; el ritmo fija el esfuerzo, y de ahí sale la velocidad en cada tramo:
@@ -58,6 +58,7 @@ Para pedírselo a una IA:
 
 ## Fuentes
 
+- Chaleco lastrado: [caminar con el 10 % del peso, 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13451251/), leído completo
 - Minutos e intensidad: [Mattioni Maturana y otros, 2026](https://doi.org/10.1007/s40279-026-02528-y), leído completo
 - Cuánto a la semana: [OMS, 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/) y [Lee y otros, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9378548/)
 - Pasos por minuto a cada velocidad: [CADENCE-adults, 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6337834/)

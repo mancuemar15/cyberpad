@@ -14,8 +14,8 @@ describe('cuenta y base de datos', { concurrency: 3 }, () => {
   });
   test('terminar en uno avanza el plan en el otro, sin pulsar nada', async () => {
     const cloud = await supabase();
-    const a = await cloud.device({ i: 3, kg: 70, log: [entry(1000)], days: {}, run: finished() }, { inside: true }), z = await cloud.device(); await idle(a); await enter(z, cloud); await go(z, 'train'); assert.match(await text(z, 'cual'), /sesión 4 de 5/);
-    await rate(a, '0'); await z.reload(); await z.waitForTimeout(200); await idle(z); await go(z, 'train'); assert.match(await text(z, 'cual'), /sesión 5 de 5/);
+    const a = await cloud.device({ i: 3, kg: 70, log: [entry(1000)], days: {}, run: finished() }, { inside: true }), z = await cloud.device(); await idle(a); await enter(z, cloud); assert.equal((await saved(z)).i, 3);
+    await rate(a, '0'); await z.reload(); await z.waitForTimeout(200); await idle(z); const x = await saved(a), y = await saved(z); assert.deepEqual([y.i, y.log], [x.i, x.log]); assert.notEqual(y.i, 3, 'la semana ya tiene una sesión hecha');
     await done(a, z);
   });
   test('la dureza de los días duros viaja entre aparatos, y uno que no la ha tocado no la borra', async () => {
@@ -30,7 +30,7 @@ describe('cuenta y base de datos', { concurrency: 3 }, () => {
     const s = { i: 3, kg: 70, log: [entry(1000)], days: {} }, a = await cloud.device({ ...s, run: finished() }, { inside: true }), z = await cloud.device({ ...s, run: finished() }, { inside: true }); await idle(a); await idle(z);
     cloud.mode = 'off'; await rate(a, '0'); await rate(z, '1'); assert.match(await text(a, 'nube'), /Sin conexión/); assert.equal(await alertOf(a), '');
     cloud.mode = ''; await sync(a); await sync(z); await sync(a);
-    const x = await saved(a), y = await saved(z); assert.equal(x.log.length, 3); assert.deepEqual(x.log, y.log); assert.deepEqual([x.i, y.i, x.off, y.off, x.steep, y.steep], [4, 4, 0, 0, 1, 1], 'era un día duro: solo sube la dureza de esos días');
+    const x = await saved(a), y = await saved(z); assert.equal(x.log.length, 3); assert.deepEqual(x.log, y.log); assert.deepEqual([x.i, y.i, x.off, y.off, x.steep, y.steep], [0, 0, 0, 0, 1, 1], 'era un día duro: solo sube la dureza de esos días');
     await done(a, z);
   });
   test('mismo día en dos aparatos: se suma', async () => {

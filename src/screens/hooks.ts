@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useStore } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
+import type { Coached } from '../domain/coach.ts';
+import { advise, adviseWork, planAt } from '../domain/coach.ts';
 import { ownGroups } from '../domain/own.ts';
 import type { Me } from '../domain/saved.ts';
 import type { AllDays } from '../domain/days.ts';
@@ -19,11 +21,15 @@ export const useDays = (): AllDays & Pick<Me, 'log'> => useMe(me => ({ days: me.
 // La hora, que avanza de minuto en minuto. Dibujar no puede mirar el reloj por su cuenta.
 export const useNow = () => useBelt(s => Math.floor(s.now / 6e4) * 6e4);
 export const useMoving = () => useBelt(s => isMoving(s, s.now));
-// Lo que falta para el objetivo de hoy, a la velocidad de la banda o, si está quieta, a la de la tarea elegida en Trabajar.
-export function useGoal() {
-  const days = useDays(), { steps } = dayOf(days, dayKey(new Date(useNow()))), chosen = useMe(me => DESK[me.d]?.k ?? 0), moving = useMoving(), live = useBelt(s => s.live.kmh ?? 0);
-  return sayGoal(steps, days.log, moving ? live : chosen);
-}
+// A qué velocidad se camina trabajando: la de la banda o, si está quieta, la de la tarea elegida en Trabajar.
+function useWorkSpeed() { const chosen = useMe(me => DESK[me.d]?.k ?? 0), moving = useMoving(), live = useBelt(s => s.live.kmh ?? 0); return moving ? live : chosen; }
+function useSteps() { const days = useDays(); return dayOf(days, dayKey(new Date(useNow()))).steps; }
+// Lo que falta para el objetivo de hoy.
+export function useGoal() { const kmh = useWorkSpeed(), steps = useSteps(), log = useMe(me => me.log); return sayGoal(steps, log, kmh); }
+// Lo que miran las recomendaciones, y lo que aconsejan hoy.
+export const useCoached = (): Coached => useMe(({ i, off, seed, steep, log, marks }) => ({ i, off, seed, steep, log, marks }));
+export function useAdvice() { const me = useCoached(), now = useNow(); return useMemo(() => { const d = new Date(now); return { ...advise(me, d), plan: planAt(me, d) }; }, [me, now]); }
+export function useWorkAdvice() { const me = useCoached(), now = useNow(), steps = useSteps(), kmh = useMe(x => DESK[x.d]?.k ?? 0); return adviseWork(me, new Date(now), steps, kmh); }
 export function useOwnGroups() { const routes = useMe(me => me.routes); return useMemo(() => ownGroups(routes), [routes]); }
 
 const WIDE = '(min-width: 900px)';                         // el mismo corte que en las hojas de estilo
