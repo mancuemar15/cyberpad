@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { addMark, advise, adviseLoad, adviseVest, adviseWork, ease, finish, hasMark, monthOf, outdoors, planAt, removeMark, sayMonth, sayResult, sayVest, topped, vestOn, weekState } from './coach.ts';
+import { addMark, advise, adviseLoad, adviseVest, adviseWork, ease, finish, hasMark, monthOf, offerEase, outdoors, planAt, removeMark, sayMonth, sayResult, sayVest, topped, vestOn, weekState } from './coach.ts';
 import type { Coached } from './coach.ts';
 import { met } from './effort.ts';
 import { build, SESSIONS } from './plan.ts';
@@ -69,10 +69,15 @@ describe('el chaleco lastrado', () => {
     for (const [, k, c] of t.slice(1, 4)) { const now = ease([[1, k, c]], 80, 8, 0)[0]!; expect(Math.abs(met(k, now[2], 1.1) / met(k, c) - 1)).toBeLessThan(.04); }
     expect(ease(t, 80, 6, 6)).toBe(t); expect(ease(t, 80, 6, 7)).toBe(t); expect(ease(t, 0, 8, 0)).toBe(t); expect(ease(t, 80, 10, 6)[2]![2]).toBe(13);
   });
-  test('y lo cuenta', () => {
-    const t = [[4, 4, 10]] as const, tip = { kg: 0, why: 'Es una sesión suave.' }, yes = { kg: 6, why: 'Con 7 kg te pareció fácil.' };
-    expect(sayVest(tip, 80, 0, t, t)).toBe('Es una sesión suave. Si te apetece llevarlo, elige los kilos y la cuesta bajará para que cueste lo mismo.'); expect(sayVest(yes, 80, 0, t, t)).toBe('Con 7 kg te pareció fácil.');
-    expect(sayVest(tip, 80, 8, t, ease(t, 80, 8, 0))).toBe('La cuesta baja del 10 al 9\u00a0% para que cueste lo mismo.'); expect(sayVest(yes, 80, 6, t, t)).toBe('La cuesta no cambia: hoy lo que sube es el peso.'); expect(sayVest(tip, 80, 6, [[4, 4, 0]], [[4, 4, 0]])).toBe('La cuesta no cambia.'); expect(sayVest(tip, 0, 8, t, t)).toBe('Pon tu peso en Ajustes para ajustar la cuesta.');
+  test('pregunta si ajustar la cuesta, con lo recomendado marcado', () => {
+    const t = [[4, 4, 10], [4, 4, 14]] as const, ask = (kg: number, vest: number, due = 0) => { const x = offerEase(t, kg, vest, due); return x && { from: x.from, to: x.to, advised: x.advised }; };
+    expect(ask(80, 8)).toEqual({ from: 14, to: 12, advised: true }); expect(ask(80, 6, 6)).toEqual({ from: 14, to: 13, advised: false }); expect(ask(80, 10, 6)).toEqual({ from: 14, to: 13, advised: true });
+    expect([ask(80, 0), ask(0, 8), offerEase([[9, 4, 0]], 80, 8, 0)]).toEqual([null, null, null]);
+  });
+  test('y dice cuánto costará', () => {
+    const no = { kg: 0, why: 'Es una sesión suave.' }, yes = { kg: 6, why: 'Con 7 kg te pareció fácil.' }, t = [[4, 4, 14]] as const, say = (tip: typeof no, kg: number, vest: number, eased: boolean) => sayVest(tip, kg, vest, offerEase(t, kg, vest, tip.kg), eased);
+    expect(say(no, 80, 0, false)).toBe('Es una sesión suave. Si te apetece llevarlo, elige los kilos.'); expect(say(yes, 80, 0, false)).toBe('Con 7 kg te pareció fácil.'); expect(say(no, 0, 8, false)).toBe('Pon tu peso en Ajustes para ajustar la cuesta.'); expect(sayVest(no, 80, 8, null, false)).toBe('La cuesta no cambia.');
+    expect(say(no, 80, 8, true)).toBe('Te costará lo mismo que sin chaleco.'); expect(say(no, 80, 8, false)).toBe('Te costará más de lo previsto.'); expect(say(yes, 80, 6, false)).toBe('Te costará más que sin él: es lo que toca.'); expect(say(yes, 80, 6, true)).toBe('Te costará lo mismo que sin chaleco.'); expect(say(yes, 80, 10, true)).toBe('Te costará lo mismo que con 6 kg.'); expect(say(yes, 80, 10, false)).toBe('Te costará más de lo previsto.');
   });
 });
 describe('cuánto caminar trabajando', () => {

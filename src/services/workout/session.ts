@@ -32,13 +32,14 @@ function tell(run: Run, text: string) {
   if (run.work.desk) { if (me().bip) beep(); } else if (me().snd) speak(text);   // trabajando nunca habla: puedes estar en una llamada
 }
 
-// Kilos del chaleco para la próxima sesión. Cada una empieza sin él.
-export const wear = (vest: number) => { runs.setState({ vest }); };
+// Kilos del chaleco para la próxima sesión, y si la cuesta se ajusta a él. Cada una empieza sin él y vuelve a preguntar.
+export const wear = (vest: number) => { runs.setState(vest ? { vest } : { vest, eased: null }); };
+export const easeSlope = (eased: boolean) => { runs.setState({ eased }); };
 
 // i: qué sesión del plan es. custom: un entreno pegado.
 export function begin(work: Workout, { i = me().i, custom = false }: { i?: number; custom?: boolean } = {}) {
   prepare(); void awake(); belt.setState({ pickAny: false }); const { vest } = runs.getState();
-  runs.setState({ said: '', vest: 0, run: { work, ...vest && { vest }, start: Date.now(), p: [], real: false, el: 0, sec: 0, km: 0, up: 0, kcal: 0, steps: 0, counts: false, loose: null, last: Date.now(), seg: -1, warned: -1, custom, i, paused: false } });
+  runs.setState({ said: '', vest: 0, eased: null, run: { work, ...vest && { vest }, start: Date.now(), p: [], real: false, el: 0, sec: 0, km: 0, up: 0, kcal: 0, steps: 0, counts: false, loose: null, last: Date.now(), seg: -1, warned: -1, custom, i, paused: false } });
   tick(); keep();
 }
 

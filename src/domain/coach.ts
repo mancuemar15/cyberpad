@@ -54,9 +54,16 @@ export function adviseLoad(me: Coached, plan: Plan, i: number, now: Date): VestA
 export function ease(t: readonly Leg[], kg: number, vest: number, due: number): readonly Leg[] {
   const extra = load(kg, vest) / load(kg, due); return extra <= 1 ? t : t.map(([m, k, inc]): Leg => [m, k, Math.max(0, Math.round(((.1 + 1.8 * inc / 100) / extra - .1) / 1.8 * 100))]);
 }
-export function sayVest(tip: VestAdvice, kg: number, vest: number, before: readonly Leg[], after: readonly Leg[]) {
-  if (!vest) return tip.kg ? tip.why : `${tip.why} Si te apetece llevarlo, elige los kilos y la cuesta bajará para que cueste lo mismo.`; if (!kg) return 'Pon tu peso en Ajustes para ajustar la cuesta.';
-  const [from, to] = [before, after].map(t => Math.max(0, ...t.map(x => x[2]))) as [number, number]; return from > to ? `La cuesta baja del ${from} al ${to}\u00a0% para que cueste lo mismo.` : tip.kg ? 'La cuesta no cambia: hoy lo que sube es el peso.' : 'La cuesta no cambia.';
+// Lo que se pregunta al elegir los kilos: si bajar la cuesta máxima de from a to. advised: lo recomendado es bajarla.
+export interface Offer { t: readonly Leg[]; from: number; to: number; advised: boolean }
+export function offerEase(t: readonly Leg[], kg: number, vest: number, due: number): Offer | null {
+  if (!kg || !vest) return null;
+  const top = (x: readonly Leg[]) => Math.max(0, ...x.map(y => y[2])), less = ease(t, kg, vest, due), advised = top(less) < top(t), eased = advised ? less : ease(t, kg, vest, 0);
+  return top(eased) < top(t) ? { t: eased, from: top(t), to: top(eased), advised } : null;
+}
+export function sayVest(tip: VestAdvice, kg: number, vest: number, offer: Offer | null, eased: boolean) {
+  if (!vest) return tip.kg ? tip.why : `${tip.why} Si te apetece llevarlo, elige los kilos.`; if (!kg) return 'Pon tu peso en Ajustes para ajustar la cuesta.'; if (!offer) return 'La cuesta no cambia.';
+  if (eased) return tip.kg && offer.advised ? `Te costará lo mismo que con ${tip.kg} kg.` : 'Te costará lo mismo que sin chaleco.'; return offer.advised ? 'Te costará más de lo previsto.' : 'Te costará más que sin él: es lo que toca.';
 }
 
 // Qué sesión del plan es. Una ruta o un reto vale por un día duro, o por la larga si es fin de semana. ANY: dura, pero no una de las dos del plan.

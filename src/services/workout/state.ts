@@ -15,5 +15,6 @@ export interface Run {
   seg: number; warned: number;                             // último tramo anunciado y avisado
   still?: number; since?: number; done?: number; at?: number;   // desde cuándo está quieta o en marcha, último tramo mandado a la cinta y cuándo
 }
-// said: último aviso, para el lector de pantalla. vest: kilos del chaleco para la próxima sesión.
-export const runs = createStore<{ run: Run | null; said: string; vest: number }>(() => ({ run: null, said: '', vest: 0 }));
+// said: último aviso, para el lector de pantalla. Para la próxima sesión, vest: kilos del chaleco, y eased: si se ha pedido ajustar la cuesta a él
+// (nada: aún no se ha contestado y vale lo recomendado).
+export const runs = createStore<{ run: Run | null; said: string; vest: number; eased: boolean | null }>(() => ({ run: null, said: '', vest: 0, eased: null }));

@@ -25,7 +25,7 @@ La pestaña Hoy aconseja **una sesión y su motivo**, y debajo, **cuánto camina
 - **Cada semana de calendario usa una del plan.** La siguiente sube solo si la anterior salió bien: dos días duros, o uno y tres sesiones. Si no, se repite.
 - **Trabajando:** los minutos que faltan para 10.000 pasos, contando los del entreno de la tarde. En llano si toca día duro; si no, hasta el 6 %.
 - **Chaleco:** en la fuerza, desde 6 kg y subiendo uno cada dos días iguales. En la cinta, Hoy dice si conviene y por qué: solo en un día duro en el que la cuesta ya no puede subir más, porque pesa lo que uno o dos puntos de cuesta: [un 7 % más de gasto con el 10 % del peso](https://pmc.ncbi.nlm.nih.gov/articles/PMC13451251/), en 13 personas y en llano.
-- **Si te lo pones sin que toque, recalcula la sesión:** baja la cuesta hasta que cueste lo mismo, con la fórmula de caminar y tu peso. Si toca, la cuesta no baja: ese día el peso es lo que sube. En Trabajar y en las rutas la cuesta no cambia, porque la has elegido tú o es la del camino.
+- **Al elegir los kilos pregunta si ajustar la cuesta:** bajarla hasta que la sesión cueste lo mismo, con la fórmula de caminar y tu peso. Viene marcado lo recomendado: que sí, salvo si ese día toca chaleco, porque entonces el peso es lo que sube. Pregunta en cada sesión. En Trabajar y en las rutas la cuesta no cambia, porque la has elegido tú o es la del camino.
 
 Dos días intensos y dos de fuerza salen de la [revisión de 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13927039/). El reparto por días, el umbral de una semana buena y la subida del chaleco son criterio propio: nadie los ha probado.
 
