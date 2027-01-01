@@ -1,0 +1,14 @@
+{
+  "name": "cyberpad",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node build.js && node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0"
+  }
+}
