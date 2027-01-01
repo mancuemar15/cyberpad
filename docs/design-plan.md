@@ -6,7 +6,7 @@ Marca cada paso al terminarlo:
 
 - [x] 1. Revisar stack, pantallas, componentes y conexión.
 - [x] 2. Crear el simulador si no existe.
-- [ ] 3. Definir el sistema en DESIGN.md.
+- [x] 3. Definir el sistema en DESIGN.md.
 - [ ] 4. PAUSA: maquetar entreno, rutas, configuración y datos sin modificar todavía las pantallas de la app. Enseñar capturas a ancho de iPhone y escritorio, comparando lo actual con la propuesta. Esperar mi visto bueno; si pido cambios, ajustar y volver a enseñar.
 - [ ] 5. Crear tokens y componentes.
 - [ ] 6. Aplicarlos a entreno, rutas, configuración y datos.
@@ -35,3 +35,6 @@ Lo que incumple las reglas, de más a menos grave:
 ## Decisiones
 
 - **Simulador:** ya existía dentro de las pruebas. Ahora es `sim/cinta.js`, lo usan las pruebas y `npm run sim`, y se comprueba que no se publica.
+- **Acento:** de naranja a azul cobalto. El naranja era casi el de Strava, y dejar los cálidos libres permite que el rojo signifique solo Parar y peligro.
+- **Letra:** Archivo, en vez de Instrument Sans y Sofia Sans Condensed. Cubre cifras y texto con un archivo de 103 KB y evita depender de Google.
+- **Datos, pestaña propia:** hoy están en desplegables al final de otra pantalla.
