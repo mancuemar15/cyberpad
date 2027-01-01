@@ -41,6 +41,17 @@ describe('entreno', { concurrency: 4 }, () => {
 describe('pantallas', { concurrency: 4 }, () => {
   for (const size of ['iphone', 'escritorio']) test(`${size}: nada se sale y todo lo que se pulsa mide al menos 44 px`, async () => { const wrong = []; for (const name in PAGES) { const p = await open(name, { size }); wrong.push(...(await faults(p)).map(x => `${name}: ${x}`)); if (/conectada|marcha|conexion/.test(name)) await stop(p, size); await p.context().close(); } assert.deepEqual(wrong, []); });
 });
+// Textos que se pisan o se salen.
+const crowded = p => p.evaluate(() => {
+  const main = document.querySelector('main'), side = main.getBoundingClientRect(), list = [], o = [], walk = document.createTreeWalker(main, window.NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) { const e = n.parentElement; if (!n.data.trim() || !e.checkVisibility({ opacityProperty: true }) || e.closest('figure, table, [hidden]')) continue; let a = e, out = false; while (a && a !== main) { if (getComputedStyle(a).clipPath !== 'none') out = true; a = a.parentElement; } if (out) continue; const r = document.createRange(); r.selectNodeContents(n); for (const b of r.getClientRects()) if (b.width > 1) list.push([n.data.trim().slice(0, 24), b]); }
+  for (const [x, a] of list) { if (a.right > side.left + main.clientWidth + 1) o.push(`«${x}» se sale`); for (const [y, b] of list) if (a !== b && a.left < b.left && Math.min(a.right, b.right) - b.left > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 8) o.push(`«${x}» pisa «${y}»`); }
+  return [...new Set(o)];
+});
+test('con la letra un 30 % más grande, nada se pisa ni se sale en ninguna pestaña', async () => {
+  const wrong = [], names = Object.keys(PAGES); await Promise.all([0, 1, 2, 3].map(async k => { for (let i = k; i < names.length; i += 4) { const p = await open(names[i]); await p.addStyleTag({ content: 'html { font-size: 130% }' }); await p.clock.runFor(300); wrong.push(...(await crowded(p)).map(x => `${names[i]}: ${x}`)); await p.context().close(); } }));
+  assert.deepEqual(wrong, []);
+});
 test('la barra de abajo no se mueve al deslizar: se desliza el contenido, nunca la página', async () => {
   const wrong = [], look = p => p.evaluate(() => { const d = document.documentElement, t = document.querySelector('nav') ?? document.querySelector('footer'), m = document.querySelector('main'); return { page: [d.scrollTop, document.body.scrollTop, d.scrollHeight - innerHeight], bar: innerHeight - t.getBoundingClientRect().bottom, top: t.getBoundingClientRect().top, inner: m.scrollTop, end: m.getBoundingClientRect().bottom, left: m.scrollHeight - m.clientHeight - m.scrollTop, bounce: getComputedStyle(d).overscrollBehaviorY }; });
   for (const name of ['hoy', 'hoy-en-marcha', 'hoy-sin-conexion', 'rutas', 'datos', 'ajustes', 'entreno-fuerte', 'entreno-pausa']) {

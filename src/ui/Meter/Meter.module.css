@@ -1,6 +1,6 @@
-.meter { display: grid; gap: var(--s2); font: var(--t-small); }
-.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s3); color: var(--soft); }
-.head label, .head :first-child { color: var(--ink); font: var(--t-strong); }
+.meter, .base { display: grid; gap: var(--s2); }
+.head { color: var(--soft); font: var(--t-body); }
+.head b { color: var(--ink); font: var(--f-m); font-stretch: var(--wide); letter-spacing: var(--tight); }
 .track { height: var(--s2); border-radius: var(--r-mark); background: var(--line); overflow: hidden; }
-.track i { display: block; width: var(--part); height: 100%; background: var(--zone-mid); }
-.note { min-height: var(--line-small); color: var(--soft); }
+.track i { display: block; width: var(--part); height: 100%; background: var(--accent-text); }
+.note { color: var(--soft); font: var(--t-small); }

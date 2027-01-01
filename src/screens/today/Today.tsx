@@ -32,11 +32,20 @@ function PlanList({ current }: { current: number }) {
   </Fold>;
 }
 
+function sayWeek({ walked, minutes, steps, reached }: ReturnType<typeof sumWeek>) {
+  if (!walked) return 'Aún no has caminado esta semana.';
+  return `${hours(minutes)}${steps ? ` y ${num(steps)} pasos` : ''} en ${walked === 1 ? 'un día' : `${walked} días`}${reached ? `, ${reached === 1 ? 'uno' : reached} con el objetivo cumplido` : ''}.`;
+}
+
 function Side() {
   const days = useDays(), kg = useMe(me => me.kg), time = useNow(), now = dayOf(days, dayAt(time)), week = weekOf(days, new Date(time)), sum = sumWeek(week);
   return <Stack gap="l">
-    <Section title="Hoy llevas"><Facts id="hoy" items={[['pasos', num(now.steps)], ['km', dec(now.km, 2)], ['min', dec(Math.floor(now.s / 60), 0)], ['kcal', kg || now.k ? num(now.k) : '–']]} /><Meter id="objetivo" label="Objetivo de hoy" value={now.steps} max={GOAL} text={`${num(now.steps)} de ${num(GOAL)} pasos`}>{sayGoal(now.steps, days.log)}</Meter>{!kg && <Text soft small>Pon tu peso en Ajustes para ver las calorías.</Text>}</Section>
-    <Section title="Esta semana" hint={sum.walked ? `${hours(sum.minutes)}${sum.steps ? ` y ${num(sum.steps)} pasos` : ''} en ${sum.walked === 1 ? 'un día' : `${sum.walked} días`}` : 'Aún no has caminado esta semana.'}><WeekChart week={week} />{sum.reached > 0 && <Text soft small>Objetivo de pasos cumplido {sum.reached === 1 ? 'un día' : `${sum.reached} días`}.</Text>}</Section>
+    <Section title="Hoy llevas"><Stack>
+      <Meter id="objetivo" label="Pasos de hoy" value={now.steps} max={GOAL} figure={num(now.steps)} unit={`de ${num(GOAL)} pasos`}>{sayGoal(now.steps, days.log)}</Meter>
+      <Facts id="hoy" items={[['km', dec(now.km, 2)], ['min', dec(Math.floor(now.s / 60), 0)], ['kcal', kg || now.k ? num(now.k) : '–']]} />
+      {!kg && <Text soft small>Pon tu peso en Ajustes para ver las calorías.</Text>}
+    </Stack></Section>
+    <Section title="Esta semana" hint={sayWeek(sum)}><WeekChart week={week} /></Section>
   </Stack>;
 }
 

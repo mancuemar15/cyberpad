@@ -8,4 +8,4 @@ Se quita el zoom con los dedos y con dos toques: `touch-action` en `html` y `max
 
 ## Lo que se pierde
 
-Quien necesite la letra más grande ya no puede ampliar con los dedos. Le quedan el tamaño de texto del navegador y el zoom de accesibilidad del teléfono. Con la letra un 30 % mayor todo sigue cabiendo, y hay una prueba que lo vigila.
+Quien necesite la letra más grande ya no puede ampliar con los dedos. Le quedan el tamaño de texto del navegador y el zoom de accesibilidad del teléfono. Con la letra un 30 % mayor todo sigue cabiendo, y hay pruebas que lo vigilan. Con el doble de tamaño algunos textos se pisan: se acepta, porque el dueño usa el tamaño estándar.

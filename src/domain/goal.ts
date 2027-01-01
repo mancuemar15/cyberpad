@@ -16,5 +16,5 @@ export function goalOf(steps: number, log: readonly Session[]) {
 }
 export function sayGoal(steps: number, log: readonly Session[]) {
   const { done, left, minutes } = goalOf(steps, log);
-  return done ? 'Objetivo cumplido.' : `Te ${left === 1 ? 'falta' : 'faltan'} ${num(left)}: unos ${minutes} min a ritmo de trabajo.`;
+  return done ? 'Objetivo de pasos cumplido.' : `Te ${left === 1 ? 'falta 1 paso' : `faltan ${num(left)} pasos`}, unos ${minutes} min trabajando.`;
 }

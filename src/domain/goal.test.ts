@@ -7,5 +7,5 @@ describe('objetivo de pasos del día', () => {
   test('al llegar está cumplido, y pasarse también', () => { for (const x of [GOAL, 14000]) expect(goalOf(x, [])).toEqual({ done: true, left: 0, minutes: 0 }); });
   test('los minutos salen de tu propio ritmo al trabajar, si la cinta lo ha medido', () => { expect(goalOf(6200, [desk(3000)]).minutes).toBe(40); expect(goalOf(6200, [desk(900), desk(3000), desk(3000), desk(3000), desk(3000), desk(3000)]).minutes).toBe(40); });
   test('no se fía de un entreno, de lo previsto, de algo muy corto ni de un contador raro', () => { for (const x of [desk(3000, 1800, { desk: false }), desk(3000, 1800, { m: false }), desk(200, 120), desk(0), desk(90000)]) expect(goalOf(6200, [x]).minutes).toBe(50); });
-  test('lo cuenta con palabras', () => { expect(sayGoal(6200, [])).toBe('Te faltan 3.800: unos 50 min a ritmo de trabajo.'); expect(sayGoal(9999, [])).toBe('Te falta 1: unos 5 min a ritmo de trabajo.'); expect(sayGoal(10400, [])).toBe('Objetivo cumplido.'); });
+  test('lo cuenta con palabras', () => { expect(sayGoal(6200, [])).toBe('Te faltan 3.800 pasos, unos 50 min trabajando.'); expect(sayGoal(9999, [])).toBe('Te falta 1 paso, unos 5 min trabajando.'); expect(sayGoal(10400, [])).toBe('Objetivo de pasos cumplido.'); });
 });
