@@ -56,9 +56,9 @@ Se puede instalar como una aplicación, con su icono y su ventana. También abre
 | Aparato | Cómo |
 |---|---|
 | Android, Windows o Mac | En **Ajustes, Instalar**, o en el menú de Chrome o Edge |
-| iPhone o iPad | Para usar la cinta, abre la web en Bluefy y usa su opción de añadir a la pantalla de inicio |
+| iPhone o iPad | En Safari, **Compartir, Añadir a pantalla de inicio**. Sirve para ver el plan y las sesiones, no para la cinta |
 
-En el iPhone también se puede añadir desde Safari, pero esa copia no tiene Bluetooth: sirve para ver el plan y las sesiones. **Conectar** copia la dirección para pegarla en Bluefy.
+En el iPhone la cinta solo se conecta desde Bluefy, porque una aplicación instalada usa Safari, que no tiene Bluetooth. Ahí **Conectar** copia la dirección para pegarla en Bluefy.
 
 ### Tu cuenta
 
@@ -115,23 +115,39 @@ Para pedírselo a una IA:
 
 ## Cómo está hecho
 
-La web es un solo archivo, `index.html`: sin dependencias ni compilación. `manifest.webmanifest`, `sw.js` e `icons` la hacen instalable. La base de datos está en `supabase/migrations`. `.nojekyll` evita que GitHub Pages procese nada.
-
-El código va por bloques, señalados con comentarios:
-
-| Bloque | Contenido |
+| Carpeta | Contenido |
 |---|---|
-| Bluetooth: identificadores | Servicios y filtros de búsqueda |
-| Datos de la cinta | `decode()`: traduce cada mensaje |
-| Pantalla y Conexión | Datos en directo, reconexión y ficha |
-| Registro por días | `ledger()` suma lo nuevo de cada mensaje a los totales del día |
-| Órdenes a la cinta | `order()` manda y espera respuesta, `halt()` para, `start()` arranca y `want()` lleva la banda a una velocidad y una cuesta |
-| Demo | Fabrica mensajes falsos que pasan por `decode()` |
-| Entrenos, entre `/*PLAN*/` y `/*FIN*/` | Lógica pura, sin tocar la página: sesiones, rutas, MET, calorías y `parse()` |
-| Guardar en este aparato | `clean()` valida todo lo que llega de fuera, `keep()` guarda y un turno evita que haya dos pestañas a la vez |
-| Sesiones guardadas | Lista, detalle y exportación a CSV |
-| Cuenta y base de datos | `ticket()` mantiene la sesión abierta, `sync()` sube lo nuevo y baja lo que falta, y `merge()` lo junta con lo de aquí |
-| Resto | `card2()` dibuja la pestaña actual y `tick()` lleva la sesión en marcha |
+| `index.html`, `css`, `js` | La web, sin dependencias |
+| `sw.js`, `manifest.webmanifest`, `icons` | Lo que la hace instalable |
+| `supabase/migrations` | La base de datos |
+| `tests` | Las pruebas |
+| `build.js` | Lo junta todo en un archivo, en `dist`, que es lo que se publica |
+
+El código está repartido así:
+
+| Archivo | Contenido |
+|---|---|
+| `bluetooth.js` | Conexión, `decode()` de cada mensaje, ficha y reconexión |
+| `control.js` | Órdenes a la cinta: `order()` manda y espera respuesta, `halt()` para, `start()` arranca y `want()` lleva la banda a una velocidad y una cuesta |
+| `plan.js` | Lógica pura, sin tocar la página: sesiones, rutas, MET, calorías y `parse()` |
+| `workout.js` | Sesión en marcha: `tick()` la lleva y `showSum()` enseña el resultado |
+| `days.js` | `ledger()` suma lo nuevo de cada mensaje a los totales del día |
+| `store.js` | `clean()` valida todo lo que llega de fuera, `keep()` guarda y `claim()` evita que haya dos pestañas a la vez |
+| `account.js` | Cuenta y base de datos: `ticket()` mantiene la sesión abierta, `sync()` sube lo nuevo y baja lo que falta, y `merge()` lo junta con lo de aquí |
+| `screen.js`, `header.js` | `drawPage()` dibuja la pestaña actual y `draw()` la cabecera |
+| `sessions.js`, `copy.js`, `demo.js`, `install.js` | Lista y CSV, copias, demo e instalación |
+| `state.js` | Lo que cambia y comparten varios archivos |
+| `base.js`, `main.js` | Utilidades y arranque |
+
+### Trabajar en ella
+
+Hace falta Node 22. `npm install`, y después:
+
+- `npx playwright install chromium` descarga el navegador de las pruebas. Solo la primera vez.
+- `npm test` la empaqueta y pasa todas las pruebas, en menos de un minuto.
+- `npm run build` solo la empaqueta.
+
+Las pruebas usan un navegador de verdad, una cinta simulada que obedece órdenes y un Postgres incrustado con las migraciones del repositorio. `tests/control.test.js` comprueba las reglas de seguridad: si cambias `control.js`, `bluetooth.js` o `workout.js`, añade ahí el caso nuevo.
 
 ### Cambios habituales
 
@@ -158,14 +174,16 @@ El código va por bloques, señalados con comentarios:
 
 ### Publicar
 
-Cada cambio en `main` se publica solo en GitHub Pages, en un minuto más o menos. Si el proyecto de Supabase está conectado al repositorio, también aplica las migraciones nuevas.
+GitHub pasa las pruebas en cada PR. Al fusionar en `main` las repite y, solo si pasan todas, publica la web. Lo hace `.github/workflows/publicar.yml`, y necesita que en **Settings, Pages** la opción **Source** esté en **GitHub Actions**.
+
+Si el proyecto de Supabase está conectado al repositorio, aplica las migraciones nuevas al fusionar.
 
 ### Preparar la base de datos
 
 1. Crea un proyecto en [Supabase](https://supabase.com), con la Data API activada.
 2. En **Settings, Integrations**, conecta este repositorio, con `main` como rama de producción y **Deploy to production** activado. Otra opción es pegar los archivos de `supabase/migrations` en el **SQL Editor** y ejecutarlos.
 3. En **Authentication, Users**, crea tu usuario con **Auto Confirm**. En **Sign In / Providers**, desactiva que se registren usuarios nuevos.
-4. Pon en `DB`, dentro de `index.html`, la dirección del proyecto y la clave **publishable**. Es pública por diseño. La clave secreta no se pone nunca.
+4. Pon en `DB`, dentro de `js/account.js`, la dirección del proyecto y la clave **publishable**. Es pública por diseño. La clave secreta no se pone nunca.
 
 Todo va en el esquema `cyberpad`, así que también cabe en un proyecto que tenga otras cosas.
 
@@ -275,7 +293,6 @@ Lo que garantiza el código, y no debe perderse al cambiarlo:
 - [x] Probar el control con la cinta real
 - [ ] Completar un entreno con cambios automáticos
 - [ ] Comprobar si los pasos llegan por FTMS
-- [ ] Añadirla a la pantalla de inicio desde Bluefy
 - [ ] Entrar con la base de datos real en dos aparatos, uno de ellos con Bluefy
 
 ## Fuentes
