@@ -4,8 +4,8 @@ No preguntes, salvo en la pausa del paso 4. Ante una duda, elige la opción más
 Trabaja en una rama nueva con commits pequeños. No hagas merge ni despliegues.
 Marca cada paso al terminarlo:
 
-- [ ] 1. Revisar stack, pantallas, componentes y conexión.
-- [ ] 2. Crear el simulador si no existe.
+- [x] 1. Revisar stack, pantallas, componentes y conexión.
+- [x] 2. Crear el simulador si no existe.
 - [ ] 3. Definir el sistema en DESIGN.md.
 - [ ] 4. PAUSA: maquetar entreno, rutas, configuración y datos sin modificar todavía las pantallas de la app. Enseñar capturas a ancho de iPhone y escritorio, comparando lo actual con la propuesta. Esperar mi visto bueno; si pido cambios, ajustar y volver a enseñar.
 - [ ] 5. Crear tokens y componentes.
@@ -15,5 +15,23 @@ Marca cada paso al terminarlo:
 
 Rama: `claude/sistema-de-diseno`.
 
+## Revisión del paso 1
+
+- **Stack:** HTML, CSS y módulos de JavaScript sin dependencias. `build.js` los junta con esbuild en un solo archivo. Pruebas con `node --test` y Playwright.
+- **Pantallas:** Hoy (sesión, plan, sesiones guardadas y totales), Rutas, Trabajar y Ajustes. La sesión en marcha ocupa la misma página que Hoy.
+- **Estilo:** hay seis colores con nombre, pero los tamaños, espacios y radios van sueltos en `css/app.css`, y casi todo se aplica por `id`, así que nada se puede reutilizar.
+- **Componentes:** no hay. Hay botones (tres tipos), selectores, listas desplegables, barras, mandos de más y menos y avisos, cada uno a su manera.
+
+Lo que incumple las reglas, de más a menos grave:
+
+1. **Parar desaparece al perder la conexión**, y también con la banda quieta.
+2. **Ningún aviso visual antes de un cambio de velocidad o cuesta.** Solo hay voz, que se puede apagar, y al trabajar nada.
+3. Los botones de subir velocidad están pegados a Parar y responden a un toque suelto.
+4. Mientras caminas, lo más grande son los pasos. El tiempo que queda es lo cuarto en tamaño.
+5. Ver los datos exige abrir desplegables dentro de Hoy.
+6. El naranja actual (`#ff4a1c`) es casi el de Strava, y `DESIGN.md` pide no copiar paletas.
+7. Las fuentes vienen de Google: sin red ni caché, cambia la letra.
+
 ## Decisiones
 
+- **Simulador:** ya existía dentro de las pruebas. Ahora es `sim/cinta.js`, lo usan las pruebas y `npm run sim`, y se comprueba que no se publica.
