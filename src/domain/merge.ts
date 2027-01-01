@@ -1,8 +1,8 @@
 // Junta otra copia con lo de aquí: la de la base de datos o una pegada a mano.
 import type { Day, Days } from './days.ts';
 import { EMPTY, FIELDS } from './days.ts';
-import type { Clean, Me, Session, Setting } from './saved.ts';
-import { isPref, SETTINGS } from './saved.ts';
+import type { Clean, Me, Setting } from './saved.ts';
+import { isPref, sessionKey, SETTINGS } from './saved.ts';
 
 export interface Pending { log: ReadonlySet<number>; days: ReadonlySet<string>; routes: ReadonlySet<string> }   // lo que falta por subir
 // truth: viene de la base de datos y manda ella, salvo en lo que aún no se ha subido. running: hay una sesión en marcha.
@@ -23,8 +23,8 @@ export function merge(me: Me, c: Clean, { truth, pending, running, counting }: C
   }
   const { [me.dev]: own = {}, ...far } = days, mine = me.names[me.dev];
 
-  const key = (x: Session) => `${x.d}/${x.by ?? ''}`, log = new Map(c.log.map(x => [key(x), x]));   // dos aparatos pueden guardar en el mismo instante
-  for (const x of me.log) if (!log.has(key(x)) || !truth || pending.log.has(x.d)) log.set(key(x), x);
+  const log = new Map(c.log.map(x => [sessionKey(x), x]));
+  for (const x of me.log) if (!log.has(sessionKey(x)) || !truth || pending.log.has(x.d)) log.set(sessionKey(x), x);
 
   const routes = { ...me.routes };
   for (const [id, x] of Object.entries(c.routes)) if (x.at >= (routes[id]?.at ?? -1)) routes[id] = x;

@@ -24,11 +24,12 @@ Viven en `src/ui` y se importan siempre de `src/ui/index.ts`. Por dentro usan Re
 | Cifras sueltas | `Facts` | Una tabla |
 | Una cifra protagonista | `Figure` | Un título |
 | Un entreno de un vistazo | `Profile` con `Legend` | Solo el color |
+| Que una gráfica se pueda tocar | `Pickable` alrededor y `Detail` debajo | Un aviso flotante |
 | Un valor por día | `Columns` | Una tarta |
 | Una ruta | `Ridge`, y `Track` si hay recorrido | |
 | El terreno, al caminar | `Ground` | Un panel |
 | Avisar de algo | `Notice` | Una ventana emergente |
-| Colocar cosas | `Page`, `Sides`, `Section`, `Stack`, `Inline`, `Equal` | CSS en la pantalla |
+| Colocar cosas | `Shell`, `Page`, `Sides`, `Section`, `Stack`, `Inline`, `Equal` | CSS en la pantalla |
 
 ## Estados
 

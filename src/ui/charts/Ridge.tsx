@@ -4,10 +4,11 @@ import { RIDGE, ridge, trace } from '../../domain/ridge.ts';
 import { join } from '../vars.ts';
 import styles from './Ridge.module.css';
 
-// Perfil de altitud, teñido por lo que cuesta cada rampa. from y to: la etapa, en km; lo demás se apaga.
-export function Ridge({ route, from = 0, to = route.km, label, large = false }: { route: Silhouette; from?: number; to?: number; label: string; large?: boolean }) {
-  return <svg className={join(styles.ridge, large && styles.large)} viewBox={`0 0 ${RIDGE.width} ${RIDGE.height}`} preserveAspectRatio="none" role="img" aria-label={label} data-testid="perfil">
-    {ridge(route, from, to).map((x, i) => <path key={i} d={x.d} data-zone={x.on ? x.zone : undefined} />)}
+// Perfil de altitud, teñido por lo que cuesta cada rampa. from y to: la etapa, en km; lo demás se apaga. picked: la rampa
+// elegida, esté o no en la etapa.
+export function Ridge({ route, from = 0, to = route.km, label, large = false, picked = null }: { route: Silhouette; from?: number; to?: number; label: string; large?: boolean; picked?: number | null }) {
+  return <svg className={join(styles.ridge, large && styles.large, picked !== null && styles.picking)} viewBox={`0 0 ${RIDGE.width} ${RIDGE.height}`} preserveAspectRatio="none" role="img" aria-label={label} data-testid="perfil">
+    {ridge(route, from, to).map((x, i) => <path key={i} d={x.d} data-i={i} data-picked={i === picked || undefined} data-zone={x.on || i === picked ? x.zone : undefined} />)}
   </svg>;
 }
 

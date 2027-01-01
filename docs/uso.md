@@ -27,6 +27,10 @@ Si se pierde la conexión, el suelo se pone rojo y las cifras, grises: son el ú
 | **Datos** | Pasos, minutos, km y subida de la semana, cada sesión y los totales por día |
 | **Ajustes** | Tu cuenta, peso, avisos, ficha de la cinta, copias y entrenos pegados |
 
+**Toca una barra** de la gráfica de un entreno para ver los ajustes de ese tramo, o desliza el dedo para recorrerlos. En una ruta, toca una rampa. Solo es para mirar: no cambia nada.
+
+Si refrescas la página, sigues en la misma pestaña.
+
 ## Con más detalle
 
 ### Qué navegador

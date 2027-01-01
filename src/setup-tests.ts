@@ -4,5 +4,4 @@ import { afterEach, vi } from 'vitest';
 
 afterEach(cleanup);
 
-vi.stubGlobal('scrollTo', () => {});
 vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {} }));

@@ -7,7 +7,7 @@ let n = 0;
 export const KEY = 'cyberpad.plan';
 
 export async function world(saved?: object) {
-  vi.useFakeTimers({ now: new Date(2026, 5, 10, 18, 5) }); vi.resetModules(); localStorage.clear();
+  vi.useFakeTimers({ now: new Date(2026, 5, 10, 18, 5) }); vi.resetModules(); localStorage.clear(); sessionStorage.clear();
   if (saved) localStorage.setItem(KEY, JSON.stringify({ i: 0, log: [], days: {}, ...saved }));
   await import(/* @vite-ignore */ `../../sim/cinta.js?${n++}`);
   const [{ start }, control, connection, { belt }, session, { runs }, { nav }, { storage }] = await Promise.all([import('./start.ts'), import('./belt/control.ts'), import('./belt/connection.ts'), import('./belt/state.ts'), import('./workout/session.ts'), import('./workout/state.ts'), import('./nav/state.ts'), import('./storage/state.ts')]);

@@ -99,15 +99,21 @@ export function routeId(r: Route) {
 const isDown = (grade: number) => grade < -1;
 export const hasDown = (r: Route) => r.k.some(x => isDown(x[1])) && r.k.some(x => !isDown(x[1]));
 
-// Divide la ruta en etapas parecidas. La cinta no baja de 0 ni pasa de 14 %, y solo admite cuestas enteras: lo que se pierde al redondear
-// un tramo se compensa en el siguiente, para que la subida total cuadre. Con skip no se hacen las bajadas.
-export function stages(r: Route): { from: number; to: number; k: Slope[] }[] {
-  let debt = 0, pos = 0;
-  const every = r.k.map(([km, g]) => {
+// La cuesta que se manda a la cinta en cada rampa. Solo admite números enteros, de 0 a 14: lo que se pierde al redondear una se compensa en
+// la siguiente, para que la subida total cuadre.
+export function inclines(r: Pick<Route, 'k'>): number[] {
+  let debt = 0;
+  return r.k.map(([km, g]) => {
     const want = clamp(g, LIMIT.inc), inc = want ? Math.round(clamp(want + clamp(debt / km / 10, [-1, 1]), LIMIT.inc)) : 0;
     if (want) debt += (want - inc) * km * 10;
-    return { km, inc, min: km / paceAt(FIRM, inc) * 60, at: (pos += km) - km, down: isDown(g) };
+    return inc;
   });
+}
+
+// Divide la ruta en etapas parecidas. Con skip no se hacen las bajadas.
+export function stages(r: Route): { from: number; to: number; k: Slope[] }[] {
+  let pos = 0; const incs = inclines(r);
+  const every = r.k.map(([km, g], i) => { const inc = at(incs, i); return { km, inc, min: km / paceAt(FIRM, inc) * 60, at: (pos += km) - km, down: isDown(g) }; });
   const some = every.filter(x => !x.down), t = r.skip && some.length ? some : every;
   const all = t.reduce((a, x) => a + x.min, 0), n = Math.max(1, Math.ceil(all / STAGE - .2)), goal = all / n;
   const out: { km: number; inc: number; at: number }[][] = [[]]; let left = goal;

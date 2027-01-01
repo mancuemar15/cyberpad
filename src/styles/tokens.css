@@ -34,6 +34,8 @@
   --t-body: 400 1.0625rem/1.5 var(--family);
   --t-strong: 600 1.0625rem/1.3 var(--family);
   --t-small: 450 .9375rem/1.4 var(--family);
+  --line-strong: 1.4375rem;
+  --line-small: 1.3125rem;
   --t-mini: 550 .8125rem/1.2 var(--family);
   --t-action: 600 1.1875rem/1.2 var(--family);
   --t-stop: 700 1.75rem/1 var(--family);

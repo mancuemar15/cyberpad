@@ -1,9 +1,9 @@
-.dock { position: fixed; z-index: 1; inset: auto 0 0; background: var(--bg); }
+.dock { background: var(--bg); }
 .bar { display: grid; grid-template-columns: 1fr 1.35fr; gap: var(--s3); padding: var(--s3) var(--edge); border-top: var(--hair) solid var(--line); }
 .bar > button { height: var(--h-stop-side); }
 .knobs { display: grid; grid-column: 1 / -1; gap: var(--s3); }
 @media (min-width: 900px) {
-  .dock { left: var(--side); }
+  .dock { margin-left: var(--side); }
   .bar { grid-template-columns: 1fr 1fr; max-width: var(--page); }
   .knobs { grid-template-columns: 1fr 1fr; gap: var(--s7); }
 }

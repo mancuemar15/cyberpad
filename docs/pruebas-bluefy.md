@@ -19,8 +19,10 @@ Lo que no se puede comprobar con el simulador. Hazlas **de pie junto a la cinta,
 - [ ] **10. Pausa.** La banda se detiene. Seguir y Arrancar la ponen en marcha.
 - [ ] **11. Pantalla encendida** durante 10 minutos sin tocarla.
 
+- [ ] **12. La barra de abajo.** A pantalla completa, desliza rápido arriba y abajo en Hoy y en Datos, y arrastra con fuerza en el entreno. La barra y Parar no se mueven.
+
 ## Una vez, con calma
 
-- [ ] **12. Bloquear el móvil** medio minuto con la banda en marcha y volver. El tiempo y los pasos se ponen al día.
-- [ ] **13. Tus datos.** Las sesiones, rutas y ajustes de antes siguen ahí, en el iPhone y en el ordenador.
-- [ ] **14. Terminar una sesión** en el iPhone y verla en el ordenador.
+- [ ] **13. Bloquear el móvil** medio minuto con la banda en marcha y volver. El tiempo y los pasos se ponen al día.
+- [ ] **14. Tus datos.** Las sesiones, rutas y ajustes de antes siguen ahí, en el iPhone y en el ordenador.
+- [ ] **15. Terminar una sesión** en el iPhone y verla en el ordenador.

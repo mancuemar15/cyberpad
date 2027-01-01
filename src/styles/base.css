@@ -6,6 +6,8 @@
 
 *, ::before, ::after { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; }
+/* La página no se desliza ni rebota: solo su contenido, dentro de Shell. */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: var(--t-body); font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
 h1, h2, h3, p, dl, dd, ul, ol, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { dayKeys, dayOf } from '../../domain/days.ts';
 import { date, dec, num, when } from '../../domain/format.ts';
 import type { Session } from '../../domain/saved.ts';
+import { sessionKey } from '../../domain/saved.ts';
 import { legsOf, summit, sumWeek, weekOf } from '../../domain/week.ts';
 import { exportSessions } from '../../services/copies.ts';
 import { go } from '../../services/nav/state.ts';
@@ -18,7 +19,7 @@ const line = (x: Session) => `${when(x.a ?? x.d)}. ${dec(x.km ?? 0, 1)} km${x.up
 function Sessions({ log }: { log: readonly Session[] }) {
   const [shown, show] = useState(20);
   return <Section title={`Sesiones (${num(log.length)})`}>
-    <Rows id="sesiones">{log.slice(-shown).reverse().map(x => <Row key={`${x.d}/${x.by ?? ''}`} title={x.n ?? 'Sesión'} hint={line(x)} start={<Profile legs={legsOf(x)} mini />} onPress={() => { go('data', { session: x }); }}><b>{dec(x.s / 60, 0)} min</b></Row>)}</Rows>
+    <Rows id="sesiones">{log.slice(-shown).reverse().map(x => <Row key={sessionKey(x)} title={x.n ?? 'Sesión'} hint={line(x)} start={<Profile legs={legsOf(x)} mini />} onPress={() => { go('data', { session: x }); }}><b>{dec(x.s / 60, 0)} min</b></Row>)}</Rows>
     {log.length > shown && <Inline><Button kind="quiet" id="ver-mas" onPress={() => { show(shown + 50); }}>Ver más</Button></Inline>}
   </Section>;
 }
