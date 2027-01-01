@@ -58,7 +58,7 @@ Siempre en `rem`, para que crezcan con el texto del sistema. Las cifras, de anch
 ## Espacio y forma
 
 - **Escala de 4:** `s1` 4, `s2` 8, `s3` 12, `s4` 16, `s5` 24, `s6` 32, `s7` 48, `s8` 64 px. Junto lo que va junto; mucho aire entre grupos.
-- **Margen lateral** de 20 px, 48 en escritorio. El suelo, los perfiles y los mapas llegan de borde a borde en el móvil.
+- **Margen lateral** de 20 px, 48 en escritorio. El suelo y los mapas llegan de borde a borde en el móvil. Las gráficas que se tocan, no: el dedo tiene que llegar a la primera y a la última barra.
 - **Radios:** 4 en gráficas, 14 en controles, 22 en paneles.
 - Sin sombras, sin cristal, sin degradados y sin tarjetas dentro de tarjetas.
 - **Lo que se pulsa:** 44 px como mínimo. Al caminar, 60, y 72 los mandos. **Parar, 88 y a todo el ancho;** 80 si la pantalla es baja.

@@ -17,7 +17,7 @@ export function Chart({ legs, label }: { legs: readonly Leg[]; label: string }) 
   const [i, pick] = usePicked(legs.join('|')), told = i === null ? null : describeLeg(legs, i);
   return <Stack gap="s">
     <Pickable label="Tramos de la sesión" count={legs.length} picked={i} onPick={pick} say={told ? `${told.title}. ${told.text}` : NONE}><Profile legs={legs} label={label} picked={i} /></Pickable>
-    <Detail picked={told} hint="Toca una barra para ver sus ajustes." />
+    <Detail told={told} hint="Toca una barra para ver sus ajustes." name="Tramo" picked={i} count={legs.length} onPick={pick} />
     <Legend zones={byZone(legs)} />
   </Stack>;
 }

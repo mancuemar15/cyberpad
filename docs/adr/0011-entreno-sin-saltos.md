@@ -1,6 +1,6 @@
 # ADR-0011: En el entreno no se mueve nada y Parar actúa al tocar
 
-**Estado:** Aceptada. **Fecha:** enero de 2027. **Decide:** el dueño del proyecto.
+**Estado:** Aceptada, salvo cuándo actúa Parar, que cambia en [ADR-0016](0016-toque-corto.md). **Fecha:** enero de 2027. **Decide:** el dueño del proyecto.
 
 ## Contexto
 

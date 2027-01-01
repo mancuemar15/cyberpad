@@ -47,7 +47,7 @@ Viven en `src/ui` y se importan siempre de `src/ui/index.ts`. Por dentro usan Re
 
 ### Parar
 
-Es el único que actúa al apoyar el dedo (`onPressStart`) y el único rojo. No se desactiva nunca: `ready`, `stopping` (admite insistir) y `far`. Por qué: [ADR-0011](adr/0011-entreno-sin-saltos.md).
+Es el único rojo. Actúa con un toque corto, como todo, y avisa si no ha contado: [ADR-0016](adr/0016-toque-corto.md). No se desactiva nunca: `ready`, `stopping` (admite insistir) y `far`. Por qué: [ADR-0011](adr/0011-entreno-sin-saltos.md).
 
 ### El suelo
 
