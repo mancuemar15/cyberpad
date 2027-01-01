@@ -13,7 +13,7 @@ En un aparato que no sea tuyo, pulsa **Salir** al terminar. El navegador recuerd
 
 | Tabla | Contenido |
 |---|---|
-| `cyberpad.sesiones` | Una fila por sesión: cuándo, en qué aparato, qué, duración, km, subida, pasos, kcal, cómo fue y cada cambio de ritmo |
+| `cyberpad.sesiones` | Una fila por sesión: cuándo, en qué aparato, qué, duración, km, subida, pasos, kcal, kilos del chaleco, cómo fue y cada cambio de ritmo |
 | `cyberpad.dias` | Todo lo caminado cada día en cada aparato, con sesión o sin ella. Ya incluye las sesiones |
 | `cyberpad.ajustes` | Plan, peso, preferencias y contadores de la cinta. Vale el cambio más reciente de cada uno |
 | `cyberpad.rutas` | Tus rutas: nombre, km, subida y, en `datos`, los tramos y el recorrido |

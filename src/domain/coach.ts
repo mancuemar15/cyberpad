@@ -1,6 +1,7 @@
 // Qué conviene hoy, para entrenar y para trabajar, según el día y lo hecho en la semana. Son reglas fijas, no IA, y solo aconseja: docs/adr/0017.
 import type { AllDays } from './days.ts';
 import { dayOf } from './days.ts';
+import { load } from './effort.ts';
 import { dayKey } from './format.ts';
 import { GOAL, stepsIn, stepsPerMinute, stride } from './goal.ts';
 import { clamp, LIMIT } from './limits.ts';
@@ -10,6 +11,7 @@ import { answer, half, HARDNESS, STEEPNESS } from './progress.ts';
 import { MINUTES } from './desk.ts';
 import type { Session } from './saved.ts';
 import { legsOf } from './week.ts';
+import type { Leg } from './workout.ts';
 
 export interface Coached extends Plan { log: readonly Session[]; marks: string }
 const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'], BASE = 0, WALK = 2, FRIDAY = 4, SATURDAY = 5;
@@ -31,14 +33,30 @@ export const addMark = (marks: string, kind: Mark, d: Date, kg = 0) => hasMark(m
 export const removeMark = (marks: string, kind: Mark, d: Date) => list(marks).filter(x => x.kind !== kind || x.key !== dayKey(d)).map(x => x.text).join(',');
 
 // Cuánto chaleco en la próxima fuerza: el de la última vez y, tras dos días iguales, un kilo más.
-export function adviseVest(marks: string): { kg: number; why: string } {
+export function adviseVest(marks: string): VestAdvice {
   const [last, before] = list(marks).filter(x => x.kind === 'F').reverse(), cue = 'repeticiones sin esfuerzo, ponte 6 kg.';
   if (!last?.kg) return { kg: 0, why: last ? `La última vez, sin chaleco. Si hiciste 12 ${cue}` : `Empieza sin chaleco. Cuando hagas 12 ${cue}` };
   const up = before?.kg === last.kg && last.kg < (VEST.at(-1) ?? 0); return up ? { kg: last.kg + 1, why: `Llevas dos días con ${last.kg} kg: hoy, ${last.kg + 1}.` } : { kg: last.kg, why: `La última vez, ${last.kg} kg.` };
 }
-// En la cinta el chaleco es lo último: pesa lo que uno o dos puntos de cuesta. Se aconseja cuando responder «Fácil» ya no sube nada.
+// En la cinta es lo último: pesa lo que uno o dos puntos de cuesta. Solo conviene en un día duro en el que responder «Fácil» ya no sube nada.
 export function topped({ off, seed, steep }: Plan, i: number) {
   const hard = steep ?? off, top = (x: number) => build(i, off, seed, x).t.map(y => y[2]); return HARD_DAYS.includes(i % 5) && Math.max(...top(hard)) === LIMIT.inc[1] && top(hard).join() === top(hard + 1).join();
+}
+export interface VestAdvice { kg: number; why: string }      // kg 0: no hace falta
+export function adviseLoad(me: Coached, plan: Plan, i: number, now: Date): VestAdvice {
+  const no = (why: string) => ({ kg: 0, why }), d = i % 5, most = VEST.at(-1) ?? 0;
+  if (d === LONG) return no('La ruta larga ya cansa por lo que dura.'); if (!HARD_DAYS.includes(d)) return no('Es una sesión suave.');
+  if (Math.floor(i / 5) % 4 === 3) return no('Es semana de descarga.'); if (tooSoon(me, now)) return no('Tu último día duro fue hace menos de dos días.'); if (!topped(plan, i)) return no('Aún puedes subir la cuesta, que consigue lo mismo sin cargar peso.');
+  const last = me.log.findLast(x => x.hard && x.v && x.p?.some(q => q[2] >= LIMIT.inc[1])), kg = last?.v; if (!kg) return { kg: VEST[1], why: 'Ya no hay más cuesta que subir: toca sumar peso.' };
+  return last.r === 1 && kg < most ? { kg: kg + 1, why: `Con ${kg} kg te pareció fácil.` } : { kg, why: `Ya no hay más cuesta que subir. La última vez, ${kg} kg.` };
+}
+// La misma sesión con chaleco y el mismo esfuerzo: baja la cuesta lo que pesan los kilos que no tocaban (due son los que sí).
+export function ease(t: readonly Leg[], kg: number, vest: number, due: number): readonly Leg[] {
+  const extra = load(kg, vest) / load(kg, due); return extra <= 1 ? t : t.map(([m, k, inc]): Leg => [m, k, Math.max(0, Math.round(((.1 + 1.8 * inc / 100) / extra - .1) / 1.8 * 100))]);
+}
+export function sayVest(tip: VestAdvice, kg: number, vest: number, before: readonly Leg[], after: readonly Leg[]) {
+  if (!vest) return tip.kg ? tip.why : `${tip.why} Si te apetece llevarlo, elige los kilos y la cuesta bajará para que cueste lo mismo.`; if (!kg) return 'Pon tu peso en Ajustes para ajustar la cuesta.';
+  const [from, to] = [before, after].map(t => Math.max(0, ...t.map(x => x[2]))) as [number, number]; return from > to ? `La cuesta baja del ${from} al ${to}\u00a0% para que cueste lo mismo.` : tip.kg ? 'La cuesta no cambia: hoy lo que sube es el peso.' : 'La cuesta no cambia.';
 }
 
 // Qué sesión del plan es. Una ruta o un reto vale por un día duro, o por la larga si es fin de semana. ANY: dura, pero no una de las dos del plan.

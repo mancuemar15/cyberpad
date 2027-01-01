@@ -21,6 +21,7 @@ export interface Session {
   r?: Feel; id?: string; desk?: boolean;                    // cómo fue, ruta y si era trabajando
   ok?: boolean; hard?: boolean; m?: boolean; by?: string;    // si llegó a la mitad, si fue dura, si los datos son de la cinta y en qué aparato se hizo
   p?: readonly Pace[];                                     // cada cambio de ritmo
+  v?: number;                                              // kilos del chaleco, si se llevó
 }
 export const sessionKey = (x: Session) => `${x.d}/${x.by ?? ''}`;   // dos aparatos pueden guardar en el mismo instante
 export interface OwnRoute { at: number; v: Route | null }  // v vacío: ruta quitada
@@ -60,7 +61,7 @@ const VALID: Record<Setting, (x: unknown) => boolean> = {
   snd: yes, bip: yes, auto: yes, autod: yes, d: int(0, DESK.length - 1), min: x => MINUTES.includes(x as number), h: int(0, GRADES.length - 1), mix: int(0, SHAPES.length - 1),
   marks: x => isText(x) && x.length <= 4000 && MARKS.test(x), r: isText, pace: int(0, PACES.length - 1), eff: int(...EFFORT),
 };
-const SESSION: Record<keyof Session, (x: unknown) => boolean> = { d: isTime, a: isTime, n: isText, s: isAmount, km: isAmount, up: isAmount, steps: isAmount, k: isAmount, r: int(-1, 1), id: isText, desk: yes, ok: yes, hard: yes, m: yes, by: isId, p: isPaces };
+const SESSION: Record<keyof Session, (x: unknown) => boolean> = { d: isTime, a: isTime, n: isText, s: isAmount, km: isAmount, up: isAmount, steps: isAmount, k: isAmount, r: int(-1, 1), id: isText, desk: yes, ok: yes, hard: yes, m: yes, by: isId, p: isPaces, v: int(6, 10) };
 
 const entries = (x: unknown) => isObj(x) ? Object.entries(x) : [];
 const cleanDays = (x: unknown): Days => Object.fromEntries(entries(x).filter(([k, y]) => isDay(k) && isObj(y))

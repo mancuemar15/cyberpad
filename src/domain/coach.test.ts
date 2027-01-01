@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { addMark, advise, adviseVest, adviseWork, finish, hasMark, monthOf, outdoors, planAt, removeMark, sayMonth, sayResult, topped, vestOn, weekState } from './coach.ts';
+import { addMark, advise, adviseLoad, adviseVest, adviseWork, ease, finish, hasMark, monthOf, outdoors, planAt, removeMark, sayMonth, sayResult, sayVest, topped, vestOn, weekState } from './coach.ts';
 import type { Coached } from './coach.ts';
+import { met } from './effort.ts';
 import { build, SESSIONS } from './plan.ts';
 import type { Session } from './saved.ts';
 
@@ -54,6 +55,25 @@ describe('el chaleco lastrado', () => {
     expect(vest('2027-01-04F6')).toEqual({ kg: 6, why: 'La última vez, 6 kg.' }); expect(vest('2027-01-04F6,2027-01-06F6')).toEqual({ kg: 7, why: 'Llevas dos días con 6 kg: hoy, 7.' }); expect(vest('2027-01-04F10,2027-01-06F10')).toEqual({ kg: 10, why: 'La última vez, 10 kg.' });
   });
   test('en la cinta, primero la cuesta: solo se aconseja cuando un día duro ya no puede subir más', () => { expect(topped(me(), HILLS)).toBe(false); expect(topped(me([], { steep: 3 }), HILLS)).toBe(false); expect(topped(me([], { steep: 4 }), HILLS)).toBe(true); expect(topped(me([], { i: 10, steep: 6 }), 10 + INTERVALS)).toBe(true); expect(topped(me([], { steep: 6, off: 2 }), BASE)).toBe(false); });
+  const walk = (x: Partial<Coached>, i: number, log: Session[] = [], day = 7) => adviseLoad(me(log, x), planAt(me(log, x), at(day)), i, at(day));
+  test('en la cinta dice si conviene y por qué', () => {
+    expect(walk({}, HILLS)).toEqual({ kg: 0, why: 'Aún puedes subir la cuesta, que consigue lo mismo sin cargar peso.' }); expect(walk({ steep: 6 }, HILLS)).toEqual({ kg: 6, why: 'Ya no hay más cuesta que subir: toca sumar peso.' });
+    expect(walk({ steep: 6 }, BASE)).toEqual({ kg: 0, why: 'Es una sesión suave.' }); expect(walk({ steep: 6 }, LONG)).toEqual({ kg: 0, why: 'La ruta larga ya cansa por lo que dura.' }); expect(walk({ steep: 6 }, 15 + HILLS)).toEqual({ kg: 0, why: 'Es semana de descarga.' }); expect(walk({ steep: 6 }, HILLS, [did(5, INTERVALS)], 6)).toEqual({ kg: 0, why: 'Tu último día duro fue hace menos de dos días.' });
+  });
+  test('y luego sube un kilo si el último día duro con él, en el tope de cuesta, fue fácil', () => {
+    const then = (x: Partial<Session>) => walk({ steep: 6 }, HILLS, [did(5, HILLS, { p: [[0, 3, 0], [360, 4, 14]], ...x })]);
+    expect(then({ v: 7, r: 1 })).toEqual({ kg: 8, why: 'Con 7 kg te pareció fácil.' }); expect(then({ v: 7, r: 0 })).toEqual({ kg: 7, why: 'Ya no hay más cuesta que subir. La última vez, 7 kg.' }); expect(then({ v: 10, r: 1 }).kg).toBe(10); expect(then({ v: 9, r: 1, p: [[0, 4, 12]] }).kg).toBe(6);
+  });
+  test('ponérselo sin que toque baja la cuesta para que cueste lo mismo; si toca, no', () => {
+    const t = [[3, 4, 1], [4, 4, 10], [4, 4, 14], [5, 4.8, 3], [2, 3, 0]] as const; expect(ease(t, 80, 8, 0).map(x => x[2])).toEqual([0, 9, 12, 2, 0]); expect(ease(t, 80, 8, 0).map(x => x.slice(0, 2))).toEqual(t.map(x => x.slice(0, 2)));
+    for (const [, k, c] of t.slice(1, 4)) { const now = ease([[1, k, c]], 80, 8, 0)[0]!; expect(Math.abs(met(k, now[2], 1.1) / met(k, c) - 1)).toBeLessThan(.04); }
+    expect(ease(t, 80, 6, 6)).toBe(t); expect(ease(t, 80, 6, 7)).toBe(t); expect(ease(t, 0, 8, 0)).toBe(t); expect(ease(t, 80, 10, 6)[2]![2]).toBe(13);
+  });
+  test('y lo cuenta', () => {
+    const t = [[4, 4, 10]] as const, tip = { kg: 0, why: 'Es una sesión suave.' }, yes = { kg: 6, why: 'Con 7 kg te pareció fácil.' };
+    expect(sayVest(tip, 80, 0, t, t)).toBe('Es una sesión suave. Si te apetece llevarlo, elige los kilos y la cuesta bajará para que cueste lo mismo.'); expect(sayVest(yes, 80, 0, t, t)).toBe('Con 7 kg te pareció fácil.');
+    expect(sayVest(tip, 80, 8, t, ease(t, 80, 8, 0))).toBe('La cuesta baja del 10 al 9\u00a0% para que cueste lo mismo.'); expect(sayVest(yes, 80, 6, t, t)).toBe('La cuesta no cambia: hoy lo que sube es el peso.'); expect(sayVest(tip, 80, 6, [[4, 4, 0]], [[4, 4, 0]])).toBe('La cuesta no cambia.'); expect(sayVest(tip, 0, 8, t, t)).toBe('Pon tu peso en Ajustes para ajustar la cuesta.');
+  });
 });
 describe('cuánto caminar trabajando', () => {
   const work = (day: number, steps: number, log: Session[] = [], x: Partial<Coached> = {}) => adviseWork(me(log, x), at(day), steps, 2.4);

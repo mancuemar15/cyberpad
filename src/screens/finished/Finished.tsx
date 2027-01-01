@@ -13,8 +13,8 @@ export function Finished({ run }: { run: Run }) {
   const moving = useBelt(s => s.linked && (s.live.kmh ?? 0) > 0), me = useCoached(), now = useNow(), kg = useMe(me => me.kg), legs = legsOf({ s: run.sec, p: run.p }), whole = run.sec >= total(run.work.t) * 54;
   const facts: [string, string][] = [['duración', clock(Math.round(run.sec))], ['km', dec(run.km, 2)], ['pasos', run.counts ? num(run.steps) : '–'], ['m de subida', num(run.up)]]; if (kg) facts.push(['kcal', num(run.kcal)]);
   return <Page title="Terminado"><Stack>
-    <Title hint={`${whole ? 'Sesión completa.' : 'Sesión acortada.'} ${sayResult(me, run, new Date(now))}`}>{run.work.n}</Title>
-    {legs.length > 0 && <Chart legs={legs} label="Ritmo real" />}
+    <Title hint={`${whole ? 'Sesión completa' : 'Sesión acortada'}${run.vest ? `, con ${run.vest} kg de chaleco` : ''}. ${sayResult(me, run, new Date(now))}`}>{run.work.n}</Title>
+    {legs.length > 0 && <Chart legs={legs} label="Ritmo real" vest={run.vest} />}
     <Facts wide id="resultado" items={facts} />
     {moving && <Text><b>La cinta sigue en marcha: para cuando quieras.</b></Text>}
     <div data-testid="valorar">{run.work.desk ? <Button kind="main" id="valorar-0" onPress={() => { save(0); }}>Guardar</Button>

@@ -37,7 +37,7 @@ Es una guía, no un consejo médico.
 
   Son más o menos el 46, 58 y 70 % de la capacidad máxima de un adulto medio de 30 a 59 años en Estados Unidos. Hablar empieza a costar hacia el 63 %, de media, y lo que se aguanta de 40 a 60 minutos ronda el 76 %. Varía mucho de una persona a otra: **Esfuerzo**, dentro de cada ruta, sube o baja los tres ritmos de medio en medio MET, sin tocar el llano. Los estudios se consultaron en resúmenes, no en los artículos completos, y ninguno ha probado esta tabla.
 - **Rutas GPX.** Un GPS falla varios metros en altitud, así que se suaviza en unos 100 m y se juntan los trozos de pendiente parecida hasta que cada tramo cuenta al menos 3 m de diferencia. Los saltos de más de 1 km sin datos no cuentan. La subida suele salir menor que la que marca la web de origen si esa no suaviza.
-- **Calorías.** `MET · 3,5 · kg / 200` por minuto. Son totales, incluyen el gasto en reposo.
+- **Calorías.** `MET · 3,5 · kg / 200` por minuto. Son totales, incluyen el gasto en reposo. El chaleco suma solo a lo que cuesta moverse, tanto en las calorías como en el esfuerzo.
 - **Subida.** Distancia por el seno del ángulo. Equivale al desnivel positivo de una ruta.
 
 Límites que nunca se superan: 1 a 6 km/h y 0 a 14 %, o los que declare la cinta si son más estrechos.

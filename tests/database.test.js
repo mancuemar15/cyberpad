@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { as, database, supabase } from './apoyo.js';
 
 const sync = (id, changes = {}, since = 0) => as(id, 'select public.cyberpad_sincronizar($1::jsonb, $2::bigint) as o', [JSON.stringify(changes), since]).then(r => r[0].o);
-const one = { d: 1798712345678, a: 1798710000001, n: 'Base', s: 1800, km: 2.345, r: -1, by: 'movil001', p: [[0, 3, 0], [65, 4.5, 8]] };
+const one = { d: 1798712345678, a: 1798710000001, n: 'Base', s: 1800, km: 2.345, r: -1, by: 'movil001', v: 8, p: [[0, 3, 0], [65, 4.5, 8]] };
 
 test('sin cuenta no se puede hacer nada', async () => {
   await assert.rejects(sync(null), /permission denied/);

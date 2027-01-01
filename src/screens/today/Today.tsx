@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useStore } from 'zustand';
-import { addMark, adviseVest, hasMark, outdoors, removeMark, tooSoon, topped, VEST, vestOn, weekday, weekState } from '../../domain/coach.ts';
+import { addMark, adviseLoad, adviseVest, ease, hasMark, outdoors, removeMark, sayVest, tooSoon, vestOn, weekday, weekState } from '../../domain/coach.ts';
 import { dayOf } from '../../domain/days.ts';
 import { dayKey, dec, hours, num } from '../../domain/format.ts';
 import { GOAL } from '../../domain/goal.ts';
@@ -12,10 +12,11 @@ import { accounts } from '../../services/account/state.ts';
 import { go, nav } from '../../services/nav/state.ts';
 import { change } from '../../services/storage/save.ts';
 import { begin } from '../../services/workout/session.ts';
-import { Button, Facts, Fold, Inline, Meter, Page, Profile, Row, Rows, Section, Segmented, Sides, Stack, Text, Title } from '../../ui/index.ts';
+import { Button, Facts, Fold, Inline, Meter, Page, Profile, Row, Rows, Section, Sides, Stack, Text, Title } from '../../ui/index.ts';
 import { ConnectButton, useStatus } from '../belt/belt.tsx';
-import { useAdvice, useCoached, useDays, useFlash, useGoal, useMe, useNow, useWorkAdvice } from '../hooks.ts';
+import { useAdvice, useCoached, useDays, useFlash, useGoal, useLoad, useMe, useNow, useVest, useWorkAdvice } from '../hooks.ts';
 import { AutoSwitch, Chart, Forecast, Inside } from '../session/session.tsx';
+import { Start, VestPicker } from '../session/Start.tsx';
 import { WeekChart } from '../session/Week.tsx';
 
 const dayAt = (ms: number) => dayKey(new Date(ms)), block = (i: number) => Math.floor(i / 5) % WEEKS.length;
@@ -63,40 +64,43 @@ function Off({ kind, why }: { kind: keyof typeof OFF; why: string }) {
   return <>
     <Title id="entreno" hint={<span data-testid="cual">{why}</span>}>{OFF[kind]}</Title>
     {kind === 'strength' && <Strength marks={marks} now={now} />}
-    {hasMark(marks, 'F', now) && <Inline><Text soft small>Fuerza de hoy apuntada{vest ? `, con ${vest} kg de chaleco` : ''}.</Text><Button kind="quiet" id="quitar-fuerza" onPress={() => { change({ marks: removeMark(marks, 'F', now) }); }}>Quitar</Button></Inline>}
+    {hasMark(marks, 'F', now) && <Inline><Text soft small>Fuerza apuntada{vest ? `, con ${vest} kg de chaleco` : ''}.</Text><Button kind="quiet" id="quitar-fuerza" onPress={() => { change({ marks: removeMark(marks, 'F', now) }); }}>Quitar</Button></Inline>}
   </>;
 }
-const KILOS = VEST.map(id => ({ id, label: id ? String(id) : 'Sin' }));
 function Strength({ marks, now }: { marks: string; now: Date }) {
   const tip = adviseVest(marks), [chosen, choose] = useState<number | null>(null), kg = chosen ?? tip.kg;
   return <>
     <Text>Piernas, empuje, tirón y abdomen. De 20 a 30 minutos.</Text>
-    <Section title="Chaleco, en kg"><Segmented label="Chaleco, en kg" options={KILOS} value={kg} onChange={choose} /><Text soft small id="chaleco">{tip.why}</Text></Section>
+    <Section title="Chaleco, en kg"><VestPicker value={kg} onChange={choose}>{tip.why}</VestPicker></Section>
     <Button kind="main" id="fuerza-hecha" onPress={() => { change({ marks: addMark(marks, 'F', now, kg) }); }}>Ya la he hecho</Button>
   </>;
 }
-function Session({ work, i, hint }: { work: Workout; i: number | null; hint: string }) {   // i vacío: entreno a medida
-  const me = useCoached(), now = new Date(useNow()), { again, plan } = useAdvice(), soon = tough(work.t) >= HARD && tooSoon(me, now);
-  const note = soon ? 'Tu último día duro fue hace menos de dos días. Hoy te conviene más algo suave.' : i !== null && topped(plan, i) ? 'Ya no hay más cuesta. Para ir a más, ponte 6 kg de chaleco.' : again && hint ? `Repites la semana ${block(plan.i) + 1}: la última fue corta.` : '';
+// La sesión con el chaleco elegido. Si no tocaba llevarlo, la cuesta baja para que cueste lo mismo. Una pegada se queda como está.
+function useFitted(work: Workout, i: number | null) {
+  const me = useCoached(), kg = useMe(x => x.kg), vest = useVest(), now = useNow(), { plan } = useAdvice();
+  return useMemo(() => { if (i === null) return { work, tip: null }; const tip = adviseLoad(me, plan, i, new Date(now)), t = ease(work.t, kg, vest, tip.kg); return { work: t === work.t ? work : { ...work, t }, tip, told: sayVest(tip, kg, vest, work.t, t) }; }, [work, i, me, plan, kg, vest, now]);
+}
+function Session({ fitted: { work, tip, told }, i, hint }: { fitted: ReturnType<typeof useFitted>; i: number | null; hint: string }) {   // i vacío: entreno a medida
+  const me = useCoached(), now = new Date(useNow()), vest = useVest(), load = useLoad(vest), { again, plan } = useAdvice(), soon = tough(work.t, load) >= HARD && tooSoon(me, now);
+  const note = soon ? 'Tu último día duro fue hace menos de dos días. Hoy te conviene más algo suave.' : again && hint ? `Repites la semana ${block(plan.i) + 1}: la última fue corta.` : '';
   return <>
-    <Title id="entreno" hint={<span data-testid="cual">{hint || `${i === null ? 'Entreno a medida' : WEEKS[block(i)] ?? ''}. ${level(work.t)}.`}</span>}>{work.n}</Title>
-    <Chart legs={work.t} label="Perfil de la sesión" />
-    <Forecast legs={work.t} />
+    <Title id="entreno" hint={<span data-testid="cual">{hint || `${i === null ? 'Entreno a medida' : WEEKS[block(i)] ?? ''}. ${level(work.t, load)}.`}</span>}>{work.n}</Title>
+    <Chart legs={work.t} label="Perfil de la sesión" vest={vest} />
+    <Forecast legs={work.t} vest={vest} />
     {note && <Text id="consejo"><b>{note}</b></Text>}
-    <Button kind="main" id="empezar" onPress={() => { begin(work, { ...i !== null && { i }, custom: i === null }); }}>Empezar</Button>
+    <Start tip={tip} {...told && { told }} onPress={() => { begin(work, { ...i !== null && { i }, custom: i === null }); }} />
   </>;
 }
 
 export function Today() {
   const { view, custom } = useStore(nav), guest = useStore(accounts, s => !s.account), status = useStatus(), me = useCoached(), now = new Date(useNow()), { kind, d, why, plan } = useAdvice();
   const own = view === null && !custom, off = own && kind !== 'go', i = view ?? block(plan.i) * 5 + d, work = useMemo(() => custom ?? build(i, plan.off, plan.seed, plan.steep), [custom, i, plan.off, plan.seed, plan.steep]);
-  const longLeft = own && !weekState(me, now).done.has(LONG) && (kind === 'go' ? d === LONG : kind === 'rest' && weekday(now) >= 4);
+  const fitted = useFitted(work, custom ? null : i), vest = useVest(), longLeft = own && !weekState(me, now).done.has(LONG) && (kind === 'go' ? d === LONG : kind === 'rest' && weekday(now) >= 4);
   return <Page title="Hoy" status={status} action={<ConnectButton />} {...!own && { back: { label: 'Lo de hoy', onPress: () => { go('train'); } } }}>
     <Sides main={<Stack>
-      {off ? <Off kind={kind} why={why} /> : <Session work={work} i={custom ? null : i} hint={own ? why : ''} />}
+      {off ? <Off kind={kind} why={why} /> : <Session fitted={fitted} i={custom ? null : i} hint={own ? why : ''} />}
       {longLeft && <Outdoors />}
-      {guest && <Inline><Text soft small id="invitado">Solo se guarda en este aparato.</Text><Button kind="quiet" onPress={() => { go('more'); }}>Entrar</Button></Inline>}
     </Stack>} side={<Steps />} beside={<Week />}
-      below={<div>{!off && <><AutoSwitch desk={false} /><Inside work={work} {...!custom && i % 5 === LONG && { onReroute: () => { change({ seed: Math.floor(Math.random() * 1e6) }); } }} /></>}<PlanList current={custom || off ? -1 : i} /></div>} />
+      below={<div>{guest && <Inline><Text soft small id="invitado">Solo se guarda en este aparato.</Text><Button kind="quiet" onPress={() => { go('more'); }}>Entrar</Button></Inline>}{!off && <><AutoSwitch desk={false} /><Inside work={fitted.work} vest={vest} {...!custom && i % 5 === LONG && { onReroute: () => { change({ seed: Math.floor(Math.random() * 1e6) }); } }} /></>}<PlanList current={custom || off ? -1 : i} /></div>} />
   </Page>;
 }

@@ -9,21 +9,26 @@ import type { Me } from '../domain/saved.ts';
 import type { AllDays } from '../domain/days.ts';
 import { dayOf } from '../domain/days.ts';
 import { DESK } from '../domain/desk.ts';
+import { load } from '../domain/effort.ts';
 import { dayKey } from '../domain/format.ts';
 import { sayGoal } from '../domain/goal.ts';
 import type { BeltState } from '../services/belt/state.ts';
 import { belt, isMoving } from '../services/belt/state.ts';
 import { storage } from '../services/storage/state.ts';
+import { runs } from '../services/workout/state.ts';
 
 export const useBelt = <T,>(pick: (s: BeltState) => T) => useStore(belt, useShallow(pick));
 export const useMe = <T,>(pick: (me: Me) => T) => useStore(storage, useShallow(s => pick(s.me)));
-export const useDays = (): AllDays & Pick<Me, 'log'> => useMe(me => ({ days: me.days, far: me.far, log: me.log }));
+export const useDays = (): AllDays & Pick<Me, 'log' | 'kg'> => useMe(me => ({ days: me.days, far: me.far, log: me.log, kg: me.kg }));
 // La hora, que avanza de minuto en minuto. Dibujar no puede mirar el reloj por su cuenta.
 export const useNow = () => useBelt(s => Math.floor(s.now / 6e4) * 6e4);
 export const useMoving = () => useBelt(s => isMoving(s, s.now));
 // A qué velocidad se camina trabajando: la de la banda o, si está quieta, la de la tarea elegida en Trabajar.
 function useWorkSpeed() { const chosen = useMe(me => DESK[me.d]?.k ?? 0), moving = useMoving(), live = useBelt(s => s.live.kmh ?? 0); return moving ? live : chosen; }
 function useSteps() { const days = useDays(); return dayOf(days, dayKey(new Date(useNow()))).steps; }
+// El chaleco elegido para la próxima sesión, y cuánto más cuesta moverse con uno.
+export const useVest = () => useStore(runs, s => s.vest);
+export const useLoad = (vest = 0) => useMe(me => load(me.kg, vest));
 // Lo que falta para el objetivo de hoy.
 export function useGoal() { const kmh = useWorkSpeed(), steps = useSteps(), log = useMe(me => me.log); return sayGoal(steps, log, kmh); }
 // Lo que miran las recomendaciones, y lo que aconsejan hoy.

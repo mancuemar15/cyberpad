@@ -16,7 +16,7 @@ export const isCounting = () => counted;
 export function ledger(live: Live) {
   if (Date.now() < hold) return;
   counted = true;
-  const { belt: before, kg } = me(), { mark, day } = count(before, live, Date.now(), kg), { run } = runs.getState();
+  const { belt: before, kg } = me(), { run } = runs.getState(), { mark, day } = count(before, live, Date.now(), kg, run?.vest);
   if (run && !run.over) {
     if (run.loose) addDay(run.loose, -1);                  // lo que se apuntó como previsto lo sustituye lo que cuenta la cinta
     runs.setState({ run: { ...run, loose: null, steps: run.steps + day.steps, counts: run.counts || mark.n > 0 } });

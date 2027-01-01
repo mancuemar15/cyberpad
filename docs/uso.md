@@ -37,6 +37,8 @@ Si refrescas la página, sigues en la misma pestaña.
 
 Lo que la cinta no puede saber lo apuntas tú: la **fuerza en casa**, con los kilos del chaleco, y la **ruta larga hecha fuera**.
 
+**¿Caminas con chaleco lastrado?** Debajo de Empezar, Hoy te dice si conviene y por qué. Si te apetece llevarlo igualmente, elige los kilos y la cuesta baja para que cueste lo mismo. También puedes llevarlo en **Trabajar** y en las rutas; ahí la cuesta no cambia. Cuenta en el esfuerzo y las calorías, y queda en la sesión. Cada una empieza sin él. Antes, mira en la etiqueta de la cinta el peso máximo: cuenta el tuyo más el chaleco.
+
 ## Con más detalle
 
 ### Qué navegador

@@ -32,3 +32,5 @@ describe('marcas de lo que la cinta no ve', () => {
   test('en datos de antes no hay, y no pisan las de otro aparato', () => { const o = restore({ i: 3, at: { i: 5 }, log: [{ d: 1000, s: 1800, ok: true }] }, 'esteeste'); expect(o.marks).toBe(''); expect(o.at.marks).toBe(0); });
   test('se guardan y se vuelven a leer, y lo imposible no entra', () => { const marks = '2027-01-06F,2027-01-08F10,2027-01-09L', o = restore({ marks, at: { marks: 9 } }, 'esteeste'); expect([o.marks, o.at.marks]).toEqual([marks, 9]); expect(restore(JSON.parse(pack(o)), 'esteeste').marks).toBe(marks); for (const x of ['hola', '2027-01-06', '2027-01-06X', '2027-01-06F5', '2027-01-06L6', 7, null, `${marks},`]) expect(restore({ marks: x }, 'esteeste').marks).toBe(''); });
 });
+
+test('los kilos del chaleco de una sesión se conservan, y los imposibles no entran', () => { const log = (v: unknown) => clean({ log: [{ d: 1000, s: 60, v }] }, 'esteeste').log[0]; expect(log(8)).toMatchObject({ v: 8 }); for (const v of [0, 5, 11, 7.5, '8']) expect(log(v)).not.toHaveProperty('v'); });

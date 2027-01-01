@@ -13,8 +13,9 @@ import { change } from '../../services/storage/save.ts';
 import { begin } from '../../services/workout/session.ts';
 import { Button, Detail, Inline, Keys, Page, Pickable, Ridge, Section, Segmented, Sides, Stack, Stepper, Switch, Text, Title, Track } from '../../ui/index.ts';
 import { ConnectButton, useStatus } from '../belt/belt.tsx';
-import { useFlash, useMe, useOwnGroups } from '../hooks.ts';
+import { useFlash, useLoad, useMe, useOwnGroups, useVest } from '../hooks.ts';
 import { AutoSwitch, Chart, Forecast, Inside, usePicked } from '../session/session.tsx';
+import { Start } from '../session/Start.tsx';
 
 const SPEEDS = PACES.map((x, id) => ({ id, label: x.n })), STEEP = [['easy', 'hasta 2 %'], ['mid', '3 a 8 %'], ['hard', 'más de 8 %']] as const;
 const HARDER: Record<number, string> = { [-2]: 'Más suave', [-1]: 'Un poco más suave', 0: 'Normal', 1: 'Un poco más duro', 2: 'Más duro', 3: 'Bastante más duro', 4: 'Mucho más duro' };   // de medio en medio MET
@@ -34,23 +35,23 @@ function Remove({ id }: { id: string }) {                  // dos toques, como a
 }
 
 export function RoutePage() {
-  const own = useOwnGroups(), me = useMe(({ r, pace, off, steep, eff, routes }) => ({ r, pace, hard: steep ?? off, eff, routes })), status = useStatus(), [low] = useState(0);
+  const own = useOwnGroups(), me = useMe(({ r, pace, off, steep, eff, routes }) => ({ r, pace, hard: steep ?? off, eff, routes })), status = useStatus(), vest = useVest(), load = useLoad(vest), [low] = useState(0);
   const { group, stage, index } = useMemo(() => findStage(me.r, own), [me.r, own]), work = useMemo(() => buildRoute(stage.id, me.pace, me.hard, own, me.eff), [stage.id, me.pace, me.hard, own, me.eff]);
   const file = stage.own ? me.routes[stage.own]?.v : null, real = !!stage.k, route = useMemo(() => file ?? silhouetteOf(group.stages.flatMap(s => s.k ?? [])), [file, group]), many = group.stages.length > 1;
   const before = group.stages.slice(0, index).flatMap(s => s.k ?? []).reduce((a, x) => a + x[0], low), from = stage.from ?? before, to = stage.to ?? before + (stage.k ?? []).reduce((a, x) => a + x[0], 0);
   const main = <Stack>
     <Title id="ruta" hint={real ? `${dec(route.km, 1)} km y ${num(route.up)} m de subida. ${group.about}.` : stage.why}>{real ? group.name : stage.title}</Title>
     {file && <Track path={file.xy} from={from / route.km} to={to / route.km} label="Recorrido de la ruta, con esta etapa resaltada" />}
-    {real ? <Slopes route={route} from={from} to={to} climb={{ inclines: file ? inclines(file) : inclines(route), pace: me.pace, extra: me.eff, skip: !!file?.skip, exact: !!file }} /> : <Chart legs={work.t} label="Perfil del reto" />}
+    {real ? <Slopes route={route} from={from} to={to} climb={{ inclines: file ? inclines(file) : inclines(route), pace: me.pace, extra: me.eff, skip: !!file?.skip, exact: !!file }} /> : <Chart legs={work.t} label="Perfil del reto" vest={vest} />}
     {real && many && <Segmented label="Etapa" options={group.stages.map((s, i) => ({ id: s.id, label: String(i + 1) }))} value={stage.id} onChange={r => { change({ r }); }} />}
   </Stack>;
   const side = <Stack>
-    {real && <Section title={many ? `Etapa ${index + 1}. ${stage.title}` : stage.title} id="etapa" hint={`${level(work.t)}. ${stage.why}`} />}
-    <Forecast legs={work.t} />
+    {real && <Section title={many ? `Etapa ${index + 1}. ${stage.title}` : stage.title} id="etapa" hint={`${level(work.t, load)}. ${stage.why}`} />}
+    <Forecast legs={work.t} vest={vest} />
     {real && <Section><Segmented label="Ritmo" options={SPEEDS} value={me.pace} onChange={pace => { change({ pace }); }} /><Text soft small id="ritmo">{(PACES[me.pace] ?? FIRM).talk}</Text></Section>}
     {real && <Section title="Esfuerzo"><Stepper size="s" label="esfuerzo" value={HARDER[me.eff] ?? ''} onStep={by => { change({ eff: me.eff + by }); }} canDown={me.eff > EFFORT[0]} canUp={me.eff < EFFORT[1]} /></Section>}
-    <Button kind="main" id="empezar" onPress={() => { begin(work); }}>{real && many ? `Empezar la etapa ${index + 1}` : 'Empezar'}</Button>
-    <div><AutoSwitch desk={false} />{file && hasDown(file) && <Switch id="bajadas" label="Hacer las bajadas" hint="Van en llano, porque la cinta no baja." on={!file.skip} onChange={() => { toggleDowns(stage); }} />}<Inside work={work} /></div>
+    <Start {...real && many && { label: `Empezar la etapa ${index + 1}` }} onPress={() => { begin(work); }} />
+    <div><AutoSwitch desk={false} />{file && hasDown(file) && <Switch id="bajadas" label="Hacer las bajadas" hint="Van en llano, porque la cinta no baja." on={!file.skip} onChange={() => { toggleDowns(stage); }} />}<Inside work={work} vest={vest} /></div>
     {stage.own && <Inline><Remove id={stage.own} /></Inline>}
   </Stack>;
   return <Page title={group.name} status={status} back={{ label: 'Rutas', onPress: () => { go('route'); } }} action={<ConnectButton />}><Sides main={main} side={side} /></Page>;
