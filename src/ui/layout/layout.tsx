@@ -13,7 +13,10 @@ export function Inline({ children }: { children: ReactNode }) { return <div clas
 // Botones iguales en una fila.
 export function Equal({ children }: { children: ReactNode }) { return <div className={styles.equal}>{children}</div>; }
 // Una columna en el móvil y dos en el ordenador: lo principal a la izquierda.
-export function Sides({ main, side }: { main: ReactNode; side: ReactNode }) { return <div className={styles.sides}><div>{main}</div><div>{side}</div></div>; }
+// below y beside son opcionales: en el ordenador van debajo de main y de side; en el móvil, detrás de los dos y en ese orden.
+export function Sides({ main, side, below, beside }: { main: ReactNode; side: ReactNode; below?: ReactNode; beside?: ReactNode }) {
+  return <div className={join(styles.sides, !!below && styles.four)}><div>{main}</div><div>{side}</div>{below && <div>{below}</div>}{beside && <div>{beside}</div>}</div>;
+}
 
 export function Section({ title, hint, children, id }: { title?: string; hint?: ReactNode; children?: ReactNode; id?: string }) {
   return <section className={join(styles.stack, styles.near)} data-testid={id}>{title && <h2 className={styles.heading}>{title}</h2>}{hint && <p className={styles.soft}>{hint}</p>}{children}</section>;
