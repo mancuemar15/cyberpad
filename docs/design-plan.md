@@ -38,3 +38,14 @@ Lo que incumple las reglas, de más a menos grave:
 - **Acento:** de naranja a azul cobalto. El naranja era casi el de Strava, y dejar los cálidos libres permite que el rojo signifique solo Parar y peligro.
 - **Letra:** Archivo, en vez de Instrument Sans y Sofia Sans Condensed. Cubre cifras y texto con un archivo de 103 KB y evita depender de Google.
 - **Datos, pestaña propia:** hoy están en desplegables al final de otra pantalla.
+- **Maquetas:** en `docs/maquetas`, con la lógica y los datos de ejemplo reales. Se ven con `npm run sim` en `/docs/maquetas/index.html?p=entreno`, y `node sim/maquetas.js <carpeta>` las fotografía y avisa si algo se corta. Cuando la app las tenga aplicadas, se borran.
+- **Parar cabe siempre:** los controles no encogen nunca y las cifras ocupan lo que sobre. Medido de 375×560 a 1280×800. Bluefy deja menos alto que Safari.
+- **Ajustar en dos pasos:** los botones de velocidad y cuesta quedan detrás de **Ajustar** en el móvil, para no tocarlos sin querer. En escritorio están siempre, porque se usan con ratón.
+- **Aviso de cambio:** ocupa el suelo los 10 segundos anteriores, también al trabajar. La voz y el pitido siguen siendo opcionales.
+- **Sin conexión:** Parar sigue en su sitio, en discontinuo, y dice que no llega. No se guarda ninguna orden para después, porque nada se repite tras un corte.
+- **Pasos, km y kcal al caminar:** salen de la pantalla principal para dejar sitio a velocidad, cuesta y tiempo. Se ven al pausar y al terminar. Pendiente de lo que diga el dueño en la pausa.
+- **Icono de la app:** pasará a cobalto en el paso 6.
+
+## Estado
+
+Paso 4: capturas enseñadas el 1 de enero de 2027. **Esperando el visto bueno.** La app no se ha tocado.
