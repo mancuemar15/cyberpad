@@ -24,7 +24,8 @@ const stop = async (p, size) => { const b = await p.locator('[data-testid=parar]
 async function swipe(p, from, to, times = 1) {
   const c = await p.context().newCDPSession(p), touch = (type, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 190, y }] });
   for (let n = 0; n < times; n++) { await touch('touchStart', from); for (let i = 1; i <= 12; i++) await touch('touchMove', from + (to - from) * i / 12); await touch('touchEnd'); }
-  await sleep(250);
+  // Al soltar sigue por inercia, y lo que tarda en pararse depende de la máquina: se espera a que esté quieta, no un rato fijo.
+  const at = () => p.evaluate(() => document.querySelector('main').scrollTop); let last = await at(); for (let still = 0, n = 0; still < 4; n++) { assert.ok(n < 100, 'no deja de deslizarse'); await sleep(50); const now = await at(); still = now === last ? still + 1 : 0; last = now; }
 }
 
 describe('entreno', { concurrency: 4 }, () => {
