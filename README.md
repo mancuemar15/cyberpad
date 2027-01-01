@@ -22,6 +22,7 @@ Es un proyecto personal. No tiene relación con UREVO.
 | Plan, rutas, modo trabajar y vista previa | Hecho |
 | Controlar la cinta: parar, pausar, arrancar, velocidad e inclinación | Hecho y funcionando con la cinta real |
 | Cambios automáticos en entrenos y rutas | Hecho. Probado con una cinta simulada, pendiente de una sesión real completa |
+| Instalable y sin internet | Hecho. Probado en Chromium de escritorio |
 | Cuenta y base de datos | Hecho. Probado con un Postgres real y una API de Supabase simulada, pendiente del proyecto de verdad |
 
 ## Cómo se usa
@@ -47,6 +48,17 @@ En el ordenador la ventana puede quedar tapada o minimizada: los cambios automá
 También funciona sin conectar: el cronómetro y los avisos van igual, y la distancia y las calorías se calculan con lo previsto en cada tramo.
 
 La web funciona en una sola pestaña a la vez. Si la abres en otra, esa espera a que cierres la primera o a que pulses **Usarla aquí**.
+
+### Instalarla
+
+Se puede instalar como una aplicación, con su icono y su ventana. También abre sin internet.
+
+| Aparato | Cómo |
+|---|---|
+| Android, Windows o Mac | En **Ajustes, Instalar**, o en el menú de Chrome o Edge |
+| iPhone o iPad | Para usar la cinta, abre la web en Bluefy y usa su opción de añadir a la pantalla de inicio |
+
+En el iPhone también se puede añadir desde Safari, pero esa copia no tiene Bluetooth: sirve para ver el plan y las sesiones. **Conectar** copia la dirección para pegarla en Bluefy.
 
 ### Tu cuenta
 
@@ -103,7 +115,7 @@ Para pedírselo a una IA:
 
 ## Cómo está hecho
 
-La web es un solo archivo, `index.html`: sin dependencias ni compilación. La base de datos está en `supabase/migrations`. `.nojekyll` evita que GitHub Pages procese nada.
+La web es un solo archivo, `index.html`: sin dependencias ni compilación. `manifest.webmanifest`, `sw.js` e `icons` la hacen instalable. La base de datos está en `supabase/migrations`. `.nojekyll` evita que GitHub Pages procese nada.
 
 El código va por bloques, señalados con comentarios:
 
@@ -140,6 +152,7 @@ El código va por bloques, señalados con comentarios:
 - Lo que aún se puede descartar no se sube: en la base de datos los totales por día solo crecen.
 - Repetir una subida no debe cambiar nada: si se pierde la respuesta, el aparato la manda otra vez.
 - Otro aparato no puede cambiar las preferencias mientras hay una sesión en marcha. Podría activar los cambios automáticos con alguien encima.
+- `sw.js` no debe guardar nada de la base de datos ni borrar almacenes que no empiecen por `cyberpad-`: el dominio se comparte con otras webs. Si cambias la lista de archivos, sube el número de `CACHE`.
 - Los cambios en la base de datos van en un archivo nuevo de `supabase/migrations`. Los que ya están aplicados no se tocan.
 - La sesión de la cuenta va aparte, en `cyberpad.cuenta`, y no entra en las copias. La contraseña no se guarda.
 
@@ -262,6 +275,7 @@ Lo que garantiza el código, y no debe perderse al cambiarlo:
 - [x] Probar el control con la cinta real
 - [ ] Completar un entreno con cambios automáticos
 - [ ] Comprobar si los pasos llegan por FTMS
+- [ ] Añadirla a la pantalla de inicio desde Bluefy
 - [ ] Entrar con la base de datos real en dos aparatos, uno de ellos con Bluefy
 
 ## Fuentes

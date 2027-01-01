@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CyberPad</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<meta name="description" content="Entrenos, rutas y control de la cinta UREVO CyberPad for Office.">
+<meta name="theme-color" content="#ff4a1c">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CyberPad">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#120d0b,#fff4ef);--soft:light-dark(#5d5450,#b9aaa3);--line:light-dark(#120d0b22,#fff4ef2e);--hot:#ff4a1c;--on:#120d0b}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -175,6 +180,8 @@ nav button{min-height:60px;padding:0;background:none;color:var(--soft);border-ra
     <div class="btns"><button id="load" class="line">Cargar</button><span id="codemsg" role="status"></span></div>
     <h2>Copia de tus datos</h2><p class="soft">Guárdala en Notas. Para recuperarla, pégala en el cuadro de arriba y pulsa Cargar: se suma a lo que ya tengas.</p>
     <div class="btns"><button id="backup" class="line">Copiar mis datos</button><button id="broken" class="link" hidden>Copiar los datos dañados</button></div>
+    <div id="appbox" hidden><h2>Instalar</h2><p id="apptext" class="soft"></p>
+      <div class="btns"><button id="install" class="line" hidden>Instalar CyberPad</button></div></div>
     <h2>Ficha de tu cinta</h2><p class="soft">Se rellena al conectar. No incluye el número de serie.</p>
     <pre id="card">Aún sin datos.</pre>
     <p id="flag" class="soft" hidden></p>
@@ -554,13 +561,17 @@ for (const [id, dk, di] of [['kdn', -.5], ['kup', .5], ['idn', 0, -1], ['iup', 0
 };
 
 function whyNot() {
-  if (/iPhone|iPad/.test(navigator.userAgent)) return 'Safari y Chrome en iPhone no permiten Bluetooth. Copia la dirección de esta página y ábrela en la app Bluefy.';
+  if (/iPhone|iPad/.test(navigator.userAgent)) return 'En el iPhone, la cinta solo se conecta desde la app Bluefy. Pulsa Conectar para copiar la dirección y ábrela allí.';
   return 'Este navegador no permite Bluetooth aquí. Abre la página con Chrome o Edge, en Android o en el ordenador.';
 }
 async function connect(any) {
   if (busy) return;
   if (demo) finish('');
-  if (!navigator.bluetooth) { say(whyNot()); return; }
+  if (!navigator.bluetooth) {
+    say(whyNot());
+    if (/iPhone|iPad/.test(navigator.userAgent)) navigator.clipboard?.writeText(location.origin + location.pathname).then(() => say('Dirección copiada. Pégala en la app Bluefy para conectar la cinta.'), () => {});   // instalada no hay barra de la que copiarla
+    return;
+  }
   busy = true;
   try {
     const extra = { optionalServices: Object.keys(SERVICES) };
@@ -1255,6 +1266,18 @@ if (me.kg) $('kg').value = me.kg;
 drawCloud();
 $('kg').onchange = () => { const x = Number($('kg').value); me.kg = x >= 35 && x <= 250 ? x : 0; keep(); card2(); };
 card2();
+
+// ---------- Aplicación instalada ----------
+navigator.serviceWorker?.register('sw.js').catch(() => {});   // para abrir sin internet. Bluefy no lo tiene y no pasa nada
+{
+  const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const show = (text, button) => { $('appbox').hidden = installed || !text; $('apptext').textContent = text; $('install').hidden = !button; };
+  if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.bluetooth) show('Pulsa Compartir y Añadir a pantalla de inicio. Así instalada sirve para ver tu plan y tus sesiones, pero en el iPhone la cinta solo se conecta desde Bluefy.');
+  let offer = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; show('Se abre en su propia ventana, con su icono, y también sin internet.', true); });
+  addEventListener('appinstalled', () => { offer = null; show(''); });
+  $('install').onclick = async () => { if (!offer) return; offer.prompt(); const { outcome } = await offer.userChoice; offer = null; if (outcome === 'accepted') show(''); else $('install').hidden = true; };
+}
 
 // Se espera un poco: en iPhone el Bluetooth lo añade la app o extensión después de cargar.
 alone.then(() => wait(800)).then(() => { if (!navigator.bluetooth && !demo) say(whyNot()); else if (!me.seen && !wanted && !demo) say('Antes de conectar, enciende la cinta y cierra la app de Urevo.'); else again(); });
