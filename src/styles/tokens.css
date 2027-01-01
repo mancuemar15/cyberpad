@@ -40,7 +40,7 @@
   --t-action: 600 1.1875rem/1.2 var(--family);
   --t-stop: 700 1.75rem/1 var(--family);
   --t-stop-wide: 700 2.25rem/1 var(--family);
-  --t-code: 400 .9375rem/1.6 ui-monospace, Menlo, Consolas, monospace;
+  --t-code: 400 1rem/1.5 ui-monospace, Menlo, Consolas, monospace;
   --f-s: 650 1.375rem/1.15 var(--family);
   --f-m: 700 2rem/1.1 var(--family);
   --f-l: 700 3.25rem/1 var(--family);

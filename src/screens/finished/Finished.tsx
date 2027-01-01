@@ -9,7 +9,7 @@ import { useBelt, useMe } from '../hooks.ts';
 import { Chart } from '../session/session.tsx';
 
 export function Finished({ run }: { run: Run }) {
-  const moving = useBelt(s => s.linked && (s.live.kmh ?? 0) > 0), plan = useMe(({ i, off, seed }) => ({ i, off, seed })), kg = useMe(me => me.kg), legs = legsOf({ s: run.sec, p: run.p }), whole = run.sec >= total(run.work.t) * 54;
+  const moving = useBelt(s => s.linked && (s.live.kmh ?? 0) > 0), plan = useMe(({ i, off, seed, steep }) => ({ i, off, seed, steep })), kg = useMe(me => me.kg), legs = legsOf({ s: run.sec, p: run.p }), whole = run.sec >= total(run.work.t) * 54;
   const facts: [string, string][] = [['duración', clock(Math.round(run.sec))], ['km', dec(run.km, 2)], ['pasos', run.counts ? num(run.steps) : '–'], ['m de subida', num(run.up)]]; if (kg) facts.push(['kcal', num(run.kcal)]);
   return <Page title="Terminado"><Stack>
     <Title hint={`${whole ? 'Sesión completa.' : 'Sesión acortada.'} ${resultOf(plan, run)}`}>{run.work.n}</Title>

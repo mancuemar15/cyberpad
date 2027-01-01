@@ -1,7 +1,8 @@
 # De dónde salen los entrenos
 
 - **El plan** dura 4 semanas, con 5 sesiones cada una. Sube tres y baja la cuarta.
-- **Se ajusta a ti.** Al terminar respondes si ha sido fácil, en su punto o muy duro, y las próximas cuestas suben o bajan un punto.
+- **Dos días duros** (Cuestas de fuerza e Intervalos) mejoran la forma por intensidad. **Los suaves**, por tiempo.
+- **Se ajusta a ti.** Al terminar respondes si ha sido fácil, en su punto o muy duro, y las próximas cuestas de ese tipo suben o bajan un punto.
 - **El esfuerzo se mide en MET**, juntando velocidad y cuesta: suave es menos de 3,6; medio, hasta 5,7; fuerte, lo demás.
 - **Nunca se pasa de 6 km/h ni del 14 %.**
 
@@ -10,9 +11,20 @@ Es una guía, no un consejo médico.
 ## Con más detalle
 
 - **Intensidad.** Se estima con la ecuación de caminar del ACSM: `VO2 = 0,1·v + 1,8·v·pendiente + 3,5`, con `v` en m/min. Dividido entre 3,5 da los MET. Es menos precisa por debajo de 3 km/h.
-- **Plan.** Cinco sesiones por semana: Base, Cuestas de fuerza, Paseo activo, Intervalos 3+3 y Ruta larga. La carga sube tres semanas y baja la cuarta.
-- **Ajuste.** Al terminar se responde fácil, en su punto o muy duro. Eso sube o baja un punto la inclinación de las próximas sesiones, entre -3 y +2. Son reglas fijas, no IA.
-- **Avance.** Con menos de la mitad de la sesión, el plan no avanza. Una ruta o un reto vale por la sesión dura o larga que tocaba. Treinta minutos trabajando valen por el Paseo activo.
+- **Plan.** Cinco sesiones por semana: Base, Cuestas de fuerza, Paseo activo, Intervalos 3+3 y Ruta larga. La carga sube tres semanas y baja la cuarta. Minutos y cuesta máxima de fábrica:
+
+  | Sesión | Semana 1 | Semana 2 | Semana 3 | Descarga |
+  |---|---|---|---|---|
+  | Base | 50 min, 5 % | 55, 5 % | 60, 5 % | 50, 5 % |
+  | **Cuestas de fuerza** | 38 min, 10 % | 45, 12 % | 45, 14 % | 38, 8 % |
+  | Paseo activo | 40 min, 2 % | 40, 2 % | 40, 2 % | 40, 2 % |
+  | **Intervalos 3+3** | 40 min, 6 % | 40, 7 % | 46, 8 % | 40, 5 % |
+  | Ruta larga | 62 min, 6 % | 66, 7 % | 70, 8 % | 54, 6 % |
+
+  Por qué estas duraciones: [ADR-0014](adr/0014-dias-duros-aparte.md).
+- **Cómo de fuerte.** En los tramos fuertes de los intervalos solo deberías poder decir unas pocas palabras. Si puedes charlar, responde «Fácil».
+- **Ajuste.** Al terminar se responde fácil, en su punto o muy duro. Eso sube o baja un punto la inclinación de las próximas sesiones del mismo tipo: las suaves entre -3 y +2, y los días duros y los retos entre -3 y +6. En la descarga, los días duros no pasan del 11 %. Son reglas fijas, no IA.
+- **Avance.** Con menos de la mitad de la sesión, el plan no avanza. Una ruta o un reto vale por la sesión dura o larga que tocaba. Treinta minutos trabajando valen por el Paseo activo. La Ruta larga se puede marcar como hecha fuera: el plan sigue, sin apuntar kilómetros ni pasos.
 - **Trabajar.** La velocidad es fija según la tarea, para poder teclear, y lo que cambia es la cuesta. Hay cinco recorridos (olas, colinas, escalones, repechos y pirámide): cada día toca uno y **Otro recorrido** lo cambia. La cuesta máxima es 6, 10 o 14 %, y se reduce al revisar a fondo o en llamadas. En las bajadas nunca se queda en llano, para que la sesión no se haga floja. Aquí los cambios automáticos vienen activados y se eligen aparte de los del plan.
 - **Ritmo de las rutas.** La ruta fija los kilómetros y las cuestas; el ritmo fija el esfuerzo, y de ahí sale la velocidad en cada tramo:
 
@@ -45,6 +57,9 @@ Para pedírselo a una IA:
 
 ## Fuentes
 
+- Minutos e intensidad: [Mattioni Maturana y otros, 2026](https://doi.org/10.1007/s40279-026-02528-y), leído completo
+- Cuánto a la semana: [OMS, 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/) y [Lee y otros, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9378548/)
+- Pasos al día y dos días intensos por semana: [revisión de 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13927039/)
 - Ritmo de las rutas: [umbral ventilatorio, FRIEND 2020](https://www.sciencedirect.com/science/article/abs/pii/S001236921934379X), [máximo esfuerzo sostenible, 2013](https://journals.lww.com/acsm-msse/Fulltext/2013/06000/Determination_of_Maximal_Lactate_Steady_State_in.26.aspx), [velocidad elegida en cinta, Malatesta 2017](https://pubmed.ncbi.nlm.nih.gov/28687953/) y [Compendio de Actividades Físicas 2024](https://pacompendium.com/walking/)
 - Intervalos 3+3: [Nemoto y otros, 2007](https://pubmed.ncbi.nlm.nih.gov/17605959/)
 - Caminar trabajando: [Larson y otros, 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4398464/)

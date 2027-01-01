@@ -18,7 +18,7 @@ import { accounts } from './state.ts';
 
 const ACCOUNT = 'cyberpad.cuenta';
 // Cómo se llama cada ajuste en la base de datos.
-const NAMES: Record<Setting, string> = { i: 'sesion_del_plan', off: 'dureza', seed: 'recorrido', kg: 'peso', snd: 'voz', bip: 'pitido', auto: 'automatico_al_entrenar', autod: 'automatico_al_trabajar', r: 'ruta', pace: 'ritmo', eff: 'esfuerzo', d: 'tarea', min: 'minutos', h: 'cuesta_maxima', mix: 'forma' };
+const NAMES: Record<Setting, string> = { i: 'sesion_del_plan', off: 'dureza', steep: 'dureza_dias_duros', seed: 'recorrido', kg: 'peso', snd: 'voz', bip: 'pitido', auto: 'automatico_al_entrenar', autod: 'automatico_al_trabajar', r: 'ruta', pace: 'ritmo', eff: 'esfuerzo', d: 'tarea', min: 'minutos', h: 'cuesta_maxima', mix: 'forma' };
 let job: Promise<string> | null = null, repeat = false, later = 0, dirty = false;
 
 const who = () => accounts.getState().account, tell = (message: string) => { accounts.setState({ message }); };
@@ -51,7 +51,7 @@ function dayOut(id: string, k: string): Day | undefined {  // lo que aún se pue
 function changes() {
   const now = me(), { pending } = storage.getState(), dias: Record<string, Record<string, Day>> = {}, ajustes: Record<string, { v: unknown; at: number }> = {};
   for (const x of pending.days) { const [id = '', k = ''] = x.split('/'), o = isId(id) && isDay(k) ? dayOut(id, k) : undefined; if (o) (dias[id] ??= {})[k] = o; }
-  for (const f of SETTINGS) { const v = now[f]; ajustes[NAMES[f]] = { v: isText(v) ? plain(v) : v, at: now.at[f] }; }
+  for (const f of SETTINGS) { const v = now[f]; if (v !== null) ajustes[NAMES[f]] = { v: isText(v) ? plain(v) : v, at: now.at[f] }; }
   if (now.belt) ajustes.cinta = { v: now.belt, at: Math.round(now.belt.at) };
   const sesiones = now.log.filter(x => pending.log.has(x.d)).map(x => Object.fromEntries(Object.entries(x).map(([f, v]: [string, unknown]) => [f, isText(v) ? plain(v) : v])));
   const rutas = Object.fromEntries([...pending.routes].flatMap(id => { const x = now.routes[id]; return x ? [[id, { at: x.at, v: x.v && { ...x.v, n: plain(x.v.n) } }]] : []; }));

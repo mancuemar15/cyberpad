@@ -52,6 +52,15 @@ test('la barra de abajo no se mueve al deslizar: se desliza el contenido, nunca 
   }
   assert.deepEqual(wrong, []);
 });
+test('no se puede ampliar la página, ni con los dedos ni al escribir', async () => {
+  const p = await open('ajustes', { size: 'bluefy', hasTouch: true, isMobile: true }), c = await p.context().newCDPSession(p), scale = () => p.evaluate(() => window.visualViewport.scale);
+  const touch = (type, points) => c.send('Input.dispatchTouchEvent', { type, touchPoints: points }), two = d => [{ x: 190 - d, y: 300, id: 1 }, { x: 190 + d, y: 300, id: 2 }];
+  await touch('touchStart', two(20)); for (let d = 30; d <= 150; d += 10) await touch('touchMove', two(d)); await touch('touchEnd', []); await sleep(200); assert.equal(await scale(), 1, 'al separar los dedos');
+  for (let n = 0; n < 2; n++) { await touch('touchStart', [{ x: 190, y: 120, id: 1 }]); await touch('touchEnd', []); } await sleep(400); assert.equal(await scale(), 1, 'con dos toques');
+  // Safari amplía solo al entrar en un campo con letra de menos de 16 px.
+  const small = await p.evaluate(() => [...document.querySelectorAll('input:not([type=range], [type=checkbox], [type=radio]), textarea')].map(x => [x.getAttribute('aria-label') ?? x.id, parseFloat(getComputedStyle(x).fontSize)]).filter(x => x[1] < 16)); assert.deepEqual(small, []);
+  assert.match(await p.evaluate(() => document.querySelector('meta[name=viewport]').content), /maximum-scale=1,user-scalable=no/); assert.equal(await p.evaluate(() => getComputedStyle(document.documentElement).touchAction), 'pan-x pan-y'); await p.context().close();
+});
 test('ir a otra pantalla empieza siempre por arriba', async () => { const p = await open('hoy', { size: 'bluefy' }), main = () => p.evaluate(() => document.querySelector('main').scrollTop); await p.evaluate(() => { document.querySelector('main').scrollTop = 600; }); await tap(p, '[data-testid=plan] button'); await p.clock.runFor(100); await p.evaluate(() => { document.querySelector('main').scrollTop = 900; [...document.querySelectorAll('button')].find(x => x.textContent.startsWith('Intervalos')).click(); }); await p.clock.runFor(100); assert.equal(await main(), 0); await tap(p, 'ir-data'); await p.clock.runFor(100); assert.equal(await main(), 0); await p.context().close(); });
 test('tocar una barra enseña sus ajustes sin mover nada, y desplazar la página no elige', async () => {
   const wrong = [];

@@ -17,6 +17,8 @@ Por qué CyberPad es como es. Lee solo la que necesites: cada una cabe en una pa
 | [0011](0011-entreno-sin-saltos.md) | En el entreno no se mueve nada y Parar actúa al tocar | Aceptada |
 | [0012](0012-paleta-verde-bosque.md) | Paleta de un solo verde y «el suelo» | Aceptada |
 | [0013](0013-armazon-que-no-se-desliza.md) | La página no se desliza, solo su contenido | Aceptada |
+| [0014](0014-dias-duros-aparte.md) | Los días duros se ajustan aparte y llegan al 14 % | Aceptada |
+| [0015](0015-sin-ampliar.md) | La página no se puede ampliar | Aceptada |
 
 ## Añadir una
 

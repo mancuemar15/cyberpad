@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { EMPTY } from './days.ts';
 import { clean, pack, restore, START } from './saved.ts';
 import type { Me } from './saved.ts';
@@ -20,4 +20,10 @@ test('la copia lleva todo lo que hace falta y se puede volver a leer', () => {
   expect([c.i, c.kg, c.log, c.by]).toEqual([6, 70, a.log, { esteeste: a.days }]); expect(pack(a)).toMatch(/^\{"cyberpad":1,/);
 });
 test('los minutos de trabajo elegidos antes siguen valiendo, y los nuevos se recuerdan', () => { for (const min of [20, 30, 45, 60, 90, 120]) expect(clean({ min }, 'esteeste').min).toBe(min); expect(clean({ min: 75 }, 'esteeste').min).toBeUndefined(); });
-test('los valores de fábrica están dentro de lo válido', () => { const c = clean(START, 'esteeste'); for (const f of Object.keys(START) as (keyof typeof START)[]) expect(c[f], f).toBe(START[f]); });
+test('los valores de fábrica están dentro de lo válido', () => { const c = clean(START, 'esteeste'); for (const f of Object.keys(START) as (keyof typeof START)[]) expect(c[f] ?? null, f).toBe(START[f]); });
+
+describe('dureza de los días duros', () => {
+  test('en datos de antes no está, y no pisa la de otro aparato', () => { const o = restore({ i: 3, off: 2, at: { i: 5, off: 5 }, log: [{ d: 1000, s: 1800, ok: true }] }, 'esteeste'); expect(o).toMatchObject({ i: 3, off: 2, steep: null }); expect(o.at.steep).toBe(0); });
+  test('se guarda y se vuelve a leer', () => { const o = restore({ steep: 5, at: { steep: 9 } }, 'esteeste'); expect([o.steep, o.at.steep]).toEqual([5, 9]); expect(restore(JSON.parse(pack(o)), 'esteeste').steep).toBe(5); });
+  test('lo imposible no entra', () => { for (const steep of [7, -4, 1.5, '2', null]) expect(restore({ steep }, 'esteeste').steep).toBeNull(); });
+});
