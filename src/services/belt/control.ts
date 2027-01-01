@@ -10,11 +10,12 @@ import { addToCard, belt, isMoving } from './state.ts';
 
 const RESULT: Record<number, string> = { 0: 'sin respuesta', 1: 'correcto', 2: 'no admitida', 3: 'valor no válido', 4: 'fallo', 5: 'sin permiso' };
 let point: BluetoothRemoteGATTCharacteristic | null = null, reply: { op: number | undefined; done: (n: number) => void } | null = null, chain: Promise<unknown> = Promise.resolve();
-let turn = 0, halting = 0, starting = false, chasing = false, aim: { k?: number; i?: number } = {}, sentK = 0, sentAt = 0, noteAt = 0, armedAt = 0, trail: string[] = [];
+let turn = 0, halting = 0, starting = false, chasing = false, aim: { k?: number; i?: number } = {}, sentK = 0, sentAt = 0, setI = 0, setIAt = 0, noteAt = 0, armedAt = 0, trail: string[] = [];
 
 const get = () => belt.getState(), moving = () => isMoving(get()), still = () => get().live.kmh === 0;
-const fresh = () => Date.now() - get().lastPacket < 3500, recent = () => Date.now() - sentAt < 4000;
-const goingTo = () => ({ kmh: aim.k ?? (recent() ? sentK : get().live.kmh), inc: aim.i ?? get().live.inc });
+// La banda tarda en reflejar lo que ha aceptado: durante 4 segundos se cuenta con ello, para que dos toques seguidos sumen dos.
+const fresh = () => Date.now() - get().lastPacket < 3500, lately = (at: number) => Date.now() - at < 4000, recent = () => lately(sentAt);
+const goingTo = () => ({ kmh: aim.k ?? (recent() ? sentK : get().live.kmh), inc: aim.i ?? (lately(setIAt) ? setI : get().live.inc) });
 
 // Pasa al estado lo que se ve desde fuera.
 export function show() {
@@ -42,7 +43,7 @@ export async function takeControl(ftms: BluetoothRemoteGATTService) {
 }
 
 export function dropControl() {
-  point = null; starting = false; halting = 0; turn++; aim = {}; reply?.done(0); chain = Promise.resolve(); belt.setState({ owned: false }); show();
+  point = null; starting = false; halting = 0; turn++; aim = {}; sentAt = setIAt = 0; reply?.done(0); chain = Promise.resolve(); belt.setState({ owned: false }); show();
 }
 
 // Manda una orden y espera la respuesta de la cinta. mine: si Parar u otro corte se adelantó, no llega a salir.
@@ -125,7 +126,7 @@ async function chase() {
       const i = aim.i, n = await send(command.incline(i));
       if (mine !== turn) break;
       if (aim.i === i) delete aim.i;
-      if (n !== 1) bad(n);
+      if (n === 1) { setI = i; setIAt = Date.now(); } else bad(n);
     } else {
       const to = aim.k ?? 0, now = recent() ? sentK : get().live.kmh ?? to, k = Math.round((now + clamp(to - now, [-STEP.kmh, STEP.kmh])) * 10) / 10;
       sentK = k; sentAt = Date.now(); const n = await send(command.speed(k));

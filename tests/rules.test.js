@@ -25,3 +25,11 @@ test('las órdenes a la cinta salen de un solo archivo', () => {
   const files = fs.readdirSync(path.join(ROOT, 'src'), { recursive: true }).map(String).filter(x => /\.tsx?$/.test(x) && !/test/.test(x)), senders = files.filter(x => /writeValue/.test(fs.readFileSync(path.join(ROOT, 'src', x), 'utf8')));
   assert.deepEqual(senders, [path.join('services', 'belt', 'control.ts')]);
 });
+test('ningún enlace de la documentación está roto', () => {
+  const slug = x => x.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replaceAll(' ', '-'), docs = ['README.md', 'AGENTS.md', 'DESIGN.md', ...fs.readdirSync(path.join(ROOT, 'docs'), { recursive: true }).map(x => path.join('docs', String(x))).filter(x => x.endsWith('.md'))], broken = [];
+  for (const d of docs) for (const [, to] of fs.readFileSync(path.join(ROOT, d), 'utf8').matchAll(/\]\(([^)\s]+)\)/g)) {
+    if (/^https?:/.test(to)) continue; const [file, anchor] = to.split('#'), at = file ? path.join(ROOT, path.dirname(d), file) : path.join(ROOT, d);
+    if (!fs.existsSync(at)) broken.push(`${d}: ${to}`); else if (anchor && ![...fs.readFileSync(at, 'utf8').matchAll(/^#+ (.+)$/gm)].some(x => slug(x[1]) === anchor)) broken.push(`${d}: no hay apartado ${to}`);
+  }
+  assert.deepEqual(broken, []);
+});

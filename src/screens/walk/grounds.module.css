@@ -1,6 +1,6 @@
 .head { display: grid; grid-template-columns: 1fr auto; gap: var(--s3); }
 .talk { height: 2lh; font: var(--t-small); text-wrap: balance; }
-.line { overflow: hidden; font: var(--t-strong); text-overflow: ellipsis; white-space: nowrap; }
+.line { min-height: 1lh; overflow: hidden; font: var(--t-strong); text-overflow: ellipsis; white-space: nowrap; }
 .clamp { display: -webkit-box; overflow: hidden; font: var(--t-small); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .heading { font: var(--t-heading); font-stretch: var(--wide); }
 
@@ -16,5 +16,5 @@
 @media (min-width: 900px) {
   .talk { height: 1lh; }
   .steps b, .to b { font: var(--f-l); font-stretch: var(--wider); }
-  .trail { --h-trail: var(--s7); }
+  .trail { --h-trail: var(--s6); }
 }

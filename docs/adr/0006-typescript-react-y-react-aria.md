@@ -26,6 +26,6 @@ Frente a React se miraron Svelte y Preact. Pesan menos, pero no tienen una libre
 
 ## Consecuencias
 
-- La descarga crece. El tamaño está vigilado en la compilación.
+- La descarga crece de 38 a 142 KB comprimidos, letra aparte. La compilación falla si `index.html` pasa de 700 KB.
 - TypeScript se queda en la 6.0 hasta que `typescript-eslint` admita la 7.
 - Las pantallas no usan React Aria directamente: pasan por `src/ui`. Lo vigila ESLint.

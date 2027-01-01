@@ -101,8 +101,8 @@
 
   /* Entreno: alto del suelo según la pantalla, y sitio de los nombres de las cifras */
   --ground-l: 11.125rem;
-  --ground-m: 8.875rem;
-  --ground-s: 7.375rem;
+  --ground-m: 9.5rem;
+  --ground-s: 7.75rem;
   --ground-pad: 1.25rem;
   --names: 4.875rem;
   --dock-w: 380px;
