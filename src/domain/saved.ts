@@ -20,6 +20,7 @@ export interface Session {
   ok?: boolean; hard?: boolean; m?: boolean; by?: string;    // si llegó a la mitad, si fue dura, si los datos son de la cinta y en qué aparato se hizo
   p?: readonly Pace[];                                     // cada cambio de ritmo
 }
+export const sessionKey = (x: Session) => `${x.d}/${x.by ?? ''}`;   // dos aparatos pueden guardar en el mismo instante
 export interface OwnRoute { at: number; v: Route | null }  // v vacío: ruta quitada
 // Ajustes, con la hora de su último cambio en at.
 export interface Settings {

@@ -35,7 +35,7 @@ function Belt() {
   return <Section title="Cinta">
     <div><Fold title="Ficha y últimas órdenes" id="ficha"><Text soft>Se rellena al conectar. No incluye el número de serie.</Text><Code>{text || 'Aún sin datos.'}</Code>
       {forgets && <Text soft small>{edge ? 'Edge' : 'Chrome'} olvida la cinta al recargar la página. Para que se reconecte sola, abre {edge ? 'edge' : 'chrome'}://flags/#enable-web-bluetooth-new-permissions-backend, elige Enabled y reinicia el navegador.</Text>}
-      <Inline>{text && <Button onPress={() => void copy(text).then(ok => { flash(ok ? 'Copiada' : 'Selecciónala y cópiala'); })}>{copied || 'Copiar ficha'}</Button>}<Button onPress={() => { toggleDemo(); scrollTo(0, 0); }}>{demo ? 'Salir de la demo' : 'Ver demo'}</Button></Inline></Fold>
+      <Inline>{text && <Button onPress={() => void copy(text).then(ok => { flash(ok ? 'Copiada' : 'Selecciónala y cópiala'); })}>{copied || 'Copiar ficha'}</Button>}<Button onPress={() => { toggleDemo(); go('more'); }}>{demo ? 'Salir de la demo' : 'Ver demo'}</Button></Inline></Fold>
     <Fold title="Seguridad"><Text>Esta web mueve la cinta. Ten siempre el mando a mano: si se corta el Bluetooth, la banda sigue en marcha y desde aquí no se puede parar.</Text><Text>Antes de cada prueba nueva, hazla sin nadie encima. No arranques la cinta con niños o mascotas cerca.</Text><Text>Baja el ritmo o para si te mareas, te duele el pecho o te falta el aire más de lo normal, y consúltalo con un médico.</Text></Fold></div>
   </Section>;
 }

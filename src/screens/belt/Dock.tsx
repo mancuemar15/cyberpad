@@ -1,6 +1,6 @@
-// Lo que está siempre a mano fuera del entreno: avisos, Parar si hay cinta y las pestañas. Va por encima de la página, así que al aparecer
-// no mueve nada; solo le dice cuánto sitio ocupa.
-import { useLayoutEffect, useRef, useState } from 'react';
+// Lo que está siempre a mano fuera del entreno: avisos, Parar si hay cinta y las pestañas. Es la fila de abajo del armazón: crece hacia
+// arriba, así que las pestañas no cambian de sitio.
+import { useState } from 'react';
 import { useStore } from 'zustand';
 import { connect, retry } from '../../services/belt/connection.ts';
 import { halt } from '../../services/belt/control.ts';
@@ -38,10 +38,6 @@ function BeltBar() {
 
 // tabs: mientras se valora una sesión no hay a dónde ir.
 export function Dock({ tabs }: { tabs: boolean }) {
-  const ref = useRef<HTMLDivElement>(null), page = useStore(nav, s => s.page);
-  useLayoutEffect(() => {
-    const e = ref.current; if (!e || !('ResizeObserver' in window)) return;
-    const fit = new ResizeObserver(() => { document.documentElement.style.setProperty('--dock', `${e.offsetHeight}px`); }); fit.observe(e); return () => { fit.disconnect(); };
-  }, []);
-  return <div ref={ref} className={styles.dock}><Notices /><BeltBar />{tabs && <Tabs tabs={TABS} current={page} onGo={go} />}</div>;
+  const page = useStore(nav, s => s.page);
+  return <div className={styles.dock}><Notices /><BeltBar />{tabs && <Tabs tabs={TABS} current={page} onGo={go} />}</div>;
 }

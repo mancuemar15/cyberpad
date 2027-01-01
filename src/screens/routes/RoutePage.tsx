@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react';
 import { dec, num } from '../../domain/format.ts';
-import { hasDown } from '../../domain/gpx.ts';
+import type { Climb } from '../../domain/describe.ts';
+import { describeSlope } from '../../domain/describe.ts';
+import { hasDown, inclines } from '../../domain/gpx.ts';
+import type { Silhouette } from '../../domain/ridge.ts';
 import { silhouetteOf } from '../../domain/ridge.ts';
 import { buildRoute, EFFORT, findStage, FIRM, PACES } from '../../domain/routes.ts';
 import { level } from '../../domain/workout.ts';
@@ -8,13 +11,22 @@ import { go } from '../../services/nav/state.ts';
 import { removeRoute, toggleDowns } from '../../services/routes.ts';
 import { change } from '../../services/storage/save.ts';
 import { begin } from '../../services/workout/session.ts';
-import { Button, Inline, Keys, Page, Ridge, Section, Segmented, Sides, Stack, Stepper, Switch, Text, Title, Track } from '../../ui/index.ts';
+import { Button, Detail, Inline, Keys, Page, Pickable, Ridge, Section, Segmented, Sides, Stack, Stepper, Switch, Text, Title, Track } from '../../ui/index.ts';
 import { ConnectButton, useStatus } from '../belt/belt.tsx';
 import { useFlash, useMe, useOwnGroups } from '../hooks.ts';
-import { AutoSwitch, Chart, Forecast, Inside } from '../session/session.tsx';
+import { AutoSwitch, Chart, Forecast, Inside, usePicked } from '../session/session.tsx';
 
 const SPEEDS = PACES.map((x, id) => ({ id, label: x.n })), STEEP = [['easy', 'hasta 2 %'], ['mid', '3 a 8 %'], ['hard', 'más de 8 %']] as const;
 const extra = (eff: number) => eff ? `${eff > 0 ? '+' : '−'}${dec(Math.abs(eff) / 2, 1)} MET` : 'Normal';
+
+// El perfil de la ruta. Al tocar una rampa dice cuánto sube y a qué velocidad la harás.
+function Slopes({ route, from, to, climb }: { route: Silhouette; from: number; to: number; climb: Climb }) {
+  const [i, pick] = usePicked(route.k.join('|')), told = i === null ? null : describeSlope(route, i, climb);
+  return <Stack gap="s">
+    <Pickable label="Rampas de la ruta" count={route.k.length} picked={i} onPick={pick} say={told ? `${told.title}. ${told.text}` : 'Ninguna elegida'}><Ridge route={route} from={from} to={to} picked={i} label="Perfil de altitud de la ruta entera, con esta etapa resaltada" large /></Pickable>
+    <Detail tall picked={told} hint="Toca una rampa para ver sus ajustes." /><Keys items={STEEP} />
+  </Stack>;
+}
 
 function Remove({ id }: { id: string }) {                  // dos toques, como arrancar
   const [sure, ask] = useFlash();
@@ -29,7 +41,7 @@ export function RoutePage() {
   const main = <Stack>
     <Title id="ruta" hint={real ? `${dec(route.km, 1)} km y ${num(route.up)} m de subida. ${group.about}.` : stage.why}>{real ? group.name : stage.title}</Title>
     {file && <Track path={file.xy} from={from / route.km} to={to / route.km} label="Recorrido de la ruta, con esta etapa resaltada" />}
-    {real ? <Stack gap="s"><Ridge route={route} from={from} to={to} label="Perfil de altitud de la ruta entera, con esta etapa resaltada" large /><Keys items={STEEP} /></Stack> : <Chart legs={work.t} label="Perfil del reto" />}
+    {real ? <Slopes route={route} from={from} to={to} climb={{ inclines: file ? inclines(file) : inclines(route), pace: me.pace, extra: me.eff, skip: !!file?.skip, exact: !!file }} /> : <Chart legs={work.t} label="Perfil del reto" />}
     {real && many && <Segmented label="Etapa" options={group.stages.map((s, i) => ({ id: s.id, label: String(i + 1) }))} value={stage.id} onChange={r => { change({ r }); }} />}
   </Stack>;
   const side = <Stack>

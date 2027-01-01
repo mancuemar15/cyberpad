@@ -16,6 +16,7 @@ Por qué CyberPad es como es. Lee solo la que necesites: cada una cabe en una pa
 | [0010](0010-tdd.md) | TDD, con tres niveles de prueba | Aceptada |
 | [0011](0011-entreno-sin-saltos.md) | En el entreno no se mueve nada y Parar actúa al tocar | Aceptada |
 | [0012](0012-paleta-verde-bosque.md) | Paleta de un solo verde y «el suelo» | Aceptada |
+| [0013](0013-armazon-que-no-se-desliza.md) | La página no se desliza, solo su contenido | Aceptada |
 
 ## Añadir una
 

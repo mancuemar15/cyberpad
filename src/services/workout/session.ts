@@ -35,7 +35,7 @@ function tell(run: Run, text: string) {
 export function begin(work: Workout, { i = me().i, custom = false }: { i?: number; custom?: boolean } = {}) {
   prepare(); void awake(); belt.setState({ pickAny: false });
   runs.setState({ said: '', run: { work, start: Date.now(), p: [], real: false, el: 0, sec: 0, km: 0, up: 0, kcal: 0, steps: 0, counts: false, loose: null, last: Date.now(), seg: -1, warned: -1, custom, i, paused: false } });
-  tick(); keep(); scrollTo(0, 0);
+  tick(); keep();
 }
 
 const plus = (a: Day, b: Day) => Object.fromEntries(FIELDS.map(f => [f, a[f] + b[f]])) as unknown as Day;
@@ -85,7 +85,7 @@ export function skip() {
 export function end() {
   const run = current(); if (!run || run.over) return;
   edit({ over: true }); if (run.el >= total(run.work.t) * 60) tell(run, 'Entreno terminado. Buen trabajo.');
-  keep(); scrollTo(0, 0);
+  keep();
 }
 
 function close() { runs.setState({ run: null }); keep(); go('train'); void sync(); }

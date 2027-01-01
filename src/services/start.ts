@@ -4,12 +4,14 @@ import * as account from './account/sync.ts';
 import * as connection from './belt/connection.ts';
 import { wait } from './belt/gatt.ts';
 import * as install from './install.ts';
+import { recall } from './nav/state.ts';
 import * as save from './storage/save.ts';
+import { me } from './storage/state.ts';
 import { claim } from './storage/turn.ts';
 import * as session from './workout/session.ts';
 
 export async function start() {
-  save.load();
+  save.load(); recall(me().log);
   for (const x of [save, account, connection, session, install]) x.init();
   session.tick();
   await claim(() => { connection.finish(''); });

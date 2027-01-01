@@ -33,6 +33,12 @@ describe('datos en el aparato', { concurrency: 3 }, () => {
     const p = await device(); await tap(p, 'empezar'); await p.waitForTimeout(50); await tap(p, 'siguiente'); await p.waitForTimeout(700); for (let i = 0; i < 5; i++) { await p.reload(); await p.waitForTimeout(100); assert.ok(await there(p, 'caminando')); } await p.waitForTimeout(1800); assert.ok(await there(p, 'caminando'));
     await done(p);
   });
+  test('al refrescar se queda en la misma pestaña, y otra pestaña del navegador empieza por Hoy', async () => {
+    const p = await device({ i: 0, log: [entry(1000)], days: {} }), here = () => p.evaluate(() => document.querySelector('[aria-current=page]').textContent);
+    for (const [tab, name] of [['route', 'Rutas'], ['desk', 'Trabajar'], ['data', 'Datos'], ['more', 'Ajustes'], ['train', 'Hoy']]) { await go(p, tab); await p.reload(); await p.waitForTimeout(150); assert.equal(await here(), name); }
+    await go(p, 'data'); await tap(p, '[data-testid=sesiones] button'); await p.waitForTimeout(50); await p.reload(); await p.waitForTimeout(150); assert.ok(await there(p, 'sesion'), 'sigue en la sesión que miraba');
+    await p.close(); const z = await p.context().newPage(); await z.goto(URL0); await z.waitForTimeout(300); assert.ok(await there(z, 'empezar')); assert.deepEqual(p.errors, []); await z.context().close();
+  });
   test('datos dañados: se apartan y se avisa', async () => {
     const bad = '{"i":7,"log":[{"d":1}],"days":{"2026'; const p = await device(bad); assert.equal(await p.evaluate(() => localStorage.getItem('cyberpad.plan.roto')), bad); assert.match(await alertOf(p), /dañados/); await go(p, 'more'); assert.ok(await there(p, 'danados'));
     await done(p);

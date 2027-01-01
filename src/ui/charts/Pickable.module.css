@@ -1,0 +1,7 @@
+.area { position: relative; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.input { position: absolute; width: var(--hair); height: var(--hair); margin: 0; overflow: hidden; clip-path: inset(50%); }
+.area:has(:focus-visible) { outline: var(--thick) solid var(--accent-text); outline-offset: var(--s1); }
+
+.detail, .tall { --lines: 1; display: grid; align-content: start; min-height: calc(var(--line-strong) + var(--lines) * var(--line-small)); color: var(--soft); font: var(--t-small); }
+.tall { --lines: 2; }
+.detail b, .tall b { color: var(--ink); font: var(--t-strong); }

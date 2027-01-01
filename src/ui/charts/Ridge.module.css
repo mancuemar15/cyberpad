@@ -1,6 +1,7 @@
 .ridge { display: block; width: 100%; height: var(--h-ridge); }
 .large { height: var(--h-ridge-l); }
-.ridge path { fill: var(--zone, var(--line)); }
+.ridge path { fill: var(--zone, var(--line)); transition: opacity var(--fast); }
+.picking path:not([data-picked]) { opacity: .3; }
 .track { display: block; width: calc(100% + var(--edge) * 2); height: var(--h-map); margin-inline: calc(var(--edge) * -1); background: var(--raised); }
 .track polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .all { stroke: var(--control); stroke-width: 3; }

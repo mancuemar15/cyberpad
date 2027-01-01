@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { PAGES, SIZES, visit, WALKING } from '../sim/momentos.js';
 import { serve } from '../sim/servidor.js';
-import { browser, tap } from './apoyo.js';
+import { browser, sleep, tap } from './apoyo.js';
 
 let srv, url; before(async () => { srv = await serve(); url = `http://localhost:${srv.address().port}/`; }); after(() => srv.close());
 const open = (name, opt) => visit(browser, url, name, { reducedMotion: 'reduce', ...opt });
@@ -20,6 +20,13 @@ const faults = p => p.evaluate(() => {
 });
 const stop = async (p, size) => { const b = await p.locator('[data-testid=parar]').boundingBox(); assert.ok(b, 'no está'); assert.ok(b.y >= 0 && b.x >= 0 && b.y + b.height <= SIZES[size].height && b.x + b.width <= SIZES[size].width, `no cabe: ${JSON.stringify(b)}`); return b; };
 
+// Un dedo que se apoya en from y sube o baja hasta to, las veces que haga falta.
+async function swipe(p, from, to, times = 1) {
+  const c = await p.context().newCDPSession(p), touch = (type, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 190, y }] });
+  for (let n = 0; n < times; n++) { await touch('touchStart', from); for (let i = 1; i <= 12; i++) await touch('touchMove', from + (to - from) * i / 12); await touch('touchEnd'); }
+  await sleep(250);
+}
+
 describe('entreno', { concurrency: 4 }, () => {
   for (const size in SIZES) test(`${size}: nada se mueve ni se corta en ${Object.keys(WALKING).length} momentos, y Parar está entero`, async () => {
     const wrong = []; let first;
@@ -33,6 +40,29 @@ describe('entreno', { concurrency: 4 }, () => {
 });
 describe('pantallas', { concurrency: 4 }, () => {
   for (const size of ['iphone', 'escritorio']) test(`${size}: nada se sale y todo lo que se pulsa mide al menos 44 px`, async () => { const wrong = []; for (const name in PAGES) { const p = await open(name, { size }); wrong.push(...(await faults(p)).map(x => `${name}: ${x}`)); if (/conectada|marcha|conexion/.test(name)) await stop(p, size); await p.context().close(); } assert.deepEqual(wrong, []); });
+});
+test('la barra de abajo no se mueve al deslizar: se desliza el contenido, nunca la página', async () => {
+  const wrong = [], look = p => p.evaluate(() => { const d = document.documentElement, t = document.querySelector('nav') ?? document.querySelector('footer'), m = document.querySelector('main'); return { page: [d.scrollTop, document.body.scrollTop, d.scrollHeight - innerHeight], bar: innerHeight - t.getBoundingClientRect().bottom, top: t.getBoundingClientRect().top, inner: m.scrollTop, end: m.getBoundingClientRect().bottom, left: m.scrollHeight - m.clientHeight - m.scrollTop, bounce: getComputedStyle(d).overscrollBehaviorY }; });
+  for (const name of ['hoy', 'hoy-en-marcha', 'hoy-sin-conexion', 'rutas', 'datos', 'ajustes', 'entreno-fuerte', 'entreno-pausa']) {
+    const p = await open(name, { size: 'bluefy', hasTouch: true, isMobile: true }), walking = name.startsWith('entreno'), first = await look(p), low = first.end - 20, high = 80;
+    const same = (now, when) => { if (now.page.some(Boolean)) wrong.push(`${name}, ${when}: se desliza la página (${now.page})`); if (now.bar !== 0 || now.top !== first.top) wrong.push(`${name}, ${when}: la barra pasa de ${first.top} a ${now.top}`); };
+    same(first, 'al abrir'); if (first.bounce !== 'none') wrong.push(`${name}: la página rebota`);
+    await swipe(p, low, high); const mid = await look(p); same(mid, 'al bajar'); if (!walking && !mid.inner) wrong.push(`${name}: el contenido no se desliza`); await swipe(p, low, high, 14); const end = await look(p); same(end, 'al final'); if (!walking && (end.left > 1 || end.end > end.top)) wrong.push(`${name}: no se llega al final o la barra lo tapa (faltan ${end.left} px)`); await swipe(p, high, low, 15); same(await look(p), 'al volver arriba');
+    await p.setViewportSize(SIZES.iphone); await p.clock.runFor(200); const full = await look(p); if (full.bar !== 0 || full.page.some(Boolean)) wrong.push(`${name}: descolocada en pantalla completa`); await p.context().close();
+  }
+  assert.deepEqual(wrong, []);
+});
+test('ir a otra pantalla empieza siempre por arriba', async () => { const p = await open('hoy', { size: 'bluefy' }), main = () => p.evaluate(() => document.querySelector('main').scrollTop); await p.evaluate(() => { document.querySelector('main').scrollTop = 600; }); await tap(p, '[data-testid=plan] button'); await p.clock.runFor(100); await p.evaluate(() => { document.querySelector('main').scrollTop = 900; [...document.querySelectorAll('button')].find(x => x.textContent.startsWith('Intervalos')).click(); }); await p.clock.runFor(100); assert.equal(await main(), 0); await tap(p, 'ir-data'); await p.clock.runFor(100); assert.equal(await main(), 0); await p.context().close(); });
+test('tocar una barra enseña sus ajustes sin mover nada, y desplazar la página no elige', async () => {
+  const wrong = [];
+  for (const [name, size] of [['hoy', 'iphone'], ['hoy', 'pequeno'], ['trabajar-2-horas', 'iphone'], ['ruta', 'iphone'], ['sesion', 'iphone'], ['hoy', 'escritorio']]) {
+    const p = await open(name, { size, hasTouch: size !== 'escritorio' }), told = () => p.locator('[data-testid=ajustes-tramo]').first().textContent(), where = () => p.evaluate(() => [...document.querySelectorAll('h2, dl, button')].map(e => Math.round(e.getBoundingClientRect().top)).join());
+    const before = await where(), box = await p.locator('[data-testid=elegible]').first().boundingBox(), y = box.y + box.height - 12; if (!/^Toca/.test(await told())) wrong.push(`${name}: no explica qué hacer`);
+    if (size !== 'escritorio') { await swipe(p, y, y - 120); if (!/^Toca/.test(await told())) wrong.push(`${name}: desplazar la página elige una barra`); await p.evaluate(() => { document.querySelector('main').scrollTop = 0; }); }
+    const seen = new Set(); for (const f of [.1, .5, .9]) { if (size === 'escritorio') await p.mouse.click(box.x + box.width * f, y); else await p.touchscreen.tap(box.x + box.width * f, y); await p.clock.runFor(50); seen.add(await told()); if (await where() !== before) wrong.push(`${name}, ${size}: algo se mueve al elegir`); }
+    if (seen.size !== 3 || [...seen].some(x => !/km\/h y \d+ %|Bajada quitada/.test(x))) wrong.push(`${name}, ${size}: ${[...seen].join(' | ')}`); wrong.push(...(await faults(p)).map(x => `${name}, ${size}: ${x}`)); await p.context().close();
+  }
+  assert.deepEqual(wrong, []);
 });
 // Saltos de maquetación, medidos como los mide el navegador. Menos de 0,1 es bueno; aquí se pide casi nada.
 test('nada salta al abrir, conectar, arrancar, sumar pasos, cortarse ni volver', async () => {

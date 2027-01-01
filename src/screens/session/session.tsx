@@ -1,14 +1,26 @@
 // Lo que se enseña de un entreno antes de hacerlo. Lo comparten Hoy, Rutas y Trabajar.
 import { useEffect, useRef, useState } from 'react';
+import { describeLeg } from '../../domain/describe.ts';
 import { ZONES, zoneOf } from '../../domain/effort.ts';
 import { dec } from '../../domain/format.ts';
 import type { Leg, Workout } from '../../domain/workout.ts';
 import { byZone, climb, goal, kcalPlan, km, legAt, total, upTo } from '../../domain/workout.ts';
 import { isAuto, toggleAuto } from '../../services/workout/session.ts';
-import { Button, Facts, Fold, Inline, Keys, Legend, Profile, Row, Rows, Scrubber, Stack, Switch, Text } from '../../ui/index.ts';
+import { Button, Detail, Facts, Fold, Inline, Keys, Legend, Pickable, Profile, Row, Rows, Scrubber, Stack, Switch, Text } from '../../ui/index.ts';
 import { useMe } from '../hooks.ts';
 
-export function Chart({ legs, label }: { legs: readonly Leg[]; label: string }) { return <Stack gap="s"><Profile legs={legs} label={label} /><Legend zones={byZone(legs)} /></Stack>; }
+const NONE = 'Ninguno elegido';
+// Qué pieza de una gráfica se ha tocado. Se olvida si la gráfica pasa a enseñar otra cosa.
+export function usePicked(what: string) { const [now, set] = useState<{ what: string; i: number | null }>({ what, i: null }); return [now.what === what ? now.i : null, (i: number | null) => { set({ what, i }); }] as const; }
+// El entreno de un vistazo. Al tocar una barra dice los ajustes de ese tramo. Solo informa: no cambia nada ni manda nada a la cinta.
+export function Chart({ legs, label }: { legs: readonly Leg[]; label: string }) {
+  const [i, pick] = usePicked(legs.join('|')), told = i === null ? null : describeLeg(legs, i);
+  return <Stack gap="s">
+    <Pickable label="Tramos de la sesión" count={legs.length} picked={i} onPick={pick} say={told ? `${told.title}. ${told.text}` : NONE}><Profile legs={legs} label={label} picked={i} /></Pickable>
+    <Detail picked={told} hint="Toca una barra para ver sus ajustes." />
+    <Legend zones={byZone(legs)} />
+  </Stack>;
+}
 
 export function Forecast({ legs }: { legs: readonly Leg[] }) {
   const kg = useMe(me => me.kg);
