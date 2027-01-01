@@ -37,16 +37,18 @@ function sayWeek({ walked, minutes, steps, reached }: ReturnType<typeof sumWeek>
   return `${hours(minutes)}${steps ? ` y ${num(steps)} pasos` : ''} en ${walked === 1 ? 'un día' : `${walked} días`}${reached ? `, ${reached === 1 ? 'uno' : reached} con el objetivo cumplido` : ''}.`;
 }
 
-function Side() {
-  const days = useDays(), kg = useMe(me => me.kg), time = useNow(), now = dayOf(days, dayAt(time)), week = weekOf(days, new Date(time)), sum = sumWeek(week);
-  return <Stack gap="l">
-    <Section title="Hoy llevas"><Stack>
-      <Meter id="objetivo" label="Pasos de hoy" value={now.steps} max={GOAL} figure={num(now.steps)} unit={`de ${num(GOAL)} pasos`}>{sayGoal(now.steps, days.log)}</Meter>
-      <Facts id="hoy" items={[['km', dec(now.km, 2)], ['min', dec(Math.floor(now.s / 60), 0)], ['kcal', kg || now.k ? num(now.k) : '–']]} />
-      {!kg && <Text soft small>Pon tu peso en Ajustes para ver las calorías.</Text>}
-    </Stack></Section>
-    <Section title="Esta semana" hint={sayWeek(sum)}><WeekChart week={week} /></Section>
-  </Stack>;
+// El objetivo es de cada día: va justo debajo de Empezar, para verlo sin buscarlo.
+function Steps() {
+  const days = useDays(), kg = useMe(me => me.kg), now = dayOf(days, dayAt(useNow()));
+  return <Section title="Hoy llevas"><Stack>
+    <Meter id="objetivo" label="Pasos de hoy" value={now.steps} max={GOAL} figure={num(now.steps)} unit={`de ${num(GOAL)} pasos`}>{sayGoal(now.steps, days.log)}</Meter>
+    <Facts id="hoy" items={[['km', dec(now.km, 2)], ['min', dec(Math.floor(now.s / 60), 0)], ['kcal', kg || now.k ? num(now.k) : '–']]} />
+    {!kg && <Text soft small>Pon tu peso en Ajustes para ver las calorías.</Text>}
+  </Stack></Section>;
+}
+function Week() {
+  const week = weekOf(useDays(), new Date(useNow()));
+  return <Section title="Esta semana" hint={sayWeek(sumWeek(week))}><WeekChart week={week} /></Section>;
 }
 
 function Outdoors({ plan }: { plan: Plan }) {               // dos toques: el plan no vuelve atrás
@@ -60,7 +62,7 @@ export function Today() {
   const today = me.log.some(x => x.ok && !x.desk && dayAt(x.d) === dayAt(time)), hard = me.log.findLast(x => x.hard), tired = tough(work.t) >= HARD && !!hard && time - hard.d < 40 * 36e5;
   const advice = tired ? 'Tu última sesión dura fue hace menos de dos días. Hoy te conviene más una suave.' : own && today ? 'Hoy ya has entrenado. Esta puede esperar a mañana.' : '';
   return <Page title="Hoy" status={status} action={<ConnectButton />} {...!own && { back: { label: 'Sesión de hoy', onPress: () => { go('train'); } } }}>
-    <Sides side={<Side />} main={<Stack>
+    <Sides main={<Stack>
       <Title id="entreno" hint={<span data-testid="cual">{custom ? 'Entreno a medida' : place(i)}. {level(work.t)}.</span>}>{work.n}</Title>
       <Chart legs={work.t} label="Perfil de la sesión" />
       <Forecast legs={work.t} />
@@ -68,7 +70,7 @@ export function Today() {
       <Button kind="main" id="empezar" onPress={() => { begin(work, { i, custom: !!custom }); }}>Empezar</Button>
       {own && i % 5 === LONG && <Outdoors plan={me} />}
       {guest && <Inline><Text soft small id="invitado">Solo se guarda en este aparato.</Text><Button kind="quiet" onPress={() => { go('more'); }}>Entrar</Button></Inline>}
-      <div><AutoSwitch desk={false} /><Inside work={work} {...!custom && i % 5 === LONG && { onReroute: () => { change({ seed: Math.floor(Math.random() * 1e6) }); } }} /><PlanList current={custom ? -1 : i} /></div>
-    </Stack>} />
+    </Stack>} side={<Steps />} beside={<Week />}
+      below={<div><AutoSwitch desk={false} /><Inside work={work} {...!custom && i % 5 === LONG && { onReroute: () => { change({ seed: Math.floor(Math.random() * 1e6) }); } }} /><PlanList current={custom ? -1 : i} /></div>} />
   </Page>;
 }
