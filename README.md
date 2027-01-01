@@ -106,6 +106,15 @@ Caminar conectado sin pulsar **Empezar** solo suma al total del día.
 - **Ajuste.** Al terminar se responde fácil, en su punto o muy duro. Eso sube o baja un punto la inclinación de las próximas sesiones, entre -3 y +2. Son reglas fijas, no IA.
 - **Avance.** Con menos de la mitad de la sesión, el plan no avanza. Una ruta o un reto vale por la sesión dura o larga que tocaba. Treinta minutos trabajando valen por el Paseo activo.
 - **Trabajar.** La velocidad es fija según la tarea, para poder teclear, y lo que cambia es la cuesta. Hay cinco recorridos (olas, colinas, escalones, repechos y pirámide): cada día toca uno y **Otro recorrido** lo cambia. La cuesta máxima es 6, 10 o 14 %, y se reduce al revisar a fondo o en llamadas. En las bajadas nunca se queda en llano, para que la sesión no se haga floja. Aquí los cambios automáticos vienen activados y se eligen aparte de los del plan.
+- **Ritmo de las rutas.** La ruta fija los kilómetros y las cuestas; el ritmo fija el esfuerzo, y de ahí sale la velocidad en cada tramo:
+
+  | Ritmo | Esfuerzo | Tope en llano | Al 6 % | Al 10 % | Al 14 % | Al hablar |
+  |---|---|---|---|---|---|---|
+  | Paseo | 4 MET | 4,0 km/h | 3,0 | 2,2 | 2,0 | Conversación normal |
+  | Firme | 5 MET | 4,8 km/h | 4,0 | 3,0 | 2,4 | Frases completas, sin poder cantar |
+  | Fuerte | 6 MET | 5,5 km/h | 5,0 | 3,7 | 3,0 | Frases cortas |
+
+  Son más o menos el 46, 58 y 70 % de la capacidad máxima de un adulto medio de 30 a 59 años en Estados Unidos. Hablar empieza a costar hacia el 63 %, de media, y lo que se aguanta de 40 a 60 minutos ronda el 76 %. Varía mucho de una persona a otra: **Esfuerzo**, dentro de cada ruta, sube o baja los tres ritmos de medio en medio MET, sin tocar el llano. Los estudios se consultaron en resúmenes, no en los artículos completos, y ninguno ha probado esta tabla.
 - **Rutas GPX.** Un GPS falla varios metros en altitud, así que se suaviza en unos 100 m y se juntan los trozos de pendiente parecida hasta que cada tramo cuenta al menos 3 m de diferencia. Los saltos de más de 1 km sin datos no cuentan. La subida suele salir menor que la que marca la web de origen si esa no suaviza.
 - **Calorías.** `MET · 3,5 · kg / 200` por minuto. Son totales, incluyen el gasto en reposo.
 - **Subida.** Distancia por el seno del ángulo. Equivale al desnivel positivo de una ruta.
@@ -315,6 +324,7 @@ Lo que garantiza el código, y no debe perderse al cambiarlo:
 
 - Protocolo: [spacewalk](https://github.com/jonny2352/spacewalk), [treadspan](https://github.com/blak3r/treadspan), [walking-pad](https://github.com/dadjeibaah/walking-pad) y [ha-urevo-treadmill](https://github.com/koneho-ai/ha-urevo-treadmill). Se consultaron para entender la cinta; el código de aquí está escrito aparte.
 - FTMS en este modelo: [ficha de la CyberPad for Office](https://www.urevo.com/products/urevo-cyberpad-for-office-smart-treadmill)
+- Ritmo de las rutas: [umbral ventilatorio, FRIEND 2020](https://www.sciencedirect.com/science/article/abs/pii/S001236921934379X), [máximo esfuerzo sostenible, 2013](https://journals.lww.com/acsm-msse/Fulltext/2013/06000/Determination_of_Maximal_Lactate_Steady_State_in.26.aspx), [velocidad elegida en cinta, Malatesta 2017](https://pubmed.ncbi.nlm.nih.gov/28687953/) y [Compendio de Actividades Físicas 2024](https://pacompendium.com/walking/)
 - Intervalos 3+3: [Nemoto y otros, 2007](https://pubmed.ncbi.nlm.nih.gov/17605959/)
 - Caminar trabajando: [Larson y otros, 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4398464/)
 - Alpe d'Huez: [pendiente por kilómetro](https://www.swi-cycling.com/climbs/alpe-dhuez-le-bourg-doisans)

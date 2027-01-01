@@ -11,7 +11,7 @@ import { clean, isDay, isId, isObj, keep, KEY, me, PREFS, START, isText, isTime,
 // Proyecto de Supabase. La clave «publishable» es pública: protegen las reglas de cada tabla
 const DB = { url: 'https://sazqxdzgppcmirkrqpjw.supabase.co', key: 'sb_publishable_WhTuvsG9OsVDswvzT5n86Q_P3c7KsG0' };
 const ACCOUNT = 'cyberpad.cuenta';
-const NAMES = { i: 'sesion_del_plan', off: 'dureza', seed: 'recorrido', kg: 'peso', snd: 'voz', bip: 'pitido', auto: 'automatico_al_entrenar', autod: 'automatico_al_trabajar', r: 'ruta', pace: 'ritmo', d: 'tarea', min: 'minutos', h: 'cuesta_maxima', mix: 'forma' };
+const NAMES = { i: 'sesion_del_plan', off: 'dureza', seed: 'recorrido', kg: 'peso', snd: 'voz', bip: 'pitido', auto: 'automatico_al_entrenar', autod: 'automatico_al_trabajar', r: 'ruta', pace: 'ritmo', eff: 'esfuerzo', d: 'tarea', min: 'minutos', h: 'cuesta_maxima', mix: 'forma' };
 export let account = null, job = null, repeat = false, later = 0, syncedAt = 0;
 const allDays = () => ({ ...me.far, [me.dev]: me.days });
 function dayOut(id, k) {                                   // lo que aún se puede descartar no sale de aquí: en la base de datos los días solo crecen

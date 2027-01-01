@@ -56,12 +56,20 @@ test('la misma ruta da el mismo identificador', () => { assert.equal(routeId(mad
 
 const load = async (p, body, name = 'ruta.gpx') => { await p.evaluate(() => { document.querySelector('#gpxmsg').textContent = ''; }); await p.setInputFiles('#gpx', { name, mimeType: 'application/gpx+xml', buffer: Buffer.from(body) }); await p.waitForFunction(() => !['', 'Leyendo…'].includes(document.querySelector('#gpxmsg').textContent)); return text(p, '#gpxmsg'); };
 describe('rutas propias en la web', { concurrency: 3 }, () => {
+  test('el ajuste de esfuerzo cambia las cuestas, tiene tope, se recuerda y llega al otro aparato', async () => {
+    const cloud = await supabase(), a = await cloud.device(), z = await cloud.device(); await enter(a, cloud); await tap(a, '[data-m=route]'); await tap(a, '#routes button');
+    assert.equal(await hidden(a, '#effbox'), false); assert.equal(await text(a, '#effn'), 'Normal'); assert.match(await text(a, '#efft'), /no podrías cantar/); const min = async () => Number((await text(a, '#tmeta')).match(/^\d+/)[0]), usual = await min();
+    await tap(a, '#effup'); assert.equal(await text(a, '#effn'), '+0,5 MET'); assert.ok(await min() < usual); for (let i = 0; i < 6; i++) await tap(a, '#effup'); assert.equal(await text(a, '#effn'), '+2,0 MET'); assert.equal(await a.evaluate(() => document.querySelector('#effup').disabled), true);
+    for (let i = 0; i < 9; i++) await tap(a, '#effdn'); assert.equal(await text(a, '#effn'), '−1,0 MET'); assert.ok(await min() > usual);
+    await sync(a); await enter(z, cloud); assert.equal((await saved(z)).eff, -2); assert.deepEqual(await cloud.rows("select valor from cyberpad.ajustes where clave = 'esfuerzo' and usuario = $1"), [{ valor: -2 }]); await done(a, z);
+  });
+  test('al trabajar y en el plan no sale el ajuste de esfuerzo', async () => { const p = await device(); for (const m of ['train', 'desk', 'more']) { await tap(p, `[data-m=${m}]`); assert.equal(await hidden(p, '#effbox'), true, m); } await done(p); });
   test('añadir, ver el perfil, hacerla y que quede como hecha', async () => {
-    const p = await device(); await tap(p, '[data-m=route]'); assert.match(await load(p, gpx(points([[6, 8], [3, -5]]), 'Pico &amp; &lt;b&gt;Alto&lt;/b&gt;')), /Añadida: Pico & <b>Alto<\/b>, 9,0 km y 4\d\d m de subida, en 3 etapas/);
-    assert.match(await text(p, '#routes h3'), /^Pico & <b>Alto<\/b>, 9,0 km$/); await load(p, gpx(points([[6, 8], [3, -5]]), 'Otra vez')); assert.equal(Object.keys((await saved(p)).routes).length, 1, 'no se duplica');
-    await tap(p, '#routes button'); assert.equal(await hidden(p, '#own'), false); assert.match(await text(p, '#altmsg'), /entre 8\d\d y 1\.2\d\d m de altitud/); assert.match(await text(p, '#tname'), /etapa 1 de 3$/); assert.match(await text(p, '#why'), /Las bajadas van en llano/);
+    const p = await device(); await tap(p, '[data-m=route]'); assert.match(await load(p, gpx(points([[6, 8], [6, -5]]), 'Pico &amp; &lt;b&gt;Alto&lt;/b&gt;')), /Añadida: Pico & <b>Alto<\/b>, 12,0 km y 4\d\d m de subida, en 4 etapas/);
+    assert.match(await text(p, '#routes h3'), /^Pico & <b>Alto<\/b>, 12,0 km$/); await load(p, gpx(points([[6, 8], [6, -5]]), 'Otra vez')); assert.equal(Object.keys((await saved(p)).routes).length, 1, 'no se duplica');
+    await tap(p, '#routes button'); assert.equal(await hidden(p, '#own'), false); assert.match(await text(p, '#altmsg'), /entre 8\d\d y 1\.2\d\d m de altitud/); assert.match(await text(p, '#tname'), /etapa 1 de 4$/); assert.match(await text(p, '#why'), /Las bajadas van en llano/);
     for (const s of ['#altall', '#altnow']) assert.ok((await p.getAttribute(s, 'd')).length > 50 && !/NaN|undefined/.test(await p.getAttribute(s, 'd'))); assert.ok(!/NaN/.test(await p.getAttribute('#mapnow', 'points')));
-    await tap(p, '#skipdown'); assert.match(await text(p, '#skipdown'), /quitadas/); assert.match(await text(p, '#tname'), /etapa 1 de 2$/); assert.match(await text(p, '#why'), /Las bajadas están quitadas/); await tap(p, '#skipdown'); assert.match(await text(p, '#tname'), /etapa 1 de 3$/);
+    await tap(p, '#skipdown'); assert.match(await text(p, '#skipdown'), /quitadas/); assert.match(await text(p, '#tname'), /etapa 1 de 3$/); assert.match(await text(p, '#why'), /Las bajadas están quitadas/); await tap(p, '#skipdown'); assert.match(await text(p, '#tname'), /etapa 1 de 4$/);
     await tap(p, '#tgo'); assert.equal(await hidden(p, '#own'), true); await p.evaluate(() => { const k = 'cyberpad.plan'; for (let i = 0; i < 90 && document.querySelector('#rate').hidden; i++) document.querySelector('#skip').click(); }); await rate(p, '0'); assert.match((await saved(p)).log[0].id, /^[a-z0-9]+-1$/); await done(p);
   });
   test('una ruta de las que trae la web no enseña el perfil propio', async () => { const p = await device(); await tap(p, '[data-m=route]'); await tap(p, '#routes button'); assert.equal(await hidden(p, '#own'), true); await done(p); });

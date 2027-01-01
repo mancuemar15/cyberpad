@@ -94,7 +94,7 @@ export function stages(r) {
   const every = r.k.map(([km, g]) => {
     const want = clamp(g, LIMIT.inc), inc = want ? Math.round(clamp(want + clamp(debt / km / 10, [-1, 1]), LIMIT.inc)) : 0;
     if (want) debt += (want - inc) * km * 10;
-    return { km, inc, min: km / paceAt(PACES[1][1], inc) * 60, at: (pos += km) - km, down: isDown(g) };
+    return { km, inc, min: km / paceAt(PACES[1], inc) * 60, at: (pos += km) - km, down: isDown(g) };
   });
   const some = every.filter(x => !x.down), t = r.skip && some.length ? some : every;
   const all = t.reduce((a, x) => a + x.min, 0), n = Math.max(1, Math.ceil(all / STAGE - .2)), goal = all / n, out = [[]]; let left = goal;
