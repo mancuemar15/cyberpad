@@ -43,10 +43,14 @@ Lo que incumple las reglas, de más a menos grave:
 - **Ajustar en dos pasos:** los botones de velocidad y cuesta quedan detrás de **Ajustar** en el móvil, para no tocarlos sin querer. En escritorio están siempre, porque se usan con ratón.
 - **Aviso de cambio:** ocupa el suelo los 10 segundos anteriores, también al trabajar. La voz y el pitido siguen siendo opcionales.
 - **Sin conexión:** Parar sigue en su sitio, en discontinuo, y dice que no llega. No se guarda ninguna orden para después, porque nada se repite tras un corte.
-- **Pasos siempre a la vista:** el dueño los echó en falta. Van grandes sobre el suelo, a la derecha, donde la cuesta deja hueco. Solo los tapa el aviso de cambio, 10 segundos. Km y kcal, al pausar y al terminar.
-- **Fuera el naranja** de las zonas: no le gusta al dueño. Tres paletas a elegir, todas comprobadas con daltonismo: violeta, fucsia y azul (`?c=` en las maquetas).
-- **Icono de la app:** pasará a cobalto en el paso 6.
+- **Pasos siempre a la vista:** el dueño los echó en falta. Van grandes sobre el suelo, a la derecha, donde la cuesta deja hueco. Los tapan el aviso de cambio, 10 segundos, Ajustar mientras está abierto en el móvil y el aviso de conexión perdida. Km y kcal, al pausar y al terminar.
+- **Fuera el naranja** de las zonas: no le gusta al dueño. Tampoco le convencieron violeta, fucsia ni azul.
+- **Paletas de la tercera ronda** (`?c=` en las maquetas): `senal`, negro y amarillo; `reloj`, azul, verde y amarillo; `bosque`, un solo verde. Salen de mirar apps parecidas: casi todas usan base neutra y un solo acento, y para el esfuerzo van de frío a cálido. El manual de Garmin lo confirma (gris, azul, verde, naranja, rojo); el resto viene de una galería de terceros, sin contrastar. Son consulta: no se copia ningún valor.
+- **El color, en la línea del suelo y en los datos**, no en toda la superficie.
+- **Caminando no se mueve nada:** el suelo mide siempre lo mismo, con sitio para un 14 % de cuesta, y las cifras no cambian de tamaño según el número. `sim/maquetas.js` lo comprueba en 16 momentos y 4 tamaños, de 0 a 99.999 pasos.
+- **Saltos medidos en la app actual** (CLS; bueno es 0,1 o menos): abrir 0,08, conectar 0,33, perder la conexión 0,17, recuperarla 0,21. Cambiar el número de pasos no mueve nada. Se corrigen en el paso 6, con una prueba que falle si vuelven.
+- **Icono de la app:** pasará al acento elegido en el paso 6.
 
 ## Estado
 
-Paso 4: segunda ronda, con los pasos y tres paletas. **Esperando que elija una.** La app no se ha tocado.
+Paso 4: tercera ronda, con paletas D, E y F y la pantalla que no se mueve. **Esperando que elija una.** La app no se ha tocado.
