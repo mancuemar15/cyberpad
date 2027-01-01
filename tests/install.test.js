@@ -1,7 +1,9 @@
 // Instalable, sin internet y siempre con la última versión.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { after, describe, test } from 'node:test';
-import { browser, done, enter, hidden, site, supabase, tap, text } from './apoyo.js';
+import { browser, done, enter, hidden, site, supabase, tap, text, WEB } from './apoyo.js';
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Mobile/15E148 Safari/604.1';
 const sites = []; after(() => sites.forEach(s => s.close()));
@@ -15,6 +17,10 @@ async function open({ setup, cloud, ...opt } = {}) {
 }
 const ready = p => p.evaluate(() => navigator.serviceWorker.ready.then(() => new Promise(r => setTimeout(r, 300))));
 
+test('el simulador no se publica', () => {
+  const files = fs.readdirSync(WEB, { recursive: true }).map(String); assert.ok(!files.some(f => /^sim|cinta\.js$/.test(f)), files.join());
+  assert.doesNotMatch(fs.readFileSync(path.join(WEB, 'index.html'), 'utf8'), /window\.belt|sim\//);
+});
 describe('aplicación instalada', { concurrency: 3 }, () => {
   test('cumple los requisitos para instalarse', async () => {
     const p = await open(), s = await p.context().newCDPSession(p); await ready(p); await p.reload(); await p.waitForTimeout(300);
