@@ -10,6 +10,7 @@ Es un proyecto personal. No tiene relación con UREVO.
 
 - **Saber qué hacer hoy sin pensarlo.** La pestaña Hoy propone una sesión de un plan de 4 semanas y la ajusta según cómo te haya ido.
 - **Hacer subidas reales.** O Cebreiro, Alpe d'Huez y Lagos de Covadonga por etapas, con su pendiente medida, además de tres retos.
+- **Hacer tus propias rutas.** Añades un GPX de Wikiloc, Strava, Garmin o Komoot y se convierte en etapas con su desnivel real.
 - **Caminar trabajando.** Ritmos lentos para programar con IA, revisar código o estar en una llamada, a velocidad fija, con cuestas que suben y bajan y sin voz.
 - **Ver lo que cuenta.** Velocidad, distancia, subida acumulada, pasos y calorías estimadas.
 - **Tener tus datos en cualquier aparato.** Entras con correo y contraseña y todo está en tu base de datos.
@@ -22,6 +23,7 @@ Es un proyecto personal. No tiene relación con UREVO.
 | Plan, rutas, modo trabajar y vista previa | Hecho |
 | Controlar la cinta: parar, pausar, arrancar, velocidad e inclinación | Hecho y funcionando con la cinta real |
 | Cambios automáticos en entrenos y rutas | Hecho. Probado con una cinta simulada, pendiente de una sesión real completa |
+| Rutas propias desde un GPX | Hecho. Probado con recorridos de senderismo reales |
 | Instalable y sin internet | Hecho. Probado en Chromium de escritorio |
 | Cuenta y base de datos | Hecho. Probado con un Postgres real y una API de Supabase simulada, pendiente del proyecto de verdad |
 
@@ -70,6 +72,16 @@ Se sube al abrir la web, al volver a ella, al conectar y desconectar la cinta, a
 - **Salir** borra la copia del aparato, pero solo si ya está todo subido.
 - **Sin entrar** la web funciona igual y los datos se quedan en ese aparato.
 
+### Tus rutas
+
+En **Rutas, Añadir ruta GPX**. En la web de Wikiloc, el archivo sale de **Descargar**, con tu cuenta y en formato GPX. CyberPad no se conecta a Wikiloc ni te pide su contraseña.
+
+De cada ruta se ve el perfil de altitud y el recorrido, con la etapa elegida resaltada. Las rutas se guardan en tu cuenta, no en este repositorio.
+
+- **Las bajadas** van en llano, porque la cinta no baja de 0 %. En las rutas de ida y vuelta o circulares conviene quitarlas con el botón **Bajadas**.
+- **Lo que pasa del 14 %** se queda en 14 %.
+- **Las etapas** duran unos 45 minutos a ritmo firme, más el calentamiento y la vuelta a la calma.
+
 ### Tus sesiones
 
 En **Hoy, Mis sesiones** está cada sesión terminada con su duración, distancia, subida, pasos, calorías y cómo fue. Desde esta versión se guarda también la hora de inicio y cada cambio de velocidad y cuesta. Sin cinta conectada se apunta lo previsto, y así se indica.
@@ -83,7 +95,7 @@ Caminar conectado sin pulsar **Empezar** solo suma al total del día.
 | Pestaña | Qué hace |
 |---|---|
 | **Hoy** | La sesión que toca. Dentro, la vista previa, el resto del plan, tus sesiones una a una y los totales por día |
-| **Rutas** | Subidas reales por etapas y retos |
+| **Rutas** | Tus rutas, subidas reales por etapas y retos |
 | **Trabajar** | Tarea, recorrido de cuestas, cuesta máxima y duración |
 | **Ajustes** | Peso, avisos, cuenta, pegar un entreno, copia de los datos, ficha de la cinta y demo |
 
@@ -94,6 +106,7 @@ Caminar conectado sin pulsar **Empezar** solo suma al total del día.
 - **Ajuste.** Al terminar se responde fácil, en su punto o muy duro. Eso sube o baja un punto la inclinación de las próximas sesiones, entre -3 y +2. Son reglas fijas, no IA.
 - **Avance.** Con menos de la mitad de la sesión, el plan no avanza. Una ruta o un reto vale por la sesión dura o larga que tocaba. Treinta minutos trabajando valen por el Paseo activo.
 - **Trabajar.** La velocidad es fija según la tarea, para poder teclear, y lo que cambia es la cuesta. Hay cinco recorridos (olas, colinas, escalones, repechos y pirámide): cada día toca uno y **Otro recorrido** lo cambia. La cuesta máxima es 6, 10 o 14 %, y se reduce al revisar a fondo o en llamadas. En las bajadas nunca se queda en llano, para que la sesión no se haga floja. Aquí los cambios automáticos vienen activados y se eligen aparte de los del plan.
+- **Rutas GPX.** Un GPS falla varios metros en altitud, así que se suaviza en unos 100 m y se juntan los trozos de pendiente parecida hasta que cada tramo cuenta al menos 3 m de diferencia. Los saltos de más de 1 km sin datos no cuentan. La subida suele salir menor que la que marca la web de origen si esa no suaviza.
 - **Calorías.** `MET · 3,5 · kg / 200` por minuto. Son totales, incluyen el gasto en reposo.
 - **Subida.** Distancia por el seno del ángulo. Equivale al desnivel positivo de una ruta.
 
@@ -130,6 +143,7 @@ El código está repartido así:
 | `bluetooth.js` | Conexión, `decode()` de cada mensaje, ficha y reconexión |
 | `control.js` | Órdenes a la cinta: `order()` manda y espera respuesta, `halt()` para, `start()` arranca y `want()` lleva la banda a una velocidad y una cuesta |
 | `plan.js` | Lógica pura, sin tocar la página: sesiones, rutas, MET, calorías y `parse()` |
+| `gpx.js`, `routes.js` | Rutas propias: `toRoute()` limpia el recorrido, `stages()` lo divide en etapas y `drawOwn()` dibuja el perfil |
 | `workout.js` | Sesión en marcha: `tick()` la lleva y `showSum()` enseña el resultado |
 | `days.js` | `ledger()` suma lo nuevo de cada mensaje a los totales del día |
 | `store.js` | `clean()` valida todo lo que llega de fuera, `keep()` guarda y `claim()` evita que haya dos pestañas a la vez |
@@ -164,7 +178,7 @@ Las pruebas usan un navegador de verdad, una cinta simulada que obedece órdenes
 - Ninguna orden se manda fuera de `order()`. Las reglas de seguridad de más abajo dependen de ello.
 - Los ajustes viven en `localStorage`, en la clave `cyberpad.plan`. Si cambias su forma, conserva los datos ya guardados.
 - Todo dato que se lea de fuera pasa por `clean()`. Un campo nuevo que no esté en `VALID`, o en `SESSION` si es de una sesión, se pierde al recargar.
-- Lo que cambie en `me.log` o en los días hay que apuntarlo con `mark()`. Si no, no se sube.
+- Lo que cambie en `me.log`, en `me.routes` o en los días hay que apuntarlo con `mark()`. Si no, no se sube.
 - Lo que aún se puede descartar no se sube: en la base de datos los totales por día solo crecen.
 - Repetir una subida no debe cambiar nada: si se pierde la respuesta, el aparato la manda otra vez.
 - Otro aparato no puede cambiar las preferencias mientras hay una sesión en marcha. Podría activar los cambios automáticos con alguien encima.
@@ -230,6 +244,7 @@ Hay además dos canales propios de Urevo, `FFF0` y `FEE0`. La web no escribe nad
 | `cyberpad.sesiones` | Una fila por sesión: cuándo, qué, duración, km, subida, pasos, kcal, cómo fue y cada cambio de ritmo |
 | `cyberpad.dias` | Todo lo caminado cada día en cada aparato, con sesión o sin ella. Ya incluye las sesiones |
 | `cyberpad.ajustes` | Plan, peso, preferencias y contadores de la cinta. Vale el cambio más reciente de cada uno |
+| `cyberpad.rutas` | Tus rutas: nombre, km, subida y, en `datos`, los tramos y el recorrido |
 | `cyberpad.aparatos` | Nombre de cada aparato |
 
 Por ejemplo, para ver los kilómetros por mes en el **SQL Editor**:
@@ -248,6 +263,7 @@ La copia de trabajo está en `localStorage`, clave `cyberpad.plan`:
 | Campo | Contenido |
 |---|---|
 | `log` | Sesiones terminadas. Los campos están en `SESSION` |
+| `routes` | Rutas propias. Sin `v`, la ruta está quitada |
 | `days`, `far` | Totales por día de este aparato y de los demás. En pantalla se suma todo |
 | `belt` | Últimos contadores vistos de la cinta |
 | `run` | Sesión en marcha, para recuperarla al recargar |

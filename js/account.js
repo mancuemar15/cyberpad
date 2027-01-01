@@ -21,7 +21,7 @@ function dayOut(id, k) {                                   // lo que aún se pue
 
 export function pack() {                                          // copia completa, para el botón de Ajustes
   const o = { cyberpad: 1, at: {} }; for (const f in START) { o[f] = me[f]; o.at[f] = me.at[f]; }
-  return JSON.stringify({ ...o, belt: me.belt, names: me.names, by: allDays(), log: me.log });
+  return JSON.stringify({ ...o, belt: me.belt, names: me.names, by: allDays(), log: me.log, routes: me.routes });
 }
 
 // Junta otra copia con lo de aquí. truth: viene de la base de datos y manda ella, salvo en lo que aún no se ha subido.
@@ -37,6 +37,7 @@ export function merge(c, truth) {
   me.names = { ...me.names, ...c.names, [me.dev]: me.names[me.dev] };
   const log = new Map(c.log.map(x => [x.d, x])); for (const x of me.log) if (!log.has(x.d) || !truth || out.log.has(x.d)) log.set(x.d, x);
   me.log = [...log.values()].sort((a, b) => a.d - b.d);
+  for (const [id, x] of Object.entries(c.routes)) if (x.at >= (me.routes[id]?.at ?? -1)) me.routes[id] = x;
   for (const f in START) if (f in c && (c.at[f] > me.at[f] || c.at[f] === me.at[f] && (truth || c[f] > me[f]))) {
     if (S.run && f in PREFS && c[f] !== me[f]) { all = false; continue; }   // otro aparato no cambia cómo se comporta la cinta a mitad de sesión
     if (f === 'i' && S.view === me.i) S.view = c.i; me[f] = was[f] = c[f]; me.at[f] = c.at[f];
@@ -79,13 +80,14 @@ async function ticket(renew) {                             // el pase dura una h
 const plain = x => x.replace(/[\0\p{Cs}]/gu, '');          // caracteres sueltos que Postgres no admite
 async function pass() {
   for (let n = 0; n < 2; n++) {
-    since.log.clear(); since.days.clear(); S.dirty = false;
+    for (const k in since) since[k].clear(); S.dirty = false;
     const who = account, dias = {}, ajustes = {};
     for (const x of out.days) { const [id, k] = x.split('/'), o = isId(id) && isDay(k) && dayOut(id, k); if (o) (dias[id] ??= {})[k] = o; }
     for (const f in START) ajustes[NAMES[f]] = { v: isText(me[f]) ? plain(me[f]) : me[f], at: me.at[f] };
     if (me.belt) ajustes.cinta = { v: me.belt, at: Math.round(me.belt.at) };
     const sesiones = me.log.filter(x => out.log.has(x.d)).map(x => { const o = { ...x }; for (const f in o) if (isText(o[f])) o[f] = plain(o[f]); return o; });
-    const body = { cambios: { aparato: me.dev, aparatos: me.names, ajustes, dias, sesiones }, desde: me.rev }, path = '/rest/v1/rpc/cyberpad_sincronizar';
+    const rutas = {}; for (const id of out.routes) { const x = me.routes[id]; if (x) rutas[id] = { at: x.at, v: x.v && { ...x.v, n: plain(x.v.n) } }; }
+    const body = { cambios: { aparato: me.dev, aparatos: me.names, ajustes, dias, sesiones, rutas }, desde: me.rev }, path = '/rest/v1/rpc/cyberpad_sincronizar';
     let r;
     try {
       r = await ask(path, body, await ticket()); if (r.status === 401) r = await ask(path, body, await ticket(true));
@@ -95,8 +97,8 @@ async function pass() {
     const o = r.o, other = me.origin && o.origen !== me.origin || o.rev < me.rev;   // base de datos nueva o restaurada: se le vuelve a dar todo
     me.origin = isText(o.origen) ? o.origen : '';
     if (other) { me.rev = 0; markAll(); continue; }
-    for (const k in out) for (const x of out[k]) if (!since[k].has(x)) out[k].delete(x);
-    const got = { at: {}, by: o.dias, names: o.aparatos, log: o.sesiones, belt: o.ajustes?.cinta?.v };
+    for (const k in out) if (k !== 'routes' || isObj(o.rutas)) for (const x of out[k]) if (!since[k].has(x)) out[k].delete(x);
+    const got = { at: {}, by: o.dias, names: o.aparatos, log: o.sesiones, routes: o.rutas, belt: o.ajustes?.cinta?.v };
     for (const f in START) { const x = o.ajustes?.[NAMES[f]]; if (isObj(x)) { got[f] = x.v; got.at[f] = x.at; } }
     const before = pack(); if (merge(clean(got, me.dev), true)) me.rev = o.rev;
     keep(); if (pack() !== before) refresh();
@@ -152,7 +154,7 @@ export function init() {
     if (S.linked && S.live.kmh > 0) return tell('Para la cinta antes de salir.');
     if (job) await job;
     const bad = await sync(); if (!account) return;
-    if (bad || out.log.size || out.days.size) return tell(`Sigues dentro para no perder lo que falta por subir. ${bad}`);
+    if (bad || Object.values(out).some(x => x.size)) return tell(`Sigues dentro para no perder lo que falta por subir. ${bad}`);
     await ask('/auth/v1/logout?scope=local', {}, account.access).catch(() => {});
     S.mine = false; expel(); try { localStorage.removeItem(KEY); } catch {} location.reload();
   };

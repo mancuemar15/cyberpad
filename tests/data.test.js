@@ -63,7 +63,7 @@ describe('datos en el aparato', { concurrency: 3 }, () => {
   });
   test('guarda 10 años y se sincroniza', async () => {
     const cloud = await supabase();
-    const days = {}; for (let i = 0; i < 3650; i++) days[new Date(Date.UTC(2020, 0, 1) + i * 864e5).toISOString().slice(0, 10)] = day(5423.51234 + i, 4.512345678 + i, 7831); const p = await cloud.device({ i: 0, log: Array.from({ length: 5000 }, (_, i) => entry(i + 1)), days }); assert.equal(await enter(p, cloud), ''); assert.deepEqual((await saved(p)).out, { log: [], days: [] }); assert.equal((await cloud.rows('select 1 from cyberpad.sesiones where usuario = $1')).length, 5000);
+    const days = {}; for (let i = 0; i < 3650; i++) days[new Date(Date.UTC(2020, 0, 1) + i * 864e5).toISOString().slice(0, 10)] = day(5423.51234 + i, 4.512345678 + i, 7831); const p = await cloud.device({ i: 0, log: Array.from({ length: 5000 }, (_, i) => entry(i + 1)), days }); assert.equal(await enter(p, cloud), ''); assert.deepEqual((await saved(p)).out, { log: [], days: [], routes: [] }); assert.equal((await cloud.rows('select 1 from cyberpad.sesiones where usuario = $1')).length, 5000);
     await done(p);
   });
 });

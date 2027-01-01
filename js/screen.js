@@ -4,6 +4,7 @@ import { cp, fit } from './control.js';
 import { dayKey, dayKeys, dayOf } from './days.js';
 import { drawDay, status, still } from './header.js';
 import { build, buildDesk, buildRoute, climb, DESK, effort, goal, GRADES, kcalPlan, km, level, met, MINUTES, PACES, ROUTES, SESSIONS, shapeOf, SHAPES, summit, total, tough, WEEKS } from './plan.js';
+import { drawOwn, ownRoutes } from './routes.js';
 import { drawLog } from './sessions.js';
 import { S } from './state.js';
 import { keep, me } from './store.js';
@@ -16,7 +17,7 @@ export const auto = () => (S.run ? S.run.work.desk : S.page === 'desk') ? me.aut
 // Dibuja la pestaña actual. Cada una tiene una sola acción principal: Empezar.
 export function drawPage() {
   const desk = S.page === 'desk', route = S.page === 'route', plan = S.page === 'train' && !S.custom, hide = (id, x) => { $(id).hidden = x; };
-  work = S.run ? S.run.work : S.custom && S.page === 'train' ? S.custom : desk ? buildDesk(me.d, me.min, me.h, shapeOf(me.mix)) : route ? buildRoute(me.r, me.pace, me.off) : build(S.view, me.off, me.seed);
+  work = S.run ? S.run.work : S.custom && S.page === 'train' ? S.custom : desk ? buildDesk(me.d, me.min, me.h, shapeOf(me.mix)) : route ? buildRoute(me.r, me.pace, me.off, ownRoutes()) : build(S.view, me.off, me.seed);
   hide('list', !!S.run || !route || S.routeOpen); hide('more', !!S.run || S.page !== 'more'); hide('session', !S.run && (S.page === 'more' || route && !S.routeOpen));
   document.body.classList.toggle('run', !!S.run && !S.run.over); document.body.classList.toggle('desk', desk); hide('tabs', !!S.run); fit(); hide('now', !S.run || !!S.run.over); hide('idle', !!S.run); hide('doing', !S.run || !!S.run.over); hide('rate', !S.run?.over); hide('fix', !S.run || !!S.run.over);
   hide('autobox', !(S.linked && cp) || !!S.run?.over); $('auto').textContent = `Cambios automáticos: ${auto() ? 'sí' : 'no'}`;
@@ -40,7 +41,7 @@ export function drawPage() {
   $('desksum').textContent = `Cuesta y duración: ${GRADES[me.h].n.toLowerCase()}, ${me.min} min`;
 
   $('bars').replaceChildren(...bars(work.t, work.real || work.grade)); hide('remix', !desk || !!S.run || !work.grade);
-  $('why').textContent = work.why;
+  $('why').textContent = work.why; drawOwn(route && !S.run ? me.r : '');
   $('nums').textContent = `${dec(km(work.t), 1)} km y ${dec(climb(work.t), 0)} m de subida.`;
   hide('reroute', !plan || S.view % 5 !== 4);
   terrain(); if (S.run) hide('mark', false); else { stopPlay(); peek(0); hide('mark', !$('inside').open); }
@@ -56,7 +57,8 @@ export function drawPage() {
   const item = (name, sub, t, slope, on, go) => { const b = document.createElement('button'), a = document.createElement('span'), k = document.createElement('span'); a.append(name, Object.assign(document.createElement('small'), { textContent: sub })); k.className = 'spark'; k.append(...bars(t, slope)); b.append(a, k); b.classList.toggle('on', on); b.onclick = () => { go(); drawPage(); scrollTo(0, 0); }; return b; };
   const title = text => Object.assign(document.createElement('h3'), { textContent: text }), info = t => `${dec(total(t), 0)} min, ${level(t).toLowerCase()}`;
   $('plan').replaceChildren(...WEEKS.flatMap((name, w) => [title(name), ...SESSIONS.map((s, d) => { const i = w * 5 + d, t = build(i, me.off, me.seed).t; return item(s.n, i < me.i ? 'Hecha' : info(t), t, false, i === S.view && !S.custom, () => { S.custom = null; S.view = i; $('planbox').open = false; }); })]));
-  $('routes').replaceChildren(...ROUTES.flatMap(([name, all]) => [title(name), ...all.map(x => { const o = buildRoute(x.id, me.pace, me.off), short = x.n.replace(/^.*?: /, ''); return item(short[0].toUpperCase() + short.slice(1), `${me.log.some(l => l.id === x.id && l.ok) ? 'Hecha. ' : ''}${info(o.t)}`, o.t, o.real, false, () => { me.r = x.id; S.routeOpen = true; keep(); }); })]));
+  const mine = ownRoutes();
+  $('routes').replaceChildren(...[...mine, ...ROUTES].flatMap(([name, all]) => [title(name), ...all.map(x => { const o = buildRoute(x.id, me.pace, me.off, mine), short = x.s || x.n.replace(/^.*?: /, ''); return item(short[0].toUpperCase() + short.slice(1), `${me.log.some(l => l.id === x.id && l.ok) ? 'Hecha. ' : ''}${info(o.t)}`, o.t, o.real, false, () => { me.r = x.id; S.routeOpen = true; keep(); }); })]));
   $('snd').textContent = `Voz al entrenar: ${me.snd ? 'sí' : 'no'}`; $('bip').textContent = `Pitido al trabajar: ${me.bip ? 'sí' : 'no'}`;
 }
 export const bars = (t, slope) => t.map(x => { const i = document.createElement('i'); i.style.cssText = `flex:${x[0]} 0 0;height:${clamp(slope ? x[2] / (slope === true ? 14 : slope) * 100 : (met(x[1], x[2]) - 1.2) / 7.3 * 100, [slope ? 2 : 6, 100])}%`; return i; });

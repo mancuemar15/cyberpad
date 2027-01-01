@@ -47,7 +47,7 @@ describe('cuenta y base de datos', { concurrency: 3 }, () => {
   });
   test('respuesta perdida: lo repite sin duplicar', async () => {
     const cloud = await supabase();
-    const a = await cloud.device({ i: 1, log: [entry(1000)], days: { '2026-01-02': day(100, 1) } }); cloud.mode = 'perdida'; assert.match(await enter(a, cloud), /Sin conexión/); cloud.mode = ''; await sync(a); const o = await saved(a); assert.deepEqual([o.out, o.log.length], [{ log: [], days: [] }, 1]); assert.deepEqual(await cloud.rows('select segundos from cyberpad.dias where usuario = $1'), [{ segundos: 100 }]);
+    const a = await cloud.device({ i: 1, log: [entry(1000)], days: { '2026-01-02': day(100, 1) } }); cloud.mode = 'perdida'; assert.match(await enter(a, cloud), /Sin conexión/); cloud.mode = ''; await sync(a); const o = await saved(a); assert.deepEqual([o.out, o.log.length], [{ log: [], days: [], routes: [] }, 1]); assert.deepEqual(await cloud.rows('select segundos from cyberpad.dias where usuario = $1'), [{ segundos: 100 }]);
     await done(a);
   });
   test('sesión terminada durante una subida: también llega', async () => {

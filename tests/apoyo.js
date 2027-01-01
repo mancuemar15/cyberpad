@@ -124,6 +124,7 @@ export async function supabase() {
     s.calls++; s.last = body;
     try {
       const [{ o }] = await as(id, 'select public.cyberpad_sincronizar(cambios => $1::jsonb, desde => $2::bigint) as o', [JSON.stringify(body.cambios), body.desde]);
+      if (s.hide) delete o.rutas;                          // una base de datos sin la última migración
       return s.mode === 'perdida' ? route.abort() : answer(200, o);
     } catch (e) { return answer(e.code === '42501' ? 403 : 400, { code: e.code, message: e.message }); }
   };

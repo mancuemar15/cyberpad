@@ -9,6 +9,7 @@ import * as header from './header.js';
 import * as install from './install.js';
 import { drawPage } from './screen.js';
 import * as screen from './screen.js';
+import * as routes from './routes.js';
 import * as sessions from './sessions.js';
 import { S } from './state.js';
 import { claim, keep, load, me } from './store.js';
@@ -17,7 +18,7 @@ import * as workout from './workout.js';
 
 load();
 S.view = me.i;
-for (const x of [header, bluetooth, control, demo, account, sessions, workout, screen, copy]) x.init();
+for (const x of [header, bluetooth, control, demo, account, sessions, routes, workout, screen, copy]) x.init();
 account.drawCloud();
 drawPage();
 install.init();

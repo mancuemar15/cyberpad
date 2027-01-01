@@ -61,6 +61,11 @@
     </div>
     <div id="prof"><div id="bars" role="img" aria-label="Perfil de la sesión"></div><div id="mark"></div></div>
 
+    <div id="own" hidden>
+      <svg id="alt" viewBox="0 0 160 100" preserveAspectRatio="none" role="img" aria-label="Perfil de altitud de la ruta entera, con esta etapa resaltada"><path id="altall"/><path id="altnow"/></svg>
+      <div id="altrow"><p id="altmsg" class="soft"></p><svg id="map" viewBox="-4 -4 108 108" role="img" aria-label="Recorrido de la ruta, con esta etapa resaltada"><polyline id="mapall"/><polyline id="mapnow"/></svg></div>
+      <div class="btns"><button id="skipdown" class="line"></button><button id="delroute" class="link">Quitar esta ruta</button></div>
+    </div>
     <button id="remix" class="link" hidden>Otro recorrido</button>
     <div id="autobox" hidden><button id="auto" class="line"></button><p id="autop" class="soft"></p></div>
 
@@ -101,7 +106,10 @@
     </div>
   </section>
 
-  <section id="list" hidden><h1>Rutas y retos</h1><p class="soft">Subidas reales por etapas. Una dura por semana como máximo.</p><div id="routes" class="rows"></div></section>
+  <section id="list" hidden><h1>Rutas y retos</h1><p class="soft">Subidas reales por etapas. Una dura por semana como máximo.</p>
+    <div class="btns"><button id="addroute" class="line">Añadir ruta GPX</button><input id="gpx" type="file" hidden><span id="gpxmsg" role="status"></span></div>
+    <details><summary>De dónde sacar una ruta</summary><p class="soft">En la web de Wikiloc, abre la ruta que te guste, pulsa Descargar y elige el formato GPX. También valen las de Strava, Garmin o Komoot. Aquí se convierte en etapas con su desnivel real.</p></details>
+    <div id="routes" class="rows"></div></section>
 
   <section id="more" hidden>
     <div id="cloudbox" hidden><h2>Tu cuenta</h2>
