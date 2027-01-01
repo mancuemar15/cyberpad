@@ -864,7 +864,8 @@ try { navigator.storage?.persist?.().catch(() => {}); } catch {}
 // ---------- Cuenta y base de datos ----------
 // La base de datos es la que manda; aquí queda una copia para seguir caminando sin internet. Se sube solo lo nuevo y se baja solo lo que
 // este aparato no ha visto. Juntar y decidir qué vale lo hace cyberpad_sincronizar(), en supabase/migrations.
-const DB = { url: '', key: '' };                           // proyecto de Supabase. La clave «publishable» es pública: protegen las reglas de cada tabla
+const DB = { url: 'https://sazqxdzgppcmirkrqpjw.supabase.co', key: 'sb_publishable_WhTuvsG9OsVDswvzT5n86Q_P3c7KsG0' };
+// Proyecto de Supabase. La clave «publishable» es pública: protegen las reglas de cada tabla
 const ACCOUNT = 'cyberpad.cuenta';
 const NAMES = { i: 'sesion_del_plan', off: 'dureza', seed: 'recorrido', kg: 'peso', snd: 'voz', bip: 'pitido', auto: 'automatico_al_entrenar', autod: 'automatico_al_trabajar', r: 'ruta', pace: 'ritmo', d: 'tarea', min: 'minutos', h: 'cuesta_maxima', mix: 'forma' };
 let account = null, job = null, again1 = false, later = 0, syncedAt = 0;
