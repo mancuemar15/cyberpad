@@ -66,6 +66,14 @@ En el móvil, no bloquees la pantalla ni cambies de app mientras caminas. En el 
 
 En **Ajustes, Tu cuenta**, con correo y contraseña. Desde ese momento todo se guarda en la base de datos y aparece en cualquier aparato donde entres. Sin internet se puede seguir caminando: se sube después.
 
+**Entrar sin contraseña, con Face ID o un QR:**
+
+1. En el iPhone, abre la web **con Safari** y entra con tu contraseña.
+2. En **Ajustes, Entrar sin contraseña**, pulsa **Crear clave de acceso**. Se guarda en Contraseñas.
+3. En el ordenador, pulsa **Entrar sin contraseña** y lee el QR con la cámara del iPhone. Los dos necesitan el Bluetooth encendido.
+
+Si pierdes el iPhone, quítala desde otro aparato en el mismo sitio. La contraseña sigue valiendo. En Bluefy puede que no funcionen; ahí, entra con la contraseña.
+
 - **La sesión en marcha** no pasa a otro aparato hasta que se valora.
 - **Salir** borra la copia del aparato, pero solo si ya está todo subido.
 - **Sin entrar**, los datos se quedan en ese aparato.

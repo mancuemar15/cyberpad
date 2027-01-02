@@ -6,7 +6,7 @@
 .line { white-space: nowrap; }
 .main { width: 100%; min-height: var(--h-main); border-color: var(--accent); background: var(--accent); color: var(--on-accent); font: var(--t-action); }
 .walk { flex: 1; min-height: var(--h-walk); padding-inline: var(--s2); border-color: transparent; background: var(--raised); white-space: nowrap; }
-.quiet { min-height: var(--touch); padding-inline: 0; border-color: transparent; background: none; color: var(--accent-text); text-align: start; }
+.quiet { min-width: var(--touch); min-height: var(--touch); padding-inline: 0; border-color: transparent; background: none; color: var(--accent-text); text-align: start; }
 
 .round { display: grid; flex: none; place-items: center; width: var(--round); height: var(--round); padding: 0; border-radius: var(--r-full); }
 .small { width: var(--round-s); height: var(--round-s); }

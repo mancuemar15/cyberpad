@@ -2,16 +2,16 @@
 import { isObj, isText } from '../../domain/saved.ts';
 
 const DB = { url: 'https://sazqxdzgppcmirkrqpjw.supabase.co', key: 'sb_publishable_WhTuvsG9OsVDswvzT5n86Q_P3c7KsG0' };
-export interface Answer { status: number; o: Record<string, unknown> | null }
+export interface Answer { status: number; o: Record<string, unknown> | null; all: readonly unknown[] }   // all: si la respuesta es una lista
 // hard: no se arregla solo, hay que avisar.
 export class Failure extends Error { readonly hard: boolean; constructor(text: string, hard = false) { super(text); this.hard = hard; } }
 
-export async function ask(path: string, body: unknown, token?: string): Promise<Answer> {
+export async function ask(path: string, body: unknown, token?: string, method: 'GET' | 'POST' | 'DELETE' = 'POST'): Promise<Answer> {
   const stop = new AbortController(), t = setTimeout(() => { stop.abort(); }, 20000);
   try {
-    const r = await fetch(DB.url + path, { method: 'POST', cache: 'no-store', signal: stop.signal, headers: { apikey: DB.key, 'Content-Type': 'application/json', ...token && { Authorization: `Bearer ${token}` } }, body: JSON.stringify(body) }), text = await r.text();
+    const r = await fetch(DB.url + path, { method, cache: 'no-store', signal: stop.signal, headers: { apikey: DB.key, 'Content-Type': 'application/json', ...token && { Authorization: `Bearer ${token}` } }, ...body !== undefined && { body: JSON.stringify(body) } }), text = await r.text();
     let o: unknown = null; try { o = JSON.parse(text); } catch { /* respuesta vacía */ }
-    return { status: r.status, o: isObj(o) ? o : null };
+    return { status: r.status, o: isObj(o) ? o : null, all: Array.isArray(o) ? o : [] };
   } catch { throw new Failure('Sin conexión con la base de datos. Se intentará otra vez más tarde.'); }
   finally { clearTimeout(t); }
 }
