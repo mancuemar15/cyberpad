@@ -9,6 +9,7 @@ import type { Run } from '../../services/workout/state.ts';
 import { Button, Countdown, Facts, Ground, Icon, Trail } from '../../ui/index.ts';
 import { Knobs } from '../belt/belt.tsx';
 import { useBelt, useMe } from '../hooks.ts';
+import { Level } from './Level.tsx';
 import styles from './grounds.module.css';
 
 const steps = (run: Run) => run.counts ? num(run.steps) : '–';
@@ -58,7 +59,10 @@ export function CutGround() {
 }
 
 // Ajustar, en el móvil. En el ordenador los mandos están siempre a la vista.
-export function TuneGround() {
+// Nivel: un toque cambia lo que queda. A mano: velocidad y cuesta, solo en este tramo.
+export type Page = 'level' | 'hand';
+export function TuneGround({ run, page }: { run: Run; page: Page }) {
   const { control, message } = useBelt(s => ({ control: s.control, message: s.message }));
+  if (page === 'level') return <Ground tone="raised" flat><Level run={run} /></Ground>;
   return <Ground tone="raised" flat>{control ? <Knobs /> : <><h2>Sin cinta conectada</h2><p className={styles.clamp}>{message || 'Cambia el ritmo con el mando, o conéctala.'}</p><Button icon="belt" onPress={() => void connect()}>Conectar</Button></>}</Ground>;
 }

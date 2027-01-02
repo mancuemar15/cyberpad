@@ -18,7 +18,8 @@
 | `cut` | Se ha perdido la conexión. Manda sobre todos los demás | Que puede seguir en marcha y que uses el mando |
 
 - **Nada cambia de sitio:** cada pieza mide siempre lo mismo. Los botones no encogen; las cifras ocupan lo que sobra.
-- **Ajustar** esconde los mandos en el móvil. Se cierra solo a los 20 segundos y siempre que hay que avisar de algo.
+- **Ajustar** abre por el **nivel**, que cambia todo lo que queda, y da paso a los mandos: [ADR-0019](adr/0019-nivel-a-mitad-de-sesion.md). Si la cinta no va a lo que toca, abre por los mandos.
+- **Ajustar** esconde todo eso en el móvil. Se cierra solo a los 20 segundos y siempre que hay que avisar de algo.
 - **Un dato de hace más de 6 segundos** se pinta en gris y dice su edad.
 
 Lo comprueba `tests/layout.test.js`, en 14 momentos y 4 tamaños de pantalla, y con la letra un 30 % más grande. Por qué es así: [ADR-0011](adr/0011-entreno-sin-saltos.md).

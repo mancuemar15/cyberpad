@@ -37,9 +37,28 @@ test('caminando no dice cómo te encuentras, que no lo sabe; al elegir ritmo en 
   const z = await open(); await z.tap('Rutas'); await z.tap(/^O Cebreiro/); expect(text('ritmo')).toMatch(/frases completas/);
 });
 describe('Ajustar', () => {
-  test('los mandos de velocidad y cuesta no están a la vista hasta que se piden', async () => { const w = await open(); await w.connect(3); await w.walk(); expect(button('Subir velocidad')).toBeNull(); await w.tap('Ajustar'); await w.tap('Subir velocidad'); await w.pass(2000); expect(w.orders()).toContain('02 5e 01'); await w.tap('Listo'); expect(button('Subir velocidad')).toBeNull(); });
-  test('se cierran solos si no los usas, y al avisar de un cambio', async () => { const w = await open(); await w.connect(3); await w.walk(); await w.tap('Ajustar'); await w.pass(21000); expect(button('Subir velocidad')).toBeNull(); await w.tap('Ajustar'); await w.pass(19000); expect(button('Subir velocidad')).toBeTruthy(); await w.pass(14000); expect(button('Subir velocidad')).toBeNull(); });
-  test('desde ahí se quitan los cambios automáticos y se pasa de tramo', async () => { const w = await open({ auto: true }); await w.connect(3); await w.walk(); await w.tap('Ajustar'); await w.tap(/Cambios automáticos: sí/); expect(w.me().auto).toBe(false); await w.tap('Siguiente'); expect(w.run()?.el).toBeGreaterThanOrEqual(60); });
+  test('los mandos de velocidad y cuesta no están a la vista hasta que se piden', async () => { const w = await open(); await w.connect(3); await w.walk(); expect(button('Subir velocidad')).toBeNull(); await w.tap('Ajustar'); await w.tap('A mano'); await w.tap('Subir velocidad'); await w.pass(2000); expect(w.orders()).toContain('02 5e 01'); await w.tap('Listo'); expect(button('Subir velocidad')).toBeNull(); });
+  test('se cierran solos si no los usas, y al avisar de un cambio', async () => { const w = await open(); await w.connect(3); await w.walk(); await w.tap('Ajustar'); await w.pass(21000); expect(button('Subir nivel')).toBeNull(); await w.tap('Ajustar'); await w.pass(19000); expect(button('Subir nivel')).toBeTruthy(); await w.pass(14000); expect(button('Subir nivel')).toBeNull(); });
+  test('desde ahí se quitan los cambios automáticos y se pasa de tramo', async () => { const w = await open({ auto: true }); await w.connect(3); await w.walk(); await w.tap('Ajustar'); await w.tap(/Cambios automáticos: sí/); expect(w.me().auto).toBe(false); await w.tap('A mano'); await w.tap('Siguiente'); expect(w.run()?.el).toBeGreaterThanOrEqual(60); });
+});
+describe('subir o bajar de nivel a mitad de sesión', () => {
+  const slopes = (w: Screen) => w.orders().filter(x => x.startsWith('03')), legs = (w: Screen) => w.run()!.work.t.map(x => x[2]), level = () => screen.getByRole('group', { name: 'nivel' }).textContent;
+  test('un toque cambia la cuesta de los tramos de esfuerzo que quedan; en uno suave no manda nada a la cinta', async () => {
+    const w = await open({ auto: true }); await w.connect(3); await w.walk(); await w.tap('Ajustar'); expect(level()).toBe('Fuerteprevisto'); const before = slopes(w).length; await w.tap('Subir nivel'); expect(level()).toBe('Muy fuerteprevisto, fuerte'); expect(legs(w)).toEqual([0, 12, 1]); expect(text('nivel')).toMatch(/^Lo que queda, hasta el 12/); expect(slopes(w)).toHaveLength(before);
+    await w.pass(65000); expect(slopes(w)).toContain('03 78 00');
+  });
+  test('no pasa del nivel más alto ni del más bajo', async () => {
+    const w = await open(); await w.connect(3); await w.walk(); await w.tap('Ajustar'); await w.tap('Subir nivel'); await w.tap('Subir nivel'); expect(level()).toBe('A topeprevisto, fuerte'); expect(button('Subir nivel')).toHaveProperty('disabled', true); for (let i = 0; i < 4; i++) await w.tap('Bajar nivel'); expect(level()).toBe('Suaveprevisto, fuerte'); expect(button('Bajar nivel')).toHaveProperty('disabled', true);
+  });
+  test('en pleno tramo fuerte la cinta cambia al momento, también sin cambios automáticos, y volver lo deja como estaba', async () => {
+    const w = await open(); await w.connect(4); await w.walk(); act(() => { w.session.skip(); }); await w.pass(3000); await w.tap('Ajustar'); if (!button('Bajar nivel')) await w.tap('Nivel'); await w.tap('Bajar nivel'); await w.pass(1500); expect(legs(w)).toEqual([0, 6, 1]); expect(slopes(w).at(-1)).toBe('03 3c 00');
+    await w.tap('Bajar nivel'); expect(level()).toBe('Suaveprevisto, fuerte'); await w.tap('Subir nivel'); await w.tap('Subir nivel'); await w.pass(1500); expect(legs(w)).toEqual([0, 10, 1]); expect(slopes(w).at(-1)).toBe('03 64 00');
+  });
+  test('si la cinta no va a lo que toca, Ajustar abre los mandos, y desde ahí se llega al nivel', async () => { const w = await open(); await w.connect(5); await w.walk(); await w.tap('Ajustar'); expect(button('Subir velocidad')).toBeTruthy(); await w.tap('Nivel'); expect(button('Subir nivel')).toBeTruthy(); expect(button('Subir velocidad')).toBeNull(); });
+  test('trabajando no se ofrece', async () => { const w = await open(); await w.connect(3); await w.tap('Trabajar'); await w.tap('Empezar'); await w.pass(600); await w.tap('Ajustar'); expect(button('Subir velocidad')).toBeTruthy(); expect(button('Nivel')).toBeNull(); expect(button('Subir nivel')).toBeNull(); });
+  test('el plan aprende: subir y que vaya bien se queda para la próxima', async () => {
+    const w = await open({ i: 1, log: [made(8, 'Base')] }); await w.tap('Empezar'); await w.pass(600); act(() => { w.session.setLevel(3); w.runs.setState(s => ({ run: s.run && { ...s.run, el: 2400, sec: 2400, over: true } })); }); await w.pass(600); expect(text('valorar')).toMatch(/Has subido de nivel/); await w.tap('En su punto'); expect(w.me().steep).toBe(2);
+  });
 });
 describe('si se pierde la conexión caminando', () => {
   const cut = async () => { const w = await open(); await w.connect(3); await w.walk(); await w.pass(5000); w.sim.far = true; act(() => { w.sim.cut(); }); await w.pass(4000); return w; };

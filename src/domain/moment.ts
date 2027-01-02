@@ -19,6 +19,7 @@ export interface Moment {
   left: number; rest: number;                              // segundos para el cambio y para terminar
   kmh: number; inc: number; measured: boolean; old: number;   // lo que se enseña, si lo dice la cinta y, si es viejo, de hace cuántos segundos
   zone: Zone; itself: boolean;                             // itself: la cinta cambiará sola
+  off: boolean;                                            // la cinta no va a lo que toca en el tramo
   turn: { kmh: Turn; inc: Turn }; hint: string;
 }
 export type Turn = 'up' | 'down' | 'same';
@@ -41,6 +42,6 @@ export function momentOf({ run, belt, auto, now, load }: MomentInput): Moment {
   const hint = old ? 'Si no responde, usa el mando'
     : off ? itself ? now - (run.at ?? 0) < 25000 ? `Ajustando a ${goal(leg)}` : 'Este tramo, a tu ritmo' : `Pon ${goal(leg)}${belt.control ? '' : ' con el mando'}`
     : next ? `Después, ${goal(next)}` : 'Y terminas';
-  return { phase, index, leg, next, last: !next, left, rest, kmh, inc, measured, old, zone: zoneOf(kmh || leg[1], inc, load), itself,
+  return { phase, index, leg, next, last: !next, left, rest, kmh, inc, measured, old, zone: zoneOf(kmh || leg[1], inc, load), itself, off,
     turn: { kmh: turn(kmh, next?.[1] ?? kmh, .05), inc: turn(inc, next?.[2] ?? inc, .5) }, hint };
 }

@@ -3,3 +3,4 @@
 .value b { display: block; font: var(--f-m); font-stretch: var(--wide); }
 .value small { display: block; color: var(--soft); font: var(--t-small); }
 .small .value b { font: var(--t-heading); }
+.words .value b { font: var(--t-screen); font-stretch: var(--wider); }

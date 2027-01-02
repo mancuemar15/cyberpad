@@ -1,7 +1,7 @@
 // Junta otra copia con lo de aquí: la de la base de datos o una pegada a mano.
 import type { Day, Days } from './days.ts';
 import { EMPTY, FIELDS } from './days.ts';
-import type { Clean, Me, Setting } from './saved.ts';
+import type { Clean, Me, Session, Setting } from './saved.ts';
 import { isPref, sessionKey, SETTINGS } from './saved.ts';
 
 export interface Pending { log: ReadonlySet<number>; days: ReadonlySet<string>; routes: ReadonlySet<string> }   // lo que falta por subir
@@ -11,6 +11,8 @@ export interface Context { truth: boolean; pending: Pending; running: boolean; c
 // all: se ha podido aplicar todo. taken: ajustes que han cambiado.
 export interface Merged { me: Me; all: boolean; taken: Setting[] }
 
+// Por hora y, si coinciden al milisegundo, por aparato: así todos las ven igual.
+const inOrder = (a: Session, b: Session) => a.d - b.d || (a.by ?? '').localeCompare(b.by ?? '');
 export function merge(me: Me, c: Clean, { truth, pending, running, counting }: Context): Merged {
   const days: Record<string, Days> = { ...me.far, [me.dev]: me.days };
   for (const [id, more] of Object.entries(c.by)) {
@@ -40,5 +42,5 @@ export function merge(me: Me, c: Clean, { truth, pending, running, counting }: C
     set[f] = v; at[f] = c.at[f]; taken.push(f);
   }
   const belt = c.belt && c.belt.at > (me.belt?.at ?? 0) && !counting ? c.belt : me.belt;
-  return { all, taken, me: { ...me, ...set as Partial<Me>, at, days: own, far, names: { ...me.names, ...c.names, ...mine && { [me.dev]: mine } }, log: [...log.values()].sort((a, b) => a.d - b.d), routes, belt } };
+  return { all, taken, me: { ...me, ...set as Partial<Me>, at, days: own, far, names: { ...me.names, ...c.names, ...mine && { [me.dev]: mine } }, log: [...log.values()].sort(inOrder), routes, belt } };
 }

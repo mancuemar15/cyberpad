@@ -29,3 +29,4 @@ describe('si no vas a lo que toca', () => {
 });
 test('todos los avisos caben en una línea de móvil', () => { for (const m of [at(), at({ at: 1e6 - 30000 }, { kmh: 3 }), at({}, { kmh: 3, control: false }, { auto: false }), at({}, { age: 7000 })]) expect(m.hint.length).toBeLessThanOrEqual(36); });
 test('el esfuerzo que se ve al caminar cuenta el chaleco', () => { expect(at({}, { inc: 8 }).zone).toBe('mid'); expect(at({}, { inc: 8 }, { load: 1.1 }).zone).toBe('hard'); });
+test('sabe si vas a lo que toca', () => { expect(at().off).toBe(false); expect(at({}, { inc: 6 }).off).toBe(true); expect(at({}, { linked: false, kmh: undefined, inc: undefined }).off).toBe(false); });

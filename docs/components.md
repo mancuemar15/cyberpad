@@ -18,7 +18,7 @@ Viven en `src/ui` y se importan siempre de `src/ui/index.ts`. Por dentro usan Re
 | Detener la cinta | `StopButton` | Un `Button` rojo |
 | Elegir una de 2 a 6 opciones | `Segmented` | Un desplegable |
 | Encender o apagar algo | `Switch` | Dos botones |
-| Subir o bajar un valor | `Stepper`; `size="s"` si no es caminando | Un deslizador |
+| Subir o bajar un valor | `Stepper`; `size="s"` si no es caminando, `words` si es una palabra | Un deslizador |
 | Una lista | `Rows` con `Row`; con `onPress`, lleva a otro sitio | Tarjetas |
 | Algo que no hace falta ver siempre | `Fold` | Una pantalla nueva |
 | Cifras sueltas | `Facts` | Una tabla |
