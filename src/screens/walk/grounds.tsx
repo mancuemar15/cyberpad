@@ -1,6 +1,6 @@
 // Lo que dice el suelo en cada momento. Todos miden lo mismo.
 import { ZONES } from '../../domain/effort.ts';
-import { dec, num } from '../../domain/format.ts';
+import { clock, dec, num } from '../../domain/format.ts';
 import type { Moment, Turn } from '../../domain/moment.ts';
 import { WARNING } from '../../domain/moment.ts';
 import { goal } from '../../domain/workout.ts';
@@ -15,7 +15,7 @@ import styles from './grounds.module.css';
 const steps = (run: Run) => run.counts ? num(run.steps) : '–';
 export function GoGround({ run, moment: m }: { run: Run; moment: Moment }) {
   return <Ground inc={m.inc} zone={m.zone}>
-    <div className={styles.head}><h2>{ZONES[m.zone].name}</h2><p className={styles.steps} data-testid="pasos"><b>{steps(run)}</b>pasos</p></div>
+    <div className={styles.head}><div><h2>{ZONES[m.zone].name}</h2><p className={styles.time} data-testid="llevas">Llevas <b>{clock(Math.floor(run.sec))}</b></p></div><p className={styles.steps} data-testid="pasos"><b>{steps(run)}</b>pasos</p></div>
     <p className={styles.line}>{m.hint}</p>
     <div className={styles.trail}><Trail legs={run.work.t} at={run.el / 60} /></div>
   </Ground>;
@@ -37,7 +37,7 @@ export function HeldGround({ run }: { run: Run }) {
   return <Ground tone="raised">
     <h2>En pausa</h2>
     <Facts items={[['pasos', steps(run)], ['km', dec(run.km, 2)], ['m subida', num(run.up)], ['kcal', kg ? num(run.kcal) : '–']]} />
-    <p className={styles.line}>{!linked ? 'El cronómetro está parado.' : still ? 'La banda está parada.' : 'La banda sigue en marcha.'}</p>
+    <p className={styles.line}>Llevas {clock(Math.floor(run.sec))}. {!linked ? 'El cronómetro está parado.' : still ? 'La banda está parada.' : 'La banda sigue en marcha.'}</p>
   </Ground>;
 }
 

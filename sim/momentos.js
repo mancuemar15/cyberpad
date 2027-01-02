@@ -13,7 +13,7 @@ const link = async p => { await press(p, 'Ajustar'); await p.clock.runFor(100); 
 const PLAN = build(6, 0, 7), running = (el, x = {}) => o => ({ ...o, run: { work: PLAN, start: NOW - el * 1000, p: [[0, 3, 0], [180, 4, 1], [360, 4, 10]], real: true, el, sec: el, km: el * .00115, up: el * .075, kcal: el * .118, steps: Math.round(el * 1.78), counts: true, loose: null, last: NOW, seg: -1, warned: -1, custom: false, i: 6, paused: false, ...x } });
 const cut = async p => { await p.evaluate(() => { window.belt.far = true; window.belt.cut(); }); await p.clock.runFor(1200); };
 const steps = n => running(461, { steps: n });
-const LONG = running(461, { steps: 99999, km: 12.84, up: 1120, kcal: 1298, work: { n: 'Collado de las Águilas: etapa 12 de 14', why: '', t: [[3, 3, 0], [59.9, 4, 10], [60, 4.5, 12]] } }), same = o => o, none = async () => {};
+const LONG = running(461, { sec: 7265, steps: 99999, km: 12.84, up: 1120, kcal: 1298, work: { n: 'Collado de las Águilas: etapa 12 de 14', why: '', t: [[3, 3, 0], [59.9, 4, 10], [60, 4.5, 12]] } }), same = o => o, none = async () => {};
 
 // El lunes, Base, y ayer, día duro: hoy toca fuerza en casa.
 const strength = marks => o => ({ ...o, marks, log: [{ d: NOW - 2592e5, s: 2400, n: 'Base', ok: true, hard: false, r: 0 }, { d: NOW - 864e5, s: 2400, n: 'Cuestas de fuerza', ok: true, hard: true, r: 0 }] });

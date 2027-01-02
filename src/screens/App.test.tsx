@@ -41,6 +41,10 @@ describe('Ajustar', () => {
   test('se cierran solos si no los usas, y al avisar de un cambio', async () => { const w = await open(); await w.connect(3); await w.walk(); await w.tap('Ajustar'); await w.pass(21000); expect(button('Subir nivel')).toBeNull(); await w.tap('Ajustar'); await w.pass(19000); expect(button('Subir nivel')).toBeTruthy(); await w.pass(14000); expect(button('Subir nivel')).toBeNull(); });
   test('desde ahí se quitan los cambios automáticos y se pasa de tramo', async () => { const w = await open({ auto: true }); await w.connect(3); await w.walk(); await w.tap('Ajustar'); await w.tap(/Cambios automáticos: sí/); expect(w.me().auto).toBe(false); await w.tap('A mano'); await w.tap('Siguiente'); expect(w.run()?.el).toBeGreaterThanOrEqual(60); });
 });
+test('el tiempo que llevas se ve al caminar y en pausa, y en pausa no corre', async () => {
+  const w = await open({ auto: true }); await w.connect(3); await w.walk(); act(() => { w.runs.setState(s => ({ run: s.run && { ...s.run, sec: 1099 } })); }); await w.pass(1000); expect(text('llevas')).toMatch(/^Llevas 18:(19|20)$/);
+  await w.tap('Pausa'); await w.pass(1000); const still = /Llevas (18:2\d)\./.exec(text('suelo'))?.[1]; expect(still).toBeTruthy(); await w.pass(5000); expect(text('suelo')).toContain(`Llevas ${still}.`);
+});
 describe('subir o bajar de nivel a mitad de sesión', () => {
   const slopes = (w: Screen) => w.orders().filter(x => x.startsWith('03')), legs = (w: Screen) => w.run()!.work.t.map(x => x[2]), level = () => screen.getByRole('group', { name: 'nivel' }).textContent;
   test('un toque cambia la cuesta de los tramos de esfuerzo que quedan; en uno suave no manda nada a la cinta', async () => {
