@@ -58,6 +58,7 @@ Para pedírselo a una IA:
 
 ## Fuentes
 
+- Viajes, altitudes y distancias aproximadas: [Hoya del Portillo y Refugio Poqueira](https://www.miteco.gob.es/content/dam/miteco/es/parques-nacionales-oapn/red-parques-nacionales/parques-nacionales/Hoya%20del%20portillo-Refugio%20del%20Poqueira_tcm30-68907.pdf), [Capileira y el Mulhacén](https://andaltura.com/ruta/capileira-mulhacen-por-las-acequias/), [Refugio de Altavista](https://www.tenerifeon.es/equipamientos/refugio/refugio-de-altavista), [Camino Francés](https://santiago.es/en/camino-de-santiago/french-way) y [sus etapas desde Sarria](https://www.alberguescaminosantiago.com/camino-frances/guia-etapas/)
 - Chaleco lastrado: [caminar con el 10 % del peso, 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13451251/), leído completo
 - Minutos e intensidad: [Mattioni Maturana y otros, 2026](https://doi.org/10.1007/s40279-026-02528-y), leído completo
 - Cuánto a la semana: [OMS, 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/) y [Lee y otros, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9378548/)

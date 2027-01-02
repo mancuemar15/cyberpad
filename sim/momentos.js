@@ -26,6 +26,7 @@ export const WALKING = {
   'entreno-ajustar': [running(461), async p => { await connect(p, 4, 10); if (await p.evaluate(() => innerWidth < 900)) { await press(p, 'Ajustar'); await p.clock.runFor(200); } }],
   'entreno-nivel': [running(461), async p => { await connect(p, 4, 12); if (await p.evaluate(() => innerWidth < 900)) { await press(p, 'Ajustar'); await p.clock.runFor(200); if (!await p.$('[data-testid=nivel]')) { await press(p, 'Nivel'); await p.clock.runFor(200); } } await press(p, 'Subir nivel'); await p.clock.runFor(200); }],
   'entreno-viaje': [o => ({ ...running(461)(o), trip: 'mulhacen@2026-12-28' }), p => connect(p, 4, 10)],
+  'entreno-sorpresa': [running(820, { asked: true, offer: { kind: 'wall', at: 818, until: 836, leg: [2, 3.9, 14], ask: '¿Un muro?', text: '2 min al 14\u00a0%, a 3,9\u00a0km/h', said: '' } }), p => connect(p, 3.5, 2)],
   'entreno-pausa': [running(640, { paused: true }), async p => { await press(p, 'Seguir'); await p.clock.runFor(100); await connect(p, 0, 2); await press(p, 'Pausa'); await p.clock.runFor(300); }],
   'entreno-parada': [running(640), async p => { await connect(p, 0, 2); await p.clock.runFor(4000); }],
   'entreno-sin-conexion': [running(461), async p => { await connect(p, 4, 10); await cut(p); }],

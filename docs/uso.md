@@ -39,7 +39,13 @@ Si refrescas la página, sigues en la misma pestaña.
 
 Lo que la cinta no puede saber lo apuntas tú: la **fuerza en casa**, con los kilos del chaleco, y la **ruta larga hecha fuera**.
 
-**¿Más tiempo?** Debajo de Empezar puedes alargar la sesión 15, 30 o 45 minutos. Si esta semana no has entrenado, te lo propone.
+**Elige la forma de la sesión:** Bajando, Pirámide o Alterna. Cuestan lo mismo, duran lo mismo y todas acaban aflojando.
+
+**Tu viaje:** elige una meta y todo lo que camines te acerca, también trabajando. Lo que falta para la próxima parada sale arriba mientras caminas. Si vuelves tras cuatro días o más sin entrenar, ese día cuenta doble.
+
+**Sorpresas:** en los días duros y en las rutas puede salir un muro o un esprint. **Vamos** lo acepta; si no tocas nada, se va a los 20 segundos.
+
+**¿Más tiempo, o menos?** Debajo de Empezar puedes alargar la sesión 15, 30 o 45 minutos, o hacer la versión de 20. Si esta semana no has entrenado, te lo propone.
 
 **¿Varias etapas de una ruta?** Elige la primera y sube **Etapas seguidas** con el +. Se hacen con un solo calentamiento.
 

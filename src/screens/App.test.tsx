@@ -1,6 +1,8 @@
 // La app entera con los servicios de verdad, la cinta simulada y un reloj que mueve la prueba. Solo se sustituye la cinta.
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import type { Surprise } from '../domain/surprise.ts';
+import { surpriseOf } from '../domain/surprise.ts';
 import { world } from '../services/testing.ts';
 import type { World } from '../services/testing.ts';
 
@@ -155,6 +157,24 @@ describe('caminar con chaleco', () => {
   test('en la sesión guardada se lee', async () => { const w = await open({ log: [{ d: +new Date(2026, 5, 9), s: 1800, n: 'Base', r: 0, v: 7 }] }); await w.tap('Datos'); await w.tap(/^Base/); expect(text('sesion')).toMatch(/Con 7 kg de chaleco\./); });
 });
 
+describe('sorpresas a mitad de sesión', () => {
+  // Busca una hora de empezar en la que toque sorpresa, y lleva la sesión hasta justo antes.
+  const ready = async (kind: 'wall' | 'sprint', more: object = {}) => {
+    const w = await open({ i: 1, auto: true, log: [made(8, 'Base')], ...more }); await w.connect(3); await w.tap('Empezar'); const run = w.run()!, all = Array.from({ length: 200 }, (_, n) => run.start - n * 1000).map(start => ({ start, gift: surpriseOf({ ...run, start }) })), { start, gift: found } = all.find((x): x is { start: number; gift: Surprise } => x.gift?.kind === kind)!;
+    act(() => { w.runs.setState(s => ({ run: s.run && { ...s.run, start, el: found.at - 3, sec: 1000 } })); }); await w.pass(4500); return { w, found };
+  };
+  test('sale sola, se acepta con un toque y la cinta cambia al momento; después sigue lo que tocaba', async () => {
+    const { w, found } = await ready('wall'), before = w.run()!.work.t; expect(text('suelo')).toMatch(/^¿Un muro\?2 min al 14/); expect(button('Parar')).toBeTruthy(); const sent = w.orders().length; await w.pass(3000); expect(w.orders()).toHaveLength(sent);
+    await w.tap('Vamos'); await w.pass(1500); expect(w.orders().slice(sent)).toContain('03 8c 00'); expect(w.run()!.work.t).toHaveLength(before.length + 2); expect(w.run()!.work.t.some(x => x[0] === 2 && x[1] === found.leg[1] && x[2] === 14)).toBe(true); expect(button('Vamos')).toBeNull(); expect(button('Ajustar')).toBeTruthy();
+    act(() => { w.runs.setState(s => ({ run: s.run && { ...s.run, over: true } })); }); await w.pass(600); expect(document.body.textContent).toMatch(/con un muro de propina\./);
+  });
+  test('si dices que no, o no contestas, no pasa nada y no vuelve a salir', async () => {
+    const { w } = await ready('sprint'), t = w.run()!.work.t, sent = w.orders().length; expect(text('suelo')).toMatch(/^¿Un esprint\?/); await w.tap('Hoy no'); await w.pass(3000); expect(button('Vamos')).toBeNull(); expect(w.run()!.work.t).toEqual(t); expect(w.orders()).toHaveLength(sent);
+  });
+  test('un toque que iba para el botón de antes no la acepta', async () => { const { w } = await ready('wall'), t = w.run()!.work.t; act(() => { w.runs.setState(s => ({ run: s.run && { ...s.run, offer: { ...s.run.offer!, until: s.run.el + 19.5 } } })); }); await w.tap('Vamos'); expect(w.run()!.work.t).toEqual(t); expect(button('Vamos')).toBeTruthy(); await w.pass(1500); await w.tap('Vamos'); expect(w.run()!.taken).toBe('wall'); });
+  test('sin la cinta conectada no sale, y no tapa el botón de conectar', async () => { const w = await open({ i: 1, log: [made(8, 'Base')] }); await w.tap('Empezar'); act(() => { w.runs.setState(s => ({ run: s.run && { ...s.run, asked: true, offer: { kind: 'wall', at: 1, until: 900, leg: [2, 4, 14], ask: '¿Un muro?', text: 'x', said: '' } } })); }); await w.pass(600); expect(button('Vamos')).toBeNull(); expect(button('Ajustar')).toBeTruthy(); });
+  test('se va sola a los 20 segundos', async () => { const { w } = await ready('wall'), t = w.run()!.work.t; await w.pass(21000); expect(button('Vamos')).toBeNull(); expect(w.run()!.work.t).toEqual(t); });
+});
 describe('el viaje', () => {
   const days = (up: number) => ({ '2026-06-10': { s: 3600, km: 3, steps: 0, up, k: 0 } });
   test('se elige en Hoy, cuenta desde ese día y se puede cambiar', async () => {

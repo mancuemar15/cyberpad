@@ -12,9 +12,10 @@ import { Chart } from '../session/session.tsx';
 
 export function Finished({ run }: { run: Run }) {
   const moving = useBelt(s => s.linked && (s.live.kmh ?? 0) > 0), me = useCoached(), now = useNow(), kg = useMe(me => me.kg), trip = useTrip(run), away = comeback(me.log, me.marks, new Date(now)), walked = (trip?.trip.unit === 'm' ? run.up : run.km) * (away ? 2 : 1), passed = trip?.passed(trip.done - walked), legs = legsOf({ s: run.sec, p: run.p }), whole = run.sec >= total(run.work.t) * 54;
+  const extras = [run.vest && `${run.vest} kg de chaleco`, run.taken && (run.taken === 'wall' ? 'un muro de propina' : 'un esprint de propina')].filter(Boolean).join(' y ');
   const facts: [string, string][] = [['duración', clock(Math.round(run.sec))], ['km', dec(run.km, 2)], ['pasos', run.counts ? num(run.steps) : '–'], ['m de subida', num(run.up)]]; if (kg) facts.push(['kcal', num(run.kcal)]);
   return <Page title="Terminado"><Stack>
-    <Title hint={`${whole ? 'Sesión completa' : 'Sesión acortada'}${run.vest ? `, con ${run.vest} kg de chaleco` : ''}. ${sayResult(me, run, new Date(now))}`}>{run.work.n}</Title>
+    <Title hint={`${whole ? 'Sesión completa' : 'Sesión acortada'}${extras ? `, con ${extras}` : ''}. ${sayResult(me, run, new Date(now))}`}>{run.work.n}</Title>
     {legs.length > 0 && <Chart legs={legs} label="Ritmo real" vest={run.vest} />}
     <Facts wide id="resultado" items={facts} />
     {trip && <Section title="Tu viaje" hint={`${away ? 'Hoy cuenta doble. ' : ''}${passed ? `Has pasado ${passed}. ` : ''}${trip.text}`}><Meter id="viaje" label="Tu viaje" value={trip.done} max={trip.trip.total} figure={trip.figure} unit={trip.unit} /></Section>}

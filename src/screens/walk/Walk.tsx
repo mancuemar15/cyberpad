@@ -11,7 +11,7 @@ import { Announce, Button, Figure, Icon } from '../../ui/index.ts';
 import { useBelt, useLoad, useMe, useTrip, useWide } from '../hooks.ts';
 import type { Page } from './grounds.tsx';
 import { hasLevels } from './Level.tsx';
-import { CutGround, GoGround, HeldGround, SoonGround, TuneGround, WaitGround } from './grounds.tsx';
+import { CutGround, GoGround, HeldGround, OfferGround, SoonGround, TuneGround, WaitGround } from './grounds.tsx';
 import styles from './Walk.module.css';
 import { WalkDock } from './WalkDock.tsx';
 
@@ -38,7 +38,8 @@ export function Walk({ run }: { run: Run }) {
   const [tuning, tune] = useTuning(going && !wide, run.level), panel = tuning && phase === 'go', levels = hasLevels(run), [chosen, turn] = useState<Page>('level'), page = levels ? chosen : 'hand';
   // Ajustar abre por lo que hace falta: si la cinta no va a lo que toca, o no está conectada, los mandos.
   const open = (on: boolean) => { if (on) turn(moment.off || !control ? 'hand' : 'level'); tune(on); };
-  const ground = panel ? <TuneGround run={run} page={page} /> : phase === 'cut' ? <CutGround /> : phase === 'held' ? <HeldGround run={run} /> : phase === 'wait' ? <WaitGround moment={moment} /> : phase === 'soon' ? <SoonGround moment={moment} /> : <GoGround run={run} moment={moment} />;
+  const offer = phase === 'go' && !tuning && linked ? run.offer : undefined;
+  const ground = panel ? <TuneGround run={run} page={page} /> : phase === 'cut' ? <CutGround /> : phase === 'held' ? <HeldGround run={run} /> : phase === 'wait' ? <WaitGround moment={moment} /> : phase === 'soon' ? <SoonGround moment={moment} /> : offer ? <OfferGround run={run} offer={offer} /> : <GoGround run={run} moment={moment} />;
   return <main className={styles.walk} data-testid="caminando">
     <div className={styles.view}>
       <Top moment={moment} name={trip?.short || run.work.n} tuning={panel} desk={desk} onLevel={levels && page === 'hand' ? () => { turn('level'); } : null} />
@@ -48,7 +49,7 @@ export function Walk({ run }: { run: Run }) {
       </div></section>
       {ground}
     </div>
-    <WalkDock moment={moment} run={run} tuning={tuning} onTune={open} {...panel && page === 'level' && { onHand: () => { turn('hand'); } }} wide={wide} />
+    <WalkDock moment={moment} run={run} offered={!!offer} tuning={tuning} onTune={open} {...panel && page === 'level' && { onHand: () => { turn('hand'); } }} wide={wide} />
     <Announce>{said}</Announce>
   </main>;
 }

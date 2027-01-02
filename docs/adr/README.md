@@ -23,6 +23,7 @@ Por qué CyberPad es como es. Lee solo la que necesites: cada una cabe en una pa
 | [0017](0017-que-toca-hoy.md) | Qué toca hoy, con reglas fijas | Aceptada |
 | [0018](0018-entrar-con-clave-de-acceso.md) | Entrar sin contraseña, con clave de acceso | Aceptada |
 | [0019](0019-nivel-a-mitad-de-sesion.md) | Subir o bajar de nivel a mitad de sesión | Aceptada |
+| [0020](0020-que-apetezca-volver.md) | Que apetezca la sesión y sea fácil volver | Aceptada |
 
 ## Añadir una
 
