@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import type { MoreAdvice, Offer, VestAdvice } from '../../domain/coach.ts';
 import { sayFit, VEST } from '../../domain/coach.ts';
-import { MORE } from '../../domain/plan.ts';
+import { MORE, SHORT, SHORTEST } from '../../domain/plan.ts';
 import { easeSlope, lengthen, wear } from '../../services/workout/session.ts';
 import { Button, Fold, Segmented, Stack, Text } from '../../ui/index.ts';
 import { useMore, useVest } from '../hooks.ts';
@@ -17,9 +17,9 @@ const Ask = ({ title, children }: { title: string; children: ReactNode }) => <St
 // vest: si conviene el chaleco; offer, la pregunta de la cuesta; eased, lo que vale ahora; told, cuánto costará.
 export interface Fit { time: { tip: MoreAdvice; base: number; told: string }; vest: { tip: VestAdvice; offer: Offer | null; eased: boolean; told: string } }
 function Adjust({ time, vest }: Fit) {
-  const kg = useVest(), more = useMore(), { offer } = vest;
-  return <Fold title={sayFit(time.tip, vest.tip, time.base + more, more, kg)} id="ajustar-sesion">
-    <Ask title={more ? `Duración: ${time.base + more} min` : `¿Más tiempo? ${time.tip.min ? `Sí, ${time.tip.min} min` : 'No hace falta'}`}><Segmented label="Minutos" options={MORE.map(id => ({ id, label: String(time.base + id) }))} value={more} onChange={lengthen} /><Note id="mas-tiempo">{time.told}</Note></Ask>
+  const kg = useVest(), more = useMore(), { offer } = vest, long = more < 0 ? SHORTEST : time.base + more;
+  return <Fold title={sayFit(time.tip, vest.tip, long, more, kg)} id="ajustar-sesion">
+    <Ask title={more ? `Duración: ${long} min` : `¿Más tiempo? ${time.tip.min ? `Sí, ${time.tip.min} min` : 'No hace falta'}`}><Segmented label="Minutos" options={[{ id: SHORT, label: String(SHORTEST) }, ...MORE.map(id => ({ id, label: String(time.base + id) }))]} value={more} onChange={lengthen} /><Note id="mas-tiempo">{time.told}</Note></Ask>
     <Ask title={kg ? `Chaleco: ${kg} kg` : `¿Chaleco? ${vest.tip.kg ? `Sí, ${vest.tip.kg} kg` : 'No hace falta'}`}><VestPicker value={kg} onChange={wear} />{!offer && <Note>{vest.told}</Note>}</Ask>
     {offer && <Ask title={ASK}><Segmented label={ASK} options={[{ id: 'yes', label: `Sí, al ${offer.to}\u00a0%` }, { id: 'no', label: `No, al ${offer.from}\u00a0%` }]} value={vest.eased ? 'yes' : 'no'} onChange={x => { easeSlope(x === 'yes'); }} /><Note>{vest.told}</Note></Ask>}
   </Fold>;

@@ -12,5 +12,5 @@
 .trail i[data-done] { background: var(--zone); opacity: 1; }
 .trail .mark { background: currentcolor; }
 
-.legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); color: var(--soft); font: var(--t-small); }
-.legend span::before { content: ""; display: inline-block; width: var(--dot); height: var(--dot); margin-right: var(--s2); border-radius: var(--thick); background: var(--zone, var(--control)); }
+.legend { display: flex; flex-wrap: wrap; gap: 0 var(--s3); color: var(--soft); font: var(--t-small); }
+.legend span::before { content: ""; display: inline-block; width: var(--dot); height: var(--dot); margin-right: var(--s1); border-radius: var(--thick); background: var(--zone, var(--control)); }

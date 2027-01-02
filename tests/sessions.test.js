@@ -19,7 +19,7 @@ describe('sesiones guardadas', { concurrency: 3 }, () => {
   });
   test('sesión sin cinta: guarda lo previsto y lo dice', async () => {
     const p = await device(null, { clock: '2026-06-08T18:05:00' }); await step(p, 'empezar'); for (let i = 0; i < 240; i++) await p.clock.fastForward(2000); await finish(p, '0');
-    const x = (await saved(p)).log[0]; assert.equal(x.m, false); assert.deepEqual(x.p.map(q => q.slice(1)), [[3, 0], [4, 1], [4.8, 3]]); assert.ok(Math.abs(x.p[1][0] - 180) <= 3 && Math.abs(x.p[2][0] - 360) <= 3, JSON.stringify(x.p));
+    const x = (await saved(p)).log[0]; assert.equal(x.m, false); assert.deepEqual(x.p.map(q => q.slice(1)), [[3, 0], [4, 1], [4.8, 5]]); assert.ok(Math.abs(x.p[1][0] - 180) <= 3 && Math.abs(x.p[2][0] - 360) <= 3, JSON.stringify(x.p));
     await step(p, 'ir-data'); await openRow(p, 0); await p.clock.runFor(100); const s = await text(p, 'sesion'); assert.match(s, /Base.*duración8:\d\d/); assert.match(s, /previstos, sin cinta/); assert.match(s, /4,0 km\/h y 1 %Desde (2:5|3:0)\d/);
     await done(p);
   });

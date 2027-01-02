@@ -3,6 +3,7 @@ import { ZONES } from '../../domain/effort.ts';
 import { clock, dec, num } from '../../domain/format.ts';
 import type { Moment, Turn } from '../../domain/moment.ts';
 import { WARNING } from '../../domain/moment.ts';
+import { OPEN } from '../../domain/surprise.ts';
 import { goal } from '../../domain/workout.ts';
 import { connect } from '../../services/belt/connection.ts';
 import type { Run } from '../../services/workout/state.ts';
@@ -29,6 +30,17 @@ export function SoonGround({ moment: { left, next, itself, turn, inc } }: { mome
     <h2 className={styles.heading}>{itself ? `Cambia en ${when}` : `En ${when}, cambia a`}</h2>
     <p className={styles.to}><b><Arrow to={turn.kmh} />{dec(next[1], 1)} <small>km/h</small></b><b><Arrow to={turn.inc} />{next[2]} %</b></p>
     <Countdown left={left / WARNING} />
+  </Ground>;
+}
+
+// Una sorpresa: se acepta con un toque o se va sola.
+export function OfferGround({ run, offer }: { run: Run; offer: NonNullable<Run['offer']> }) {
+  const left = Math.max(0, offer.until - run.el);
+  return <Ground tone="raised">
+    <h2>{offer.ask}</h2>
+    <p className={styles.line}>{offer.text}</p>
+    <p className={styles.time}>Es opcional. Luego sigue lo que tocaba.</p>
+    <Countdown left={left / OPEN} />
   </Ground>;
 }
 

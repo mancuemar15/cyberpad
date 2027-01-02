@@ -5,10 +5,12 @@ import { kcalMin, load } from '../../domain/effort.ts';
 import { dayKey } from '../../domain/format.ts';
 import { LEVELS, shift } from '../../domain/level.ts';
 import { WARNING, where } from '../../domain/moment.ts';
+import { DEAF, insert, OPEN, surpriseOf } from '../../domain/surprise.ts';
 import type { Feel } from '../../domain/progress.ts';
 import { finish } from '../../domain/coach.ts';
 import { half } from '../../domain/progress.ts';
 import type { Session } from '../../domain/saved.ts';
+import type { Shape } from '../../domain/shape.ts';
 import type { Pace } from '../../domain/week.ts';
 import type { Leg, Workout } from '../../domain/workout.ts';
 import { goal, HARD, total, tough } from '../../domain/workout.ts';
@@ -35,13 +37,14 @@ function tell(run: Run, text: string) {
 
 // Kilos del chaleco para la próxima sesión, y si la cuesta se ajusta a él. Cada una empieza sin él y vuelve a preguntar.
 export const wear = (vest: number) => { runs.setState(vest ? { vest } : { vest, eased: null }); };
+export const pickShape = (shape: Shape) => { runs.setState({ shape }); };
 export const lengthen = (more: number) => { runs.setState({ more }); };
 export const easeSlope = (eased: boolean) => { runs.setState({ eased }); };
 
 // i: qué sesión del plan es. custom: un entreno pegado.
 export function begin(work: Workout, { i = me().i, custom = false }: { i?: number; custom?: boolean } = {}) {
   prepare(); void awake(); belt.setState({ pickAny: false }); const { vest } = runs.getState();
-  runs.setState({ said: '', vest: 0, eased: null, more: 0, run: { work, ...vest && { vest }, start: Date.now(), p: [], real: false, el: 0, sec: 0, km: 0, up: 0, kcal: 0, steps: 0, counts: false, loose: null, last: Date.now(), seg: -1, warned: -1, custom, i, paused: false } });
+  runs.setState({ said: '', vest: 0, eased: null, more: 0, shape: 'down', run: { work, ...vest && { vest }, start: Date.now(), p: [], real: false, el: 0, sec: 0, km: 0, up: 0, kcal: 0, steps: 0, counts: false, loose: null, last: Date.now(), seg: -1, warned: -1, custom, i, paused: false } });
   tick(); keep();
 }
 
@@ -70,12 +73,22 @@ export function tick() {
   const entered = index < t.length && index !== run.seg, warn = !!next && !run.paused && run.warned !== index && Math.ceil(start + leg[0] * 60 - run.el) <= WARNING;
   if (entered) run.seg = index;
   if (warn) run.warned = index;
+  const gift = run.asked || run.paused || run.idle || !real ? null : surpriseOf(run, load(me().kg, run.vest)), offered = !!gift && run.el >= gift.at;   // una por sesión, y solo con la cinta conectada y en marcha
+  if (offered) { run.asked = true; if (run.el < gift.at + OPEN) run.offer = { ...gift, until: run.el + OPEN }; }
+  if (run.offer && run.el >= run.offer.until) delete run.offer;
   runs.setState({ run });
   if (sinceSaved() > 4000) keep();
   if (index >= t.length) { end(); return; }
   if (send) want(leg[1], leg[2]);
   if (entered) tell(run, `Ahora, ${goal(leg)}`);
   if (warn) tell(run, `En diez segundos, ${goal(next)}`);
+  if (offered && run.offer) tell(run, run.offer.said);
+}
+// La respuesta a la sorpresa. Al aceptar se mete en la sesión y la cinta cambia ya; al acabar sigue lo que tocaba.
+export function answerOffer(yes: boolean) {
+  const run = current(); if (!run?.offer || yes && run.el < run.offer.until - OPEN + DEAF) return; const { offer, ...rest } = run, { leg, kind } = offer, put = (t: readonly Leg[]) => insert(t, run.el, leg);
+  if (!yes) { runs.setState({ run: rest }); keep(); return; }
+  runs.setState({ run: { ...rest, taken: kind, work: { ...run.work, t: put(run.work.t), more: (run.work.more ?? 0) + leg[0] }, ...run.plan && { plan: put(run.plan) }, at: Date.now() } }); keep(); want(leg[1], leg[2]); tick();
 }
 
 // Pausar detiene también la banda; para seguir hay que arrancarla.
