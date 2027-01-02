@@ -3,6 +3,7 @@ import type { Day } from '../../domain/days.ts';
 import { EMPTY, FIELDS } from '../../domain/days.ts';
 import { kcalMin, load } from '../../domain/effort.ts';
 import { dayKey } from '../../domain/format.ts';
+import { LEVELS, shift } from '../../domain/level.ts';
 import { WARNING, where } from '../../domain/moment.ts';
 import type { Feel } from '../../domain/progress.ts';
 import { finish } from '../../domain/coach.ts';
@@ -87,6 +88,14 @@ export function skip() {
   const run = current(); if (!run) return;
   let a = 0; for (const x of run.work.t) { a += x[0] * 60; if (a > run.el) break; }
   edit({ el: a }); tick();
+}
+// Sube o baja de nivel lo que queda de sesión, a partir del tramo de ahora. La cinta solo recibe la orden si este tramo cambia.
+export function setLevel(to: number) {
+  const run = current(); if (!run || run.over) return;
+  const plan = run.plan ?? run.work.t, { index } = where(plan, run.el), old = run.work.t[index], t = [...run.work.t.slice(0, index), ...shift(plan, to, load(me().kg, run.vest)).slice(index)], leg = t[index];
+  edit({ plan, level: to, work: { ...run.work, t }, at: Date.now() }); keep();
+  if (leg && old && (leg[1] !== old[1] || leg[2] !== old[2])) want(leg[1] === old[1] ? undefined : leg[1], leg[2]);
+  runs.setState({ said: `Nivel ${(LEVELS[to] ?? '').toLowerCase()}` }); tick();
 }
 export function end() {
   const run = current(); if (!run || run.over) return;

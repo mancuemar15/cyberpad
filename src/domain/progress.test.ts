@@ -11,3 +11,10 @@ describe('cada clase de sesión se ajusta aparte', () => {
   test('suben hasta el tope y no más', () => { expect(answer({ ...me, steep: 6 }, run, 1).steep).toBe(6); expect(answer({ ...me, steep: -3 }, run, -1).steep).toBe(-3); expect(answer({ ...me, off: 2 }, easy, 1).off).toBe(2); });
 });
 test('alargar la sesión no sube lo que hace falta para que cuente', () => { const long: Done = { work: { n: 'Base', why: '', t: [[75, 4, 2]], more: 45 }, sec: 1000, custom: false, i: 0 }; expect(half(long)).toBe(true); expect(half({ ...long, sec: 800 })).toBe(false); });
+describe('si se ha cambiado de nivel a mitad', () => {
+  const t = [[30, 4, 10]] as const, with_ = (inc: number): Done => ({ ...run, work: { ...run.work, t: [[30, 4, inc]] }, plan: t });
+  test('subido y bien: la próxima sale ya así, con un tope de dos puntos', () => { expect(answer(me, with_(12), 0).steep).toBe(2); expect(answer(me, with_(14), 0).steep).toBe(2); expect(answer(me, with_(12), 1).steep).toBe(3); });
+  test('subido y muy duro: se queda como estaba, porque lo previsto iba bien', () => { expect(answer(me, with_(12), -1).steep).toBe(0); });
+  test('bajado: la próxima baja un punto, no todo lo de un mal día', () => { expect(answer(me, with_(6), 0).steep).toBe(-1); expect(answer(me, with_(6), -1).steep).toBe(-2); expect(answer(me, with_(6), 1).steep).toBe(0); });
+  test('y lo dice', () => { expect(sayAnswer(with_(12))).toBe('Has subido de nivel. «En su punto» lo deja así para la próxima; «Muy duro» vuelve a lo de antes.'); expect(sayAnswer(with_(6))).toBe('Has bajado de nivel. «En su punto» baja un punto la próxima; «Fácil» la deja como estaba.'); });
+});

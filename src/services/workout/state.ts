@@ -1,7 +1,7 @@
 import { createStore } from 'zustand/vanilla';
 import type { Day } from '../../domain/days.ts';
 import type { Pace } from '../../domain/week.ts';
-import type { Workout } from '../../domain/workout.ts';
+import type { Leg, Workout } from '../../domain/workout.ts';
 
 // Sesión en marcha. Se guarda con los datos para recuperarla al recargar, así que su forma también es un contrato.
 export interface Run {
@@ -11,6 +11,7 @@ export interface Run {
   counts: boolean; real: boolean; loose: Day | null;        // si la cinta da pasos, si hay datos medidos y lo apuntado al día sin cinta
   p: readonly Pace[];                                      // cambios de ritmo
   vest?: number;                                           // kilos del chaleco, si se lleva
+  plan?: readonly Leg[]; level?: number;                   // si se ha cambiado de nivel: los tramos previstos y el nivel de ahora
   paused: boolean; over?: boolean; idle?: boolean;          // en pausa, terminada sin valorar y esperando a que arranque la banda
   seg: number; warned: number;                             // último tramo anunciado y avisado
   still?: number; since?: number; done?: number; at?: number;   // desde cuándo está quieta o en marcha, último tramo mandado a la cinta y cuándo

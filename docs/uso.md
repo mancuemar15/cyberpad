@@ -12,8 +12,10 @@ Con **Cambios automáticos**, la cinta ajusta sola cada tramo. Sin ellos, la pan
 | Botón | Qué hace |
 |---|---|
 | **Parar** | Detiene la banda. Si no hay conexión, lo dice: usa el mando |
-| **Ajustar** | En el móvil, saca los mandos de velocidad y cuesta, **Siguiente** y los cambios automáticos. Se cierra solo a los 20 segundos |
+| **Ajustar** | Sube o baja de **nivel** lo que queda de sesión. Con **A mano** salen la velocidad y la cuesta de este tramo, y **Siguiente**. En el móvil se cierra solo a los 20 segundos |
 | **Pausa** | Detiene la banda y el cronómetro. Dentro está **Terminar** |
+
+**¿Vas sobrado, o no puedes?** En **Ajustar**, cambia de nivel con **+** y **−**: Suave, Medio, Fuerte, Muy fuerte o A tope. La app calcula la cuesta de lo que queda y deja igual los tramos suaves. Si subes y al acabar respondes «En su punto», la próxima sesión del plan ya sale así.
 
 Si se pierde la conexión, el suelo se pone rojo y las cifras, grises: son el último dato. La web reintenta sola. Con **Usar el mando** la sesión sigue sin ella.
 
