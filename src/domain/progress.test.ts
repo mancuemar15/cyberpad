@@ -10,3 +10,4 @@ describe('cada clase de sesión se ajusta aparte', () => {
   test('un reto es un día duro; una ruta real no ajusta; un entreno pegado, como los suaves', () => { expect(answer(me, dare, 1)).toMatchObject({ off: 0, steep: 1 }); expect(answer(me, { ...dare, work: { ...dare.work, real: true } }, 1)).toEqual(me); expect(answer(me, { ...run, custom: true }, 1)).toMatchObject({ off: 1, steep: null }); });
   test('suben hasta el tope y no más', () => { expect(answer({ ...me, steep: 6 }, run, 1).steep).toBe(6); expect(answer({ ...me, steep: -3 }, run, -1).steep).toBe(-3); expect(answer({ ...me, off: 2 }, easy, 1).off).toBe(2); });
 });
+test('alargar la sesión no sube lo que hace falta para que cuente', () => { const long: Done = { work: { n: 'Base', why: '', t: [[75, 4, 2]], more: 45 }, sec: 1000, custom: false, i: 0 }; expect(half(long)).toBe(true); expect(half({ ...long, sec: 800 })).toBe(false); });

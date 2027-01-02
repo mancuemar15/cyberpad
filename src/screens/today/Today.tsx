@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useStore } from 'zustand';
-import { addMark, adviseLoad, adviseVest, hasMark, offerEase, outdoors, removeMark, sayVest, tooSoon, vestOn, weekday, weekState } from '../../domain/coach.ts';
+import { addMark, adviseLoad, adviseMore, adviseVest, hasMark, offerEase, outdoors, removeMark, sayMore, sayVest, tooSoon, vestOn, weekday, weekState } from '../../domain/coach.ts';
 import { dayOf } from '../../domain/days.ts';
 import { dayKey, dec, hours, num } from '../../domain/format.ts';
 import { GOAL } from '../../domain/goal.ts';
@@ -15,10 +15,10 @@ import { begin } from '../../services/workout/session.ts';
 import { runs } from '../../services/workout/state.ts';
 import { Button, Facts, Fold, Inline, Meter, Page, Profile, Row, Rows, Section, Sides, Stack, Text, Title } from '../../ui/index.ts';
 import { ConnectButton, useStatus } from '../belt/belt.tsx';
-import { useAdvice, useCoached, useDays, useFlash, useGoal, useLoad, useMe, useNow, useVest, useWorkAdvice } from '../hooks.ts';
+import { useAdvice, useCoached, useDays, useFlash, useGoal, useLoad, useMe, useMore, useNow, useVest, useWorkAdvice } from '../hooks.ts';
 import { AutoSwitch, Chart, Forecast, Inside } from '../session/session.tsx';
-import type { VestPlan } from '../session/Start.tsx';
-import { Start, VestNote, VestPicker } from '../session/Start.tsx';
+import type { Fit } from '../session/Start.tsx';
+import { Note, Start, VestPicker } from '../session/Start.tsx';
 import { WeekChart } from '../session/Week.tsx';
 
 const dayAt = (ms: number) => dayKey(new Date(ms)), block = (i: number) => Math.floor(i / 5) % WEEKS.length;
@@ -73,20 +73,20 @@ function Strength({ marks, now }: { marks: string; now: Date }) {
   const tip = adviseVest(marks), [chosen, choose] = useState<number | null>(null), kg = chosen ?? tip.kg;
   return <>
     <Text>Piernas, empuje, tirón y abdomen. De 20 a 30 minutos.</Text>
-    <Section title="Chaleco, en kg"><Stack gap="s"><VestPicker value={kg} onChange={choose} /><VestNote>{tip.why}</VestNote></Stack></Section>
+    <Section title="Chaleco, en kg"><Stack gap="s"><VestPicker value={kg} onChange={choose} /><Note>{tip.why}</Note></Stack></Section>
     <Button kind="main" id="fuerza-hecha" onPress={() => { change({ marks: addMark(marks, 'F', now, kg) }); }}>Ya la he hecho</Button>
   </>;
 }
-// La sesión con el chaleco elegido y, si se ha dicho que sí, la cuesta ajustada a él. Una pegada se queda como está.
-function useFitted(work: Workout, i: number | null): { work: Workout; vest: VestPlan | null } {
+// La sesión con lo que se haya ajustado: el tiempo ya viene en work; aquí, el chaleco y la cuesta. Una pegada se queda como está.
+function useFitted(work: Workout, i: number | null): { work: Workout; fit: Fit | null } {
   const me = useCoached(), kg = useMe(x => x.kg), vest = useVest(), answer = useStore(runs, s => s.eased), now = useNow(), { plan } = useAdvice();
   return useMemo(() => {
-    if (i === null) return { work, vest: null };
-    const tip = adviseLoad(me, plan, i, new Date(now)), offer = offerEase(work.t, kg, vest, tip.kg), eased = !!offer && (answer ?? offer.advised);
-    return { work: eased ? { ...work, t: offer.t } : work, vest: { tip, offer, eased, told: sayVest(tip, kg, vest, offer, eased) } };
+    if (i === null) return { work, fit: null };
+    const date = new Date(now), more = work.more ?? 0, tip = adviseLoad(me, plan, i, date), offer = offerEase(work.t, kg, vest, tip.kg), eased = !!offer && (answer ?? offer.advised), time = adviseMore(me, date);
+    return { work: eased ? { ...work, t: offer.t } : work, fit: { time: { tip: time, base: Math.round(total(work.t)) - more, told: sayMore(time, more, i) }, vest: { tip, offer, eased, told: sayVest(tip, kg, vest, offer, eased) } } };
   }, [work, i, me, plan, kg, vest, answer, now]);
 }
-function Session({ fitted: { work, vest: dressed }, i, hint }: { fitted: ReturnType<typeof useFitted>; i: number | null; hint: string }) {   // i vacío: entreno a medida
+function Session({ fitted: { work, fit }, i, hint }: { fitted: ReturnType<typeof useFitted>; i: number | null; hint: string }) {   // i vacío: entreno a medida
   const me = useCoached(), now = new Date(useNow()), vest = useVest(), load = useLoad(vest), { again, plan } = useAdvice(), soon = tough(work.t, load) >= HARD && tooSoon(me, now);
   const note = soon ? 'Tu último día duro fue hace menos de dos días. Hoy te conviene más algo suave.' : again && hint ? `Repites la semana ${block(plan.i) + 1}: la última fue corta.` : '';
   return <>
@@ -94,13 +94,13 @@ function Session({ fitted: { work, vest: dressed }, i, hint }: { fitted: ReturnT
     <Chart legs={work.t} label="Perfil de la sesión" vest={vest} />
     <Forecast legs={work.t} vest={vest} />
     {note && <Text id="consejo"><b>{note}</b></Text>}
-    <Start plan={dressed} onPress={() => { begin(work, { ...i !== null && { i }, custom: i === null }); }} />
+    <Start fit={fit} onPress={() => { begin(work, { ...i !== null && { i }, custom: i === null }); }} />
   </>;
 }
 
 export function Today() {
   const { view, custom } = useStore(nav), guest = useStore(accounts, s => !s.account), status = useStatus(), me = useCoached(), now = new Date(useNow()), { kind, d, why, plan } = useAdvice();
-  const own = view === null && !custom, off = own && kind !== 'go', i = view ?? block(plan.i) * 5 + d, work = useMemo(() => custom ?? build(i, plan.off, plan.seed, plan.steep), [custom, i, plan.off, plan.seed, plan.steep]);
+  const own = view === null && !custom, off = own && kind !== 'go', i = view ?? block(plan.i) * 5 + d, more = useMore(), work = useMemo(() => custom ?? build(i, plan.off, plan.seed, plan.steep, more), [custom, i, plan.off, plan.seed, plan.steep, more]);
   const fitted = useFitted(work, custom ? null : i), vest = useVest(), longLeft = own && !weekState(me, now).done.has(LONG) && (kind === 'go' ? d === LONG : kind === 'rest' && weekday(now) >= 4);
   return <Page title="Hoy" status={status} action={<ConnectButton />} {...!own && { back: { label: 'Lo de hoy', onPress: () => { go('train'); } } }}>
     <Sides main={<Stack>

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { build } from './plan.ts';
+import { byZone, tough } from './workout.ts';
+import { build, COOL, WARM } from './plan.ts';
 import { buildDesk, DESK, GRADES, MINUTES, SHAPES } from './desk.ts';
 import { LIMIT } from './limits.ts';
 import { buildRoute, EFFORT, PACES, paceAt, ROUTES } from './routes.ts';
@@ -47,4 +48,16 @@ describe('los días duros llegan al 14 %', () => {
 test('lo que dura cada sesión: se alargan la base y la ruta larga, no los días duros', () => {
   const week = (w: number) => [0, 1, 2, 3, 4].map(d => total(build(w * 5 + d, 0, 7).t));
   expect([0, 1, 2, 3].map(week)).toEqual([[50, 38, 40, 40, 62], [55, 45, 40, 40, 66], [60, 45, 40, 46, 70], [50, 38, 40, 40, 54]]);
+});
+describe('más tiempo', () => {
+  const of = (i: number, more: number) => build(i, 0, 7, null, more), plain = (i: number) => build(i, 0, 7);
+  test('suma justo esos minutos, sin salirse de la cinta', () => { for (let i = 0; i < 20; i++) for (const more of [15, 30, 45]) { const x = of(i, more); expect(total(x.t) - total(plain(i).t), `${i}`).toBe(more); expect(x.more).toBe(more); inside(x.t, `${i}+${more}`); } expect(of(0, 0)).toEqual(plain(0)); });
+  test('los días duros se alargan en suave y al final: ni más dureza ni más minutos fuertes', () => { for (const i of [1, 3, 11, 13]) { const x = of(i, 30), y = plain(i); expect(tough(x.t)).toBe(tough(y.t)); expect(byZone(x.t)).toEqual({ ...byZone(y.t), easy: byZone(y.t).easy + 30 }); expect(x.t.slice(0, y.t.length - 2)).toEqual(y.t.slice(0, -2)); } });
+  test('la base y la ruta larga siguen al mismo ritmo', () => { expect(byZone(of(0, 30).t).mid).toBe(byZone(plain(0).t).mid + 30); expect(byZone(of(4, 30).t).mid).toBe(byZone(plain(4).t).mid + 30); });
+});
+describe('varias etapas seguidas', () => {
+  const go = (id: string, n: number) => buildRoute(id, 1, 0, [], 0, n), body = (w: { t: readonly Leg[] }) => w.t.slice(WARM.length, -COOL.length);
+  test('un solo calentamiento y las mismas cuestas que por separado', () => { const all = go('c1', 3); expect(body(all)).toEqual(['c1', 'c2', 'c3'].flatMap(id => [...body(go(id, 1))])); expect(all.t.slice(0, WARM.length)).toEqual(WARM); expect(all).toMatchObject({ n: 'O Cebreiro: etapas 1 a 3', id: 'c1', real: true, route: true }); });
+  test('dos se dicen con «y», y no pasa de la última', () => { expect(go('a4', 2).n).toBe('Alpe d’Huez: etapas 4 y 5'); expect(go('a4', 9)).toEqual(go('a4', 2)); expect(go('c1', 1).n).toBe('O Cebreiro 1: Las Herrerías a La Faba'); });
+  test('los retos van de uno en uno', () => { expect(go('r1', 3)).toEqual(go('r1', 1)); });
 });

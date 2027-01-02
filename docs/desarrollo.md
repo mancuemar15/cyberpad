@@ -62,6 +62,18 @@ Cada capa solo conoce a las de abajo, y ESLint lo vigila. Por qué: [ADR-0007](a
 
 `public/sw.js` no debe guardar nada de la base de datos ni borrar almacenes que no empiecen por `cyberpad-`: el dominio se comparte con otras webs. Si cambias la lista de archivos, sube el número de `CACHE`.
 
+### Claves de acceso
+
+Para entrar sin contraseña hay que activarlas una vez en el panel de Supabase, en **Authentication, Passkeys**:
+
+| Campo | Valor |
+|---|---|
+| Nombre (Relying Party Display Name) | `CyberPad` |
+| Dominio (Relying Party ID) | `mancuemar15.github.io` |
+| Orígenes (Relying Party Origins) | `https://mancuemar15.github.io` |
+
+No cambies el dominio después: las claves ya creadas dejarían de valer. Por qué así: [ADR-0018](adr/0018-entrar-con-clave-de-acceso.md).
+
 ### Publicar
 
 GitHub pasa todas las comprobaciones en cada PR. Al fusionar en `main` las repite y, solo si pasan, publica. Lo hace `.github/workflows/publicar.yml`, y necesita que en **Settings, Pages**, **Source** sea **GitHub Actions**. Supabase aplica las migraciones nuevas al fusionar.

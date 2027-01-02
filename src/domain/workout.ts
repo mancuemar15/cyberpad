@@ -9,6 +9,7 @@ export interface Workout {
   n: string; why: string; t: readonly Leg[];
   desk?: boolean; grade?: number; about?: string;            // trabajando
   route?: boolean; real?: boolean; id?: string;              // ruta o reto; real: con pendientes medidas
+  more?: number;                                           // minutos añadidos a lo previsto
 }
 
 const sum = (t: readonly Leg[], f: (x: Leg) => number) => t.reduce((a, x) => a + f(x), 0);

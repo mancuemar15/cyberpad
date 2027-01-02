@@ -110,11 +110,37 @@ export async function as(id, sql, args = []) {             // ejecuta como ese u
     return (await tx.query(sql, args)).rows;
   });
 }
+// Claves de acceso: lo justo del protocolo para comprobar de verdad lo que manda la web. La clave pública sale de lo que firma el autenticador.
+const raw = x => Buffer.from(x, 'base64url'), sha = x => crypto.createHash('sha256').update(x).digest(), ORIGIN = () => new URL(URL0).origin;
+const challenged = (c, type, challenge) => { const o = JSON.parse(raw(c.response.clientDataJSON)); return o.type === type && o.challenge === challenge && o.origin === ORIGIN(); };
+const publicKey = attestation => { const b = raw(attestation), x = b.indexOf(Buffer.from([0x21, 0x58, 0x20])), y = b.indexOf(Buffer.from([0x22, 0x58, 0x20]), x + 35); return crypto.createPublicKey({ format: 'jwk', key: { kty: 'EC', crv: 'P-256', x: b.subarray(x + 3, x + 35).toString('base64url'), y: b.subarray(y + 3, y + 35).toString('base64url') } }); };
+function passkeys(s, { method, path: where, body, inside, answer, pass }) {
+  if (!s.passkeys) return answer(404, { code: 404, error_code: 'passkey_disabled', msg: 'Passkeys are disabled' });
+  const ask = () => { const id = crypto.randomUUID(), challenge = crypto.randomBytes(32).toString('base64url'); s.challenges.set(id, challenge); return { challenge_id: id, expires_at: Math.floor(Date.now() / 1000) + 300, options: { challenge, timeout: 2000 } }; }, open = () => { const x = s.challenges.get(body.challenge_id); s.challenges.delete(body.challenge_id); return x; };
+  if (where === '/authentication/options') { const o = ask(); Object.assign(o.options, { rpId: 'localhost', userVerification: 'preferred' }); return answer(200, o); }
+  if (where === '/authentication/verify') {
+    const challenge = open(), c = body.credential, key = s.keys.get(c.id); if (!challenge) return answer(400, { error_code: 'webauthn_challenge_expired' }); if (!key) return answer(400, { error_code: 'webauthn_credential_not_found' });
+    const data = raw(c.response.authenticatorData), good = challenged(c, 'webauthn.get', challenge) && data.subarray(0, 32).equals(sha('localhost')) && crypto.verify('sha256', Buffer.concat([data, sha(raw(c.response.clientDataJSON))]), key.key, raw(c.response.signature)) && raw(c.response.userHandle).toString() === s.id;
+    return good ? pass() : answer(400, { error_code: 'webauthn_verification_failed' });
+  }
+  if (!inside) return answer(401, { message: 'JWT expired' });
+  if (where === '/registration/options') { const o = ask(); Object.assign(o.options, { rp: { id: 'localhost', name: 'CyberPad' }, user: { id: Buffer.from(s.id).toString('base64url'), name: s.email, displayName: s.email }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }], authenticatorSelection: { residentKey: 'required', userVerification: 'preferred' }, excludeCredentials: [...s.keys.keys()].map(id => ({ type: 'public-key', id })) }); return answer(200, o); }
+  const show = (id, { id: uuid, at }) => ({ id: uuid, friendly_name: 'Contraseñas de iCloud', created_at: at });
+  if (where === '/registration/verify') { const challenge = open(), c = body.credential; if (!challenge || !challenged(c, 'webauthn.create', challenge)) return answer(400, { error_code: 'webauthn_verification_failed' }); const x = { id: crypto.randomUUID(), at: new Date().toISOString(), key: publicKey(c.response.attestationObject) }; s.keys.set(c.id, x); return answer(200, show(c.id, x)); }
+  if (method === 'GET') return answer(200, [...s.keys].map(x => show(...x)));
+  for (const [id, x] of s.keys) if (method === 'DELETE' && where === `/${x.id}`) s.keys.delete(id);
+  return answer(200, {});
+}
+// Un teléfono o un ordenador que sabe usar claves de acceso. from: trae las de otro, como al leer el QR con el teléfono. yes: si la persona acepta.
+export async function authenticator(p, { from, yes = true } = {}) {
+  const c = await p.context().newCDPSession(p); await c.send('WebAuthn.enable'); const { authenticatorId } = await c.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: yes, automaticPresenceSimulation: yes } });
+  const list = async () => (await c.send('WebAuthn.getCredentials', { authenticatorId })).credentials; for (const credential of await from?.list() ?? []) await c.send('WebAuthn.addCredential', { authenticatorId, credential }); return { list };
+}
 // mode: '' normal, 'off' sin internet, 'perdida' guarda pero la respuesta no llega, '540' en pausa, '404' sin preparar.
 export async function supabase() {
   const db = await database(), email = `u${crypto.randomBytes(6).toString('hex')}@ejemplo.es`;
   const { rows: [{ id }] } = await db.query('insert into auth.users (email) values ($1) returning id', [email]);
-  const s = { email, id, mode: '', life: 3600, access: new Set(), refresh: new Set(), passes: 0, calls: 0, before: null, last: null, closed: false };
+  const s = { email, id, mode: '', life: 3600, access: new Set(), refresh: new Set(), passes: 0, calls: 0, before: null, last: null, closed: false, passkeys: true, keys: new Map(), challenges: new Map() };
   s.rows = async sql => (await db.query(sql, [id])).rows;
   // inside: ya había entrado en la cuenta antes de abrir.
   s.device = (state, { inside, ...opt } = {}) => { const n = ++s.passes; if (inside) { s.access.add(`A${n}`); s.refresh.add(`R${n}`); } return device(state, { ...opt, cloud: s, ...inside && { account: { email, access: `A${n}`, refresh: `R${n}`, until: Date.now() + 36e5 } } }); };
@@ -125,11 +151,12 @@ export async function supabase() {
     if (s.mode === '540') return answer(540, { message: 'paused' });
     if (!r.headers().apikey?.startsWith('sb_publishable_')) return answer(401, { message: 'Invalid API key' });
     const body = JSON.parse(r.postData() || '{}'), token = r.headers().authorization?.replace('Bearer ', '');
-    const pass = () => { const n = ++s.passes; s.access.add(`A${n}`); s.refresh.add(`R${n}`); return answer(200, { access_token: `A${n}`, refresh_token: `R${n}`, expires_in: s.life }); };
+    const pass = () => { const n = ++s.passes; s.access.add(`A${n}`); s.refresh.add(`R${n}`); return answer(200, { access_token: `A${n}`, refresh_token: `R${n}`, expires_in: s.life, user: { id, email } }); };
     if (u.pathname === '/auth/v1/token') {
       if (u.searchParams.get('grant_type') === 'password') return body.email === email && body.password === PASSWORD ? pass() : answer(400, { error_code: 'invalid_credentials' });
       return s.refresh.delete(body.refresh_token) ? pass() : answer(400, { error_code: 'refresh_token_not_found' });
     }
+    if (u.pathname.startsWith('/auth/v1/passkeys')) return passkeys(s, { method: r.method(), path: u.pathname.slice(17), body, inside: s.access.has(token), answer, pass });
     if (u.pathname === '/auth/v1/logout') { s.closed = true; return route.fulfill({ status: 204, headers: cors }); }
     if (u.pathname !== '/rest/v1/rpc/cyberpad_sincronizar' || s.mode === '404') return answer(404, { code: 'PGRST202' });
     if (!s.access.has(token)) return answer(401, { message: 'JWT expired' });

@@ -10,7 +10,7 @@ export interface Plan { i: number; off: number; seed: number; steep: Steep }   /
 export interface Done { work: Workout; sec: number; custom: boolean; i: number }
 export const HARDNESS = [-3, 2] as const, STEEPNESS = [-3, 6] as const;   // con 6, los intervalos llegan al 14 %
 
-export const half = (run: Done) => run.sec >= total(run.work.t) * 30;   // con menos de la mitad, no cuenta
+export const half = ({ work, sec }: Done) => sec >= (total(work.t) - (work.more ?? 0)) * 30;   // con menos de la mitad de lo previsto, no cuenta
 const isHard = ({ work, custom, i }: Done) => !!work.route || !custom && !work.desk && HARD_DAYS.includes(i % 5);
 
 // La respuesta ajusta solo las sesiones de su clase: que la base sea fácil no endurece los intervalos, ni al revés.

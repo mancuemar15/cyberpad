@@ -37,7 +37,11 @@ Si refrescas la página, sigues en la misma pestaña.
 
 Lo que la cinta no puede saber lo apuntas tú: la **fuerza en casa**, con los kilos del chaleco, y la **ruta larga hecha fuera**.
 
-**¿Caminas con chaleco lastrado?** Debajo de Empezar, Hoy te dice si conviene y por qué. Al elegir los kilos te pregunta si quieres **ajustar la cuesta** para que cueste lo mismo, con lo recomendado ya marcado. También puedes llevarlo en **Trabajar** y en las rutas; ahí la cuesta no cambia. Cuenta en el esfuerzo y las calorías, y queda en la sesión. Cada una empieza sin él. Antes, mira en la etiqueta de la cinta el peso máximo: cuenta el tuyo más el chaleco.
+**¿Más tiempo?** Debajo de Empezar puedes alargar la sesión 15, 30 o 45 minutos. Si esta semana no has entrenado, te lo propone.
+
+**¿Varias etapas de una ruta?** Elige la primera y sube **Etapas seguidas** con el +. Se hacen con un solo calentamiento.
+
+**¿Caminas con chaleco lastrado?** En el mismo sitio, Hoy te dice si conviene y por qué. Al elegir los kilos te pregunta si quieres **ajustar la cuesta** para que cueste lo mismo, con lo recomendado ya marcado. También puedes llevarlo en **Trabajar** y en las rutas; ahí la cuesta no cambia. Cuenta en el esfuerzo y las calorías, y queda en la sesión. Cada una empieza sin él. Antes, mira en la etiqueta de la cinta el peso máximo: cuenta el tuyo más el chaleco.
 
 ## Con más detalle
 
@@ -61,6 +65,14 @@ En el móvil, no bloquees la pantalla ni cambies de app mientras caminas. En el 
 ### Tu cuenta
 
 En **Ajustes, Tu cuenta**, con correo y contraseña. Desde ese momento todo se guarda en la base de datos y aparece en cualquier aparato donde entres. Sin internet se puede seguir caminando: se sube después.
+
+**Entrar sin contraseña, con Face ID o un QR:**
+
+1. En el iPhone, abre la web **con Safari** y entra con tu contraseña.
+2. En **Ajustes, Entrar sin contraseña**, pulsa **Crear clave de acceso**. Se guarda en Contraseñas.
+3. En el ordenador, pulsa **Entrar sin contraseña** y lee el QR con la cámara del iPhone. Los dos necesitan el Bluetooth encendido.
+
+Si pierdes el iPhone, quítala desde otro aparato en el mismo sitio. La contraseña sigue valiendo. En Bluefy puede que no funcionen; ahí, entra con la contraseña.
 
 - **La sesión en marcha** no pasa a otro aparato hasta que se valora.
 - **Salir** borra la copia del aparato, pero solo si ya está todo subido.

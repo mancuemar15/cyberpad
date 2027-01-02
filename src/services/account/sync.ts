@@ -13,6 +13,7 @@ import { me, storage } from '../storage/state.ts';
 import { runs } from '../workout/state.ts';
 import type { Answer } from './api.ts';
 import { ask, Failure, refused } from './api.ts';
+import { dropKey, listKeys, makeKey, readKey } from './passkey.ts';
 import type { Account } from './state.ts';
 import { accounts } from './state.ts';
 
@@ -29,7 +30,7 @@ function admit(o: Record<string, unknown>, email: string) {
   accounts.setState({ account }); try { localStorage.setItem(ACCOUNT, JSON.stringify(account)); } catch { /* habrá que entrar otra vez */ }
   return account.access;
 }
-function expel() { accounts.setState({ account: null }); try { localStorage.removeItem(ACCOUNT); } catch { /* ya no estaba */ } }
+function expel() { accounts.setState({ account: null, keys: null }); try { localStorage.removeItem(ACCOUNT); } catch { /* ya no estaba */ } }
 
 // El pase dura una hora; con el de renovación se pide otro.
 async function ticket(renew = false) {
@@ -102,17 +103,24 @@ export function sync(): Promise<string> {
 }
 export function soon(ms: number) { dirty = true; clearTimeout(later); later = window.setTimeout(() => void sync(), ms); }
 
-export async function enter(email: string, password: string) {
-  accounts.setState({ doing: 'entering', message: 'Entrando…' });
-  try {
-    const r = await ask('/auth/v1/token?grant_type=password', { email, password });
-    if (r.status === 200 && r.o?.refresh_token) { admit(r.o, email); await sync(); }
-    else if (r.o?.error_code === 'email_not_confirmed') tell('Falta confirmar ese correo. Puedes hacerlo en Authentication, en el panel de Supabase.');
-    else if (r.status === 400 || r.status === 422) tell('El correo o la contraseña no son correctos.');
-    else throw r.status === 429 ? new Failure('Demasiados intentos. Espera un poco y prueba otra vez.') : refused(r);
-  } catch (e) { tell(e instanceof Error ? e.message : String(e)); }
+async function entering(text: string, f: () => Promise<void>) {
+  accounts.setState({ doing: 'entering', message: text });
+  try { await f(); } catch (e) { tell(e instanceof Error ? e.message : String(e)); }
   accounts.setState({ doing: null });
 }
+export const enter = (email: string, password: string) => entering('Entrando…', async () => {
+  const r = await ask('/auth/v1/token?grant_type=password', { email, password });
+  if (r.status === 200 && r.o?.refresh_token) { admit(r.o, email); await sync(); }
+  else if (r.o?.error_code === 'email_not_confirmed') tell('Falta confirmar ese correo. Puedes hacerlo en Authentication, en el panel de Supabase.');
+  else if (r.status === 400 || r.status === 422) tell('El correo o la contraseña no son correctos.');
+  else throw r.status === 429 ? new Failure('Demasiados intentos. Espera un poco y prueba otra vez.') : refused(r);
+});
+
+// Claves de acceso: entrar con una, y crearlas, verlas y quitarlas ya dentro.
+export const enterWithKey = () => entering('Esperando tu clave de acceso…', async () => { const r = await readKey(), user = r.o?.user; if (!r.o?.refresh_token) throw refused(r); admit(r.o, isObj(user) && isText(user.email) ? user.email : ''); await sync(); });
+export async function loadKeys() { if (!who()) return; try { const keys = await listKeys(await ticket()); accounts.setState({ keys }); } catch { accounts.setState({ keys: [] }); } }   // sin conexión o sin activar: se ofrece crearla y, si falla, lo dice
+export const createKey = () => entering('Esperando a tu aparato…', async () => { await makeKey(await ticket()); await loadKeys(); tell('Clave de acceso creada. Ya puedes entrar sin contraseña.'); });
+export const removeKey = (id: string) => entering('Quitando…', async () => { await dropKey(id, await ticket()); await loadKeys(); tell('Clave de acceso quitada. Bórrala también en Contraseñas.'); });
 
 // Al salir no queda nada aquí, así que antes tiene que estar todo arriba.
 export async function leave() {

@@ -34,7 +34,11 @@ const REST = 11;                                           // cuesta máxima de 
 export const WEEKS = ['Semana 1: coger ritmo', 'Semana 2: subir un poco', 'Semana 3: la más dura', 'Semana 4: descarga'] as const;
 export const SIZE = WEEKS.length * SESSIONS.length;
 
-export function build(i: number, off: number, seed: number, steep: Steep = null): Workout {
+// Minutos de más, en bloques de 5. La base y la ruta larga siguen igual. Lo demás se alarga en suave, al final: más rato, no más dureza.
+export const MORE = [0, 15, 30, 45] as const, sameAsBefore = (i: number) => i % 5 === 0 || i % 5 === LONG;
+const longer = (i: number, more: number, up: Up) => times<Leg>(more / 5, j => [!sameAsBefore(i) ? [5, 4, 1] : [5, i % 5 === LONG ? 4.5 : 4.8, up(j % 2 ? 3 : 5)]]);
+
+export function build(i: number, off: number, seed: number, steep: Steep = null, more = 0): Workout {
   const w = Math.floor(i / 5) % 4 as Week, s = SESSIONS[i % 5 as 0 | 1 | 2 | 3 | 4], hard = HARD_DAYS.includes(i % 5), up: Up = x => clamp(x + (hard ? steep ?? off : off), hard && w === 3 ? [LIMIT.inc[0], REST] : LIMIT.inc);
-  return { n: s.n, why: s.why, t: [...WARM, ...s.t(w, up, seed + i), ...COOL] };
+  return { n: s.n, why: s.why, t: [...WARM, ...s.t(w, up, seed + i), ...longer(i, more, up), ...COOL], ...more > 0 && { more } };
 }
