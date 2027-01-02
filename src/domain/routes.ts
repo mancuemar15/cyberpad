@@ -64,12 +64,18 @@ export function findStage(id: string, mine: readonly Group[] = []): { group: Gro
   return { group: FIRST, stage: FIRST.stages[0] as Stage, index: 0 };
 }
 
-export function buildRoute(id: string, pace: number, off: number, mine: readonly Group[] = [], extra = 0): Workout {
-  const { stage: o } = findStage(id, mine), p = PACES[pace] ?? FIRM, up: Up = x => clamp(x + off, LIMIT.inc);
+// Las etapas que se hacen seguidas, desde una. Los retos van de uno en uno.
+export const chain = ({ stages }: Group, index: number, count: number) => stages[index]?.k ? stages.slice(index, index + count) : stages.slice(index, index + 1);
+export const sayStages = (index: number, count: number) => count > 1 ? `etapas ${index + 1} ${count === 2 ? 'y' : 'a'} ${index + count}` : `etapa ${index + 1}`;
+
+// count: cuántas etapas seguidas, con un solo calentamiento.
+export function buildRoute(id: string, pace: number, off: number, mine: readonly Group[] = [], extra = 0, count = 1): Workout {
+  const { group, stage: o, index } = findStage(id, mine), all = chain(group, index, count), p = PACES[pace] ?? FIRM, up: Up = x => clamp(x + off, LIMIT.inc);
   const at = (d: number, inc: number): Leg => { const k = paceAt(p, inc, extra); return [Math.max(.1, Math.round(d / k * 600) / 10), k, inc]; };
-  const body = !o.k ? o.t?.(up) ?? [] : o.exact ? o.k.map(x => at(...x)) : o.k.flatMap(([d, g], j) => {
+  const slopes = ({ k = [], exact }: Stage) => exact ? k.map(x => at(...x)) : k.flatMap(([d, g], j) => {
     const w = d >= 1 ? [0, 1, -1, 0] : [1, -1], sign = j % 2 ? -1 : 1;
     return w.map(v => at(d / w.length, clamp(g + v * sign, LIMIT.inc)));
   });
-  return { n: o.n, why: o.why, route: true, real: !!o.k, id, t: [...WARM, ...body, ...COOL] };
+  const body = o.k ? all.flatMap(slopes) : o.t?.(up) ?? [], many = all.length > 1;
+  return { n: many ? `${group.name}: ${sayStages(index, all.length)}` : o.n, why: many ? `Seguidas y con un solo calentamiento: ${all.map(x => x.title).join(', ')}.` : o.why, route: true, real: !!o.k, id, t: [...WARM, ...body, ...COOL] };
 }

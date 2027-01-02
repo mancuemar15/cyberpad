@@ -23,11 +23,12 @@ La pestaña Hoy aconseja **una sesión y su motivo**, y debajo, **cuánto camina
 - **Dos días duros por semana, nunca seguidos.** Tocan martes y jueves. Si uno falla, pasa al siguiente día laborable posible. Lo que no cabe en la semana se suelta, sin deuda.
 - **Lunes, Base. Entre días duros, fuerza en casa,** dos veces por semana. **Fin de semana, ruta larga,** en la cinta o fuera.
 - **Cada semana de calendario usa una del plan.** La siguiente sube solo si la anterior salió bien: dos días duros, o uno y tres sesiones. Si no, se repite.
+- **Una semana sin entrenar se compensa con rato, no con dureza.** Desde el miércoles propone 15 minutos más, y 30 en fin de semana. Tras más de dos semanas sin entrenar, 15 como mucho. También se puede pedir sin que lo proponga. En los días duros los minutos de más van suaves y al final; en la base y la ruta larga, al mismo ritmo.
 - **Trabajando:** los minutos que faltan para 10.000 pasos, contando los del entreno de la tarde. En llano si toca día duro; si no, hasta el 6 %.
 - **Chaleco:** en la fuerza, desde 6 kg y subiendo uno cada dos días iguales. En la cinta, Hoy dice si conviene y por qué: solo en un día duro en el que la cuesta ya no puede subir más, porque pesa lo que uno o dos puntos de cuesta: [un 7 % más de gasto con el 10 % del peso](https://pmc.ncbi.nlm.nih.gov/articles/PMC13451251/), en 13 personas y en llano.
 - **Al elegir los kilos pregunta si ajustar la cuesta:** bajarla hasta que la sesión cueste lo mismo, con la fórmula de caminar y tu peso. Viene marcado lo recomendado: que sí, salvo si ese día toca chaleco, porque entonces el peso es lo que sube. Pregunta en cada sesión. En Trabajar y en las rutas la cuesta no cambia, porque la has elegido tú o es la del camino.
 
-Dos días intensos y dos de fuerza salen de la [revisión de 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13927039/). El reparto por días, el umbral de una semana buena y la subida del chaleco son criterio propio: nadie los ha probado.
+Dos días intensos y dos de fuerza salen de la [revisión de 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13927039/). El reparto por días, el umbral de una semana buena, los minutos de más y la subida del chaleco son criterio propio: nadie los ha probado.
 
 ## Consecuencias
 

@@ -37,7 +37,11 @@ Si refrescas la página, sigues en la misma pestaña.
 
 Lo que la cinta no puede saber lo apuntas tú: la **fuerza en casa**, con los kilos del chaleco, y la **ruta larga hecha fuera**.
 
-**¿Caminas con chaleco lastrado?** Debajo de Empezar, Hoy te dice si conviene y por qué. Al elegir los kilos te pregunta si quieres **ajustar la cuesta** para que cueste lo mismo, con lo recomendado ya marcado. También puedes llevarlo en **Trabajar** y en las rutas; ahí la cuesta no cambia. Cuenta en el esfuerzo y las calorías, y queda en la sesión. Cada una empieza sin él. Antes, mira en la etiqueta de la cinta el peso máximo: cuenta el tuyo más el chaleco.
+**¿Más tiempo?** Debajo de Empezar puedes alargar la sesión 15, 30 o 45 minutos. Si esta semana no has entrenado, te lo propone.
+
+**¿Varias etapas de una ruta?** Elige la primera y sube **Etapas seguidas** con el +. Se hacen con un solo calentamiento.
+
+**¿Caminas con chaleco lastrado?** En el mismo sitio, Hoy te dice si conviene y por qué. Al elegir los kilos te pregunta si quieres **ajustar la cuesta** para que cueste lo mismo, con lo recomendado ya marcado. También puedes llevarlo en **Trabajar** y en las rutas; ahí la cuesta no cambia. Cuenta en el esfuerzo y las calorías, y queda en la sesión. Cada una empieza sin él. Antes, mira en la etiqueta de la cinta el peso máximo: cuenta el tuyo más el chaleco.
 
 ## Con más detalle
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { addMark, advise, adviseLoad, adviseVest, adviseWork, ease, finish, hasMark, monthOf, offerEase, outdoors, planAt, removeMark, sayMonth, sayResult, sayVest, topped, vestOn, weekState } from './coach.ts';
+import { addMark, advise, adviseLoad, adviseMore, adviseVest, adviseWork, ease, finish, hasMark, monthOf, offerEase, outdoors, planAt, removeMark, sayFit, sayMonth, sayMore, sayResult, sayVest, topped, vestOn, weekState } from './coach.ts';
 import type { Coached } from './coach.ts';
 import { met } from './effort.ts';
 import { build, SESSIONS } from './plan.ts';
@@ -46,6 +46,16 @@ describe('la dureza de cada semana', () => {
 describe('marcas a mano', () => {
   test('se apuntan una vez al día y se pueden quitar', () => { const a = addMark('', 'F', at(6)), b = addMark(addMark(a, 'F', at(6, 20)), 'L', at(9)); expect(b).toBe('2027-01-06F,2027-01-09L'); expect(hasMark(b, 'F', at(6))).toBe(true); expect(removeMark(b, 'F', at(6))).toBe('2027-01-09L'); });
   test('la ruta larga hecha fuera cuenta en la semana', () => { expect([...weekState(me([], { marks: '2027-01-09L' }), at(10)).done]).toEqual([LONG]); expect(tip(10, [], { marks: '2027-01-09L' }).kind).toBe('rest'); });
+});
+describe('más tiempo', () => {
+  const more = (day: number, log: Session[] = []) => adviseMore(me(log), at(day)).min, before = [did(-3, HILLS), did(-1, INTERVALS)];   // la semana anterior, entrenada
+  test('si esta semana no se ha entrenado, lo propone desde el miércoles, y más en fin de semana', () => { expect([4, 5, 6, 7, 8, 9, 10].map(d => more(d, before))).toEqual([0, 0, 15, 15, 15, 30, 30]); expect(adviseMore(me(before), at(9)).why).toBe('Esta semana aún no has entrenado. Recupera tiempo, no dureza.'); });
+  test('tras más de dos semanas sin entrenar, solo un poco más', () => { expect([more(9), more(7)]).toEqual([15, 15]); expect(adviseMore(me(), at(9)).why).toBe('Esta semana aún no has entrenado. Para volver, poco a poco.'); });
+  test('si ya se ha entrenado, o la semana empieza, no hace falta', () => { expect(adviseMore(me([did(5, HILLS)]), at(9))).toEqual({ min: 0, why: 'Esta semana ya has entrenado.' }); expect(adviseMore(me(), at(4))).toEqual({ min: 0, why: 'La semana acaba de empezar.' }); expect(more(9, [{ ...did(5, HILLS), desk: true }])).toBe(15); });
+  test('dice cómo son los minutos de más, y el plegable resume lo elegido o lo que se propone', () => {
+    const no = { min: 0, why: 'x' }, yes = { min: 15, why: 'x' }, sin = { kg: 0, why: 'y' }, con = { kg: 6, why: 'y' }; expect([sayMore(yes, 0, HILLS), sayMore(yes, 15, HILLS), sayMore(yes, 15, LONG)]).toEqual(['x', 'Los minutos de más van suaves, al final.', 'Los minutos de más van al mismo ritmo.']);
+    expect([sayFit(no, sin, 50, 0, 0), sayFit(yes, sin, 50, 0, 0), sayFit(no, con, 50, 0, 0), sayFit(yes, con, 50, 0, 0)]).toEqual(['Más tiempo o chaleco', '¿15 min más?', '¿Chaleco de 6 kg?', '¿15 min más y chaleco de 6 kg?']); expect([sayFit(yes, con, 65, 15, 0), sayFit(yes, con, 50, 0, 8), sayFit(yes, con, 65, 15, 8)]).toEqual(['65 min', 'Chaleco de 8 kg', '65 min y chaleco de 8 kg']);
+  });
 });
 describe('el chaleco lastrado', () => {
   const vest = (marks: string) => adviseVest(marks);

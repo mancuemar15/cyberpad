@@ -5,7 +5,7 @@ import { load } from './effort.ts';
 import { dayKey } from './format.ts';
 import { GOAL, stepsIn, stepsPerMinute, stride } from './goal.ts';
 import { clamp, LIMIT } from './limits.ts';
-import { build, HARD_DAYS, LONG, SESSIONS } from './plan.ts';
+import { build, HARD_DAYS, LONG, sameAsBefore, SESSIONS } from './plan.ts';
 import type { Done, Feel, Plan } from './progress.ts';
 import { answer, half, HARDNESS, STEEPNESS } from './progress.ts';
 import { MINUTES } from './desk.ts';
@@ -120,6 +120,19 @@ export function advise(me: Coached, now: Date): Advice {
   return done.has(WALK) ? say('rest', 'Ya tienes hecho lo de hoy.') : say('go', why ? `${why} suave.` : 'Hoy, suave.', WALK);
 }
 export const nameOf = ({ kind, d }: Advice) => kind === 'go' ? SESSIONS[d as 0].n : kind === 'strength' ? 'fuerza en casa' : 'descanso';
+
+// Si conviene alargar la sesión. Una semana sin entrenar se compensa con rato, no con dureza; tras un parón largo, menos.
+export interface MoreAdvice { min: number; why: string }
+export function adviseMore(me: Coached, now: Date): MoreAdvice {
+  const day = weekday(now), none = 'Esta semana aún no has entrenado.'; if (weekState(me, now).trained) return { min: 0, why: 'Esta semana ya has entrenado.' }; if (day < 2) return { min: 0, why: 'La semana acaba de empezar.' };
+  return [1, 2].some(n => weekState(me, now, n).trained) ? { min: day >= SATURDAY ? 30 : 15, why: `${none} Recupera tiempo, no dureza.` } : { min: 15, why: `${none} Para volver, poco a poco.` };
+}
+export const sayMore = (tip: MoreAdvice, more: number, i: number) => !more ? tip.why : sameAsBefore(i) ? 'Los minutos de más van al mismo ritmo.' : 'Los minutos de más van suaves, al final.';
+// Lo elegido para hoy en pocas palabras o, si no se ha elegido nada, lo que se propone. total: los minutos de la sesión.
+export function sayFit(time: MoreAdvice, vest: VestAdvice, total: number, more: number, kg: number) {
+  const say = (x: (string | false)[]) => x.filter(Boolean).join(' y '), first = (x: string) => x.charAt(0).toUpperCase() + x.slice(1), chosen = say([more > 0 && `${total} min`, kg > 0 && `chaleco de ${kg} kg`]), tip = say([time.min > 0 && `${time.min} min más`, vest.kg > 0 && `chaleco de ${vest.kg} kg`]);
+  return chosen ? first(chosen) : tip ? `¿${first(tip)}?` : 'Más tiempo o chaleco';
+}
 
 // Cuánto caminar trabajando para llegar al objetivo con lo que queda de día. h: qué cuesta máxima, de las de Trabajar. En día duro, en llano.
 export interface WorkAdvice { min: number; h: number; title: string; why: string }

@@ -26,8 +26,8 @@ export const useMoving = () => useBelt(s => isMoving(s, s.now));
 // A qué velocidad se camina trabajando: la de la banda o, si está quieta, la de la tarea elegida en Trabajar.
 function useWorkSpeed() { const chosen = useMe(me => DESK[me.d]?.k ?? 0), moving = useMoving(), live = useBelt(s => s.live.kmh ?? 0); return moving ? live : chosen; }
 function useSteps() { const days = useDays(); return dayOf(days, dayKey(new Date(useNow()))).steps; }
-// El chaleco elegido para la próxima sesión, y cuánto más cuesta moverse con uno.
-export const useVest = () => useStore(runs, s => s.vest);
+// El chaleco y los minutos de más elegidos para la próxima sesión, y cuánto más cuesta moverse con uno.
+export const useVest = () => useStore(runs, s => s.vest), useMore = () => useStore(runs, s => s.more);
 export const useLoad = (vest = 0) => useMe(me => load(me.kg, vest));
 // Lo que falta para el objetivo de hoy.
 export function useGoal() { const kmh = useWorkSpeed(), steps = useSteps(), log = useMe(me => me.log); return sayGoal(steps, log, kmh); }
