@@ -1,5 +1,6 @@
 import { createStore } from 'zustand/vanilla';
 import type { Day } from '../../domain/days.ts';
+import type { Shape } from '../../domain/shape.ts';
 import type { Pace } from '../../domain/week.ts';
 import type { Leg, Workout } from '../../domain/workout.ts';
 
@@ -17,5 +18,5 @@ export interface Run {
   still?: number; since?: number; done?: number; at?: number;   // desde cuándo está quieta o en marcha, último tramo mandado a la cinta y cuándo
 }
 // said: último aviso, para el lector de pantalla. Para la próxima sesión, vest: kilos del chaleco, y eased: si se ha pedido ajustar la cuesta a él
-// (nada: aún no se ha contestado y vale lo recomendado). more: minutos de más.
-export const runs = createStore<{ run: Run | null; said: string; vest: number; eased: boolean | null; more: number }>(() => ({ run: null, said: '', vest: 0, eased: null, more: 0 }));
+// (nada: aún no se ha contestado y vale lo recomendado). more: minutos de más, o la corta. shape: la forma elegida.
+export const runs = createStore<{ run: Run | null; said: string; vest: number; eased: boolean | null; more: number; shape: Shape }>(() => ({ run: null, said: '', vest: 0, eased: null, more: 0, shape: 'down' }));

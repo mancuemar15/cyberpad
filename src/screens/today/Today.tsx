@@ -4,18 +4,19 @@ import { addMark, adviseLoad, adviseMore, adviseVest, hasMark, offerEase, outdoo
 import { dayOf } from '../../domain/days.ts';
 import { dayKey, dec, hours, num } from '../../domain/format.ts';
 import { GOAL } from '../../domain/goal.ts';
-import { build, LONG, SESSIONS, WEEKS } from '../../domain/plan.ts';
+import { LONG, SESSIONS, WALK, WEEKS } from '../../domain/plan.ts';
+import { shaped, SHAPES } from '../../domain/shape.ts';
 import { sumWeek, weekOf } from '../../domain/week.ts';
 import type { Workout } from '../../domain/workout.ts';
 import { HARD, level, total, tough } from '../../domain/workout.ts';
 import { accounts } from '../../services/account/state.ts';
 import { go, nav } from '../../services/nav/state.ts';
 import { change } from '../../services/storage/save.ts';
-import { begin } from '../../services/workout/session.ts';
+import { begin, pickShape } from '../../services/workout/session.ts';
 import { runs } from '../../services/workout/state.ts';
-import { Button, Facts, Fold, Inline, Meter, Page, Profile, Row, Rows, Section, Sides, Stack, Text, Title } from '../../ui/index.ts';
+import { Button, Facts, Fold, Inline, Meter, Page, Profile, Row, Rows, Section, Segmented, Sides, Stack, Text, Title } from '../../ui/index.ts';
 import { ConnectButton, useStatus } from '../belt/belt.tsx';
-import { useAdvice, useCoached, useDays, useFlash, useGoal, useLoad, useMe, useMore, useNow, useVest, useWorkAdvice } from '../hooks.ts';
+import { useAdvice, useCoached, useDays, useFlash, useGoal, useLoad, useMe, useMore, useNow, useShape, useVest, useWorkAdvice } from '../hooks.ts';
 import { AutoSwitch, Chart, Forecast, Inside } from '../session/session.tsx';
 import type { Fit } from '../session/Start.tsx';
 import { Note, Start, VestPicker } from '../session/Start.tsx';
@@ -24,12 +25,12 @@ import { WeekChart } from '../session/Week.tsx';
 const dayAt = (ms: number) => dayKey(new Date(ms)), block = (i: number) => Math.floor(i / 5) % WEEKS.length;
 
 function PlanList({ current }: { current: number }) {
-  const { plan: { i: here, off, seed, steep } } = useAdvice(), me = useCoached(), { done } = weekState(me, new Date(useNow()));
+  const { plan } = useAdvice(), me = useCoached(), { done } = weekState(me, new Date(useNow()));
   return <Fold title="Elegir otra sesión del plan" id="plan">
     <Text soft>Puedes hacer la que quieras. Solo evita dos días duros seguidos.</Text>
     {WEEKS.map((name, w) => <Section key={name} title={name}><Rows>{SESSIONS.map((s, d) => {
-      const i = w * 5 + d, { t } = build(i, off, seed, steep);
-      return <Row key={s.n} title={s.n} hint={w === block(here) && done.has(d) ? 'Hecha esta semana' : `${dec(total(t), 0)} min, ${level(t).toLowerCase()}`} current={i === current} onPress={() => { go('train', { view: i }); }}><Profile legs={t} mini /></Row>;
+      const i = w * 5 + d, { t } = shaped(i, plan, 'down');
+      return <Row key={s.n} title={s.n} hint={w === block(plan.i) && done.has(d) ? 'Hecha esta semana' : `${dec(total(t), 0)} min, ${level(t).toLowerCase()}`} current={i === current} onPress={() => { go('train', { view: i }); }}><Profile legs={t} mini /></Row>;
     })}</Rows></Section>)}
   </Fold>;
 }
@@ -78,20 +79,20 @@ function Strength({ marks, now }: { marks: string; now: Date }) {
   </>;
 }
 // La sesión con lo que se haya ajustado: el tiempo ya viene en work; aquí, el chaleco y la cuesta. Una pegada se queda como está.
-function useFitted(work: Workout, i: number | null): { work: Workout; fit: Fit | null } {
-  const me = useCoached(), kg = useMe(x => x.kg), vest = useVest(), answer = useStore(runs, s => s.eased), now = useNow(), { plan } = useAdvice();
+function useFitted(work: Workout, i: number | null, base: number): { work: Workout; fit: Fit | null } {
+  const me = useCoached(), kg = useMe(x => x.kg), vest = useVest(), answer = useStore(runs, s => s.eased), more = useMore(), now = useNow(), { plan } = useAdvice();
   return useMemo(() => {
     if (i === null) return { work, fit: null };
-    const date = new Date(now), more = work.more ?? 0, tip = adviseLoad(me, plan, i, date), offer = offerEase(work.t, kg, vest, tip.kg), eased = !!offer && (answer ?? offer.advised), time = adviseMore(me, date);
-    return { work: eased ? { ...work, t: offer.t } : work, fit: { time: { tip: time, base: Math.round(total(work.t)) - more, told: sayMore(time, more, i) }, vest: { tip, offer, eased, told: sayVest(tip, kg, vest, offer, eased) } } };
-  }, [work, i, me, plan, kg, vest, answer, now]);
+    const date = new Date(now), tip = adviseLoad(me, plan, i, date), offer = offerEase(work.t, kg, vest, tip.kg), eased = !!offer && (answer ?? offer.advised), time = adviseMore(me, date);
+    return { work: eased ? { ...work, t: offer.t } : work, fit: { time: { tip: time, base, told: sayMore(time, more, i) }, vest: { tip, offer, eased, told: sayVest(tip, kg, vest, offer, eased) } } };
+  }, [work, i, base, more, me, plan, kg, vest, answer, now]);
 }
 function Session({ fitted: { work, fit }, i, hint }: { fitted: ReturnType<typeof useFitted>; i: number | null; hint: string }) {   // i vacío: entreno a medida
-  const me = useCoached(), now = new Date(useNow()), vest = useVest(), load = useLoad(vest), { again, plan } = useAdvice(), soon = tough(work.t, load) >= HARD && tooSoon(me, now);
+  const me = useCoached(), now = new Date(useNow()), vest = useVest(), shape = useShape(), load = useLoad(vest), { again, plan } = useAdvice(), soon = tough(work.t, load) >= HARD && tooSoon(me, now);
   const note = soon ? 'Tu último día duro fue hace menos de dos días. Hoy te conviene más algo suave.' : again && hint ? `Repites la semana ${block(plan.i) + 1}: la última fue corta.` : '';
   return <>
     <Title id="entreno" hint={<span data-testid="cual">{hint || `${i === null ? 'Entreno a medida' : WEEKS[block(i)] ?? ''}. ${level(work.t, load)}.`}</span>}>{work.n}</Title>
-    <Chart legs={work.t} label="Perfil de la sesión" vest={vest} />
+    <Stack gap="s">{i !== null && i % 5 !== WALK && <Segmented label="Forma de la sesión" options={SHAPES.map(({ id, n }) => ({ id, label: n }))} value={shape} onChange={pickShape} />}<Chart legs={work.t} label="Perfil de la sesión" vest={vest} /></Stack>
     <Forecast legs={work.t} vest={vest} />
     {note && <Text id="consejo"><b>{note}</b></Text>}
     <Start fit={fit} onPress={() => { begin(work, { ...i !== null && { i }, custom: i === null }); }} />
@@ -100,13 +101,13 @@ function Session({ fitted: { work, fit }, i, hint }: { fitted: ReturnType<typeof
 
 export function Today() {
   const { view, custom } = useStore(nav), guest = useStore(accounts, s => !s.account), status = useStatus(), me = useCoached(), now = new Date(useNow()), { kind, d, why, plan } = useAdvice();
-  const own = view === null && !custom, off = own && kind !== 'go', i = view ?? block(plan.i) * 5 + d, more = useMore(), work = useMemo(() => custom ?? build(i, plan.off, plan.seed, plan.steep, more), [custom, i, plan.off, plan.seed, plan.steep, more]);
-  const fitted = useFitted(work, custom ? null : i), vest = useVest(), longLeft = own && !weekState(me, now).done.has(LONG) && (kind === 'go' ? d === LONG : kind === 'rest' && weekday(now) >= 4);
+  const own = view === null && !custom, off = own && kind !== 'go', i = view ?? block(plan.i) * 5 + d, more = useMore(), shape = useShape(), work = useMemo(() => custom ?? shaped(i, plan, shape, more), [custom, i, plan, shape, more]), base = useMemo(() => Math.round(total(shaped(i, plan, 'down').t)), [i, plan]);
+  const fitted = useFitted(work, custom ? null : i, base), vest = useVest(), longLeft = own && !weekState(me, now).done.has(LONG) && (kind === 'go' ? d === LONG : kind === 'rest' && weekday(now) >= 4);
   return <Page title="Hoy" status={status} action={<ConnectButton />} {...!own && { back: { label: 'Lo de hoy', onPress: () => { go('train'); } } }}>
     <Sides main={<Stack>
       {off ? <Off kind={kind} why={why} /> : <Session fitted={fitted} i={custom ? null : i} hint={own ? why : ''} />}
       {longLeft && <Outdoors />}
     </Stack>} side={<Steps />} beside={<Week />}
-      below={<div>{guest && <Inline><Text soft small id="invitado">Solo se guarda en este aparato.</Text><Button kind="quiet" onPress={() => { go('more'); }}>Entrar</Button></Inline>}{!off && <><AutoSwitch desk={false} /><Inside work={fitted.work} vest={vest} {...!custom && i % 5 === LONG && { onReroute: () => { change({ seed: Math.floor(Math.random() * 1e6) }); } }} /></>}<PlanList current={custom || off ? -1 : i} /></div>} />
+      below={<div>{guest && <Inline><Text soft small id="invitado">Solo se guarda en este aparato.</Text><Button kind="quiet" onPress={() => { go('more'); }}>Entrar</Button></Inline>}{!off && <><AutoSwitch desk={false} /><Inside work={fitted.work} vest={vest} {...!custom && { note: SHAPES.find(x => x.id === shape)?.why ?? '' }} {...!custom && i % 5 === LONG && shape === 'mix' && { onReroute: () => { change({ seed: Math.floor(Math.random() * 1e6) }); } }} /></>}<PlanList current={custom || off ? -1 : i} /></div>} />
   </Page>;
 }

@@ -3,6 +3,7 @@
 .area:has(:focus-visible) { outline: var(--thick) solid var(--accent-text); outline-offset: var(--s1); }
 
 .row { display: flex; align-items: flex-start; gap: var(--s2); }
-.detail, .tall { --lines: 2; flex: 1; display: grid; align-content: start; min-height: calc(var(--line-strong) + var(--lines) * var(--line-small)); color: var(--soft); font: var(--t-small); }
+.detail, .tall { --lines: 2; flex: 1; display: grid; align-content: start; min-height: calc(var(--line-strong) + var(--lines) * var(--line-small)); gap: var(--s0); color: var(--soft); font: var(--t-small); }
 .tall { --lines: 3; }
-.detail b, .tall b { color: var(--ink); font: var(--t-strong); }
+.row p:first-child { display: grid; }
+.row b { color: var(--ink); font: var(--t-strong); }

@@ -28,12 +28,12 @@ export function Pickable({ label, count, children, picked, onPick, say }: Pickab
 }
 
 // Lo que lleva la pieza elegida, y dos botones para pasar a la de al lado sin apuntar con el dedo. Ocupa siempre lo mismo: sin nada elegido,
-// explica qué hacer. name: «Tramo», «Rampa». tall: cuando el texto puede ir en tres líneas.
-interface DetailProps { told: Told | null; hint: string; name: string; picked: number | null; count: number; onPick: (i: number) => void; tall?: boolean }
-export function Detail({ told, hint, name, picked, count, onPick, tall = false }: DetailProps) {
+// explica qué hacer y, debajo, children. name: «Tramo», «Rampa». tall: cuando el texto puede ir en tres líneas.
+interface DetailProps { told: Told | null; hint: string; name: string; picked: number | null; count: number; onPick: (i: number) => void; tall?: boolean; children?: ReactNode }
+export function Detail({ told, hint, name, picked, count, onPick, tall = false, children }: DetailProps) {
   const at = picked ?? -1;
   return <div className={styles.row}>
-    <p className={tall ? styles.tall : styles.detail} data-testid="ajustes-tramo">{told ? <><b>{told.title}</b><span>{told.text}</span></> : <span>{hint}</span>}</p>
+    <div className={tall ? styles.tall : styles.detail}><p data-testid="ajustes-tramo">{told ? <><b>{told.title}</b><span>{told.text}</span></> : <span>{hint}</span>}</p>{!told && children}</div>
     <RoundButton size="s" icon="back" label={`${name} anterior`} disabled={at < 1} onPress={() => { onPick(at - 1); }} /><RoundButton size="s" icon="forward" label={`${name} siguiente`} disabled={at + 1 >= count} onPress={() => { onPick(at + 1); }} />
   </div>;
 }

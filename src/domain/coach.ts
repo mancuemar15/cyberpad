@@ -1,11 +1,11 @@
 // Qué conviene hoy, para entrenar y para trabajar, según el día y lo hecho en la semana. Son reglas fijas, no IA, y solo aconseja: docs/adr/0017.
 import type { AllDays } from './days.ts';
 import { dayOf } from './days.ts';
-import { load } from './effort.ts';
+import { load, zoneOf } from './effort.ts';
 import { dayKey } from './format.ts';
 import { GOAL, stepsIn, stepsPerMinute, stride } from './goal.ts';
 import { clamp, LIMIT } from './limits.ts';
-import { build, HARD_DAYS, LONG, sameAsBefore, SESSIONS } from './plan.ts';
+import { build, HARD_DAYS, LONG, sameAsBefore, SESSIONS, WALK } from './plan.ts';
 import type { Done, Feel, Plan } from './progress.ts';
 import { answer, half, HARDNESS, STEEPNESS } from './progress.ts';
 import { MINUTES } from './desk.ts';
@@ -14,7 +14,7 @@ import { legsOf } from './week.ts';
 import type { Leg } from './workout.ts';
 
 export interface Coached extends Plan { log: readonly Session[]; marks: string }
-const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'], BASE = 0, WALK = 2, FRIDAY = 4, SATURDAY = 5;
+const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'], BASE = 0, FRIDAY = 4, SATURDAY = 5;
 const DUE = [0, 1, 1, 2, 2, 2, 2], HARDS = 2, STRENGTHS = 2;   // días duros que tocan hasta cada día: martes y jueves
 const EVENING = 20;                                        // a partir de esta hora ya no se aconseja caminar trabajando
 
@@ -127,10 +127,10 @@ export function adviseMore(me: Coached, now: Date): MoreAdvice {
   const day = weekday(now), none = 'Esta semana aún no has entrenado.'; if (weekState(me, now).trained) return { min: 0, why: 'Esta semana ya has entrenado.' }; if (day < 2) return { min: 0, why: 'La semana acaba de empezar.' };
   return [1, 2].some(n => weekState(me, now, n).trained) ? { min: day >= SATURDAY ? 30 : 15, why: `${none} Recupera tiempo, no dureza.` } : { min: 15, why: `${none} Para volver, poco a poco.` };
 }
-export const sayMore = (tip: MoreAdvice, more: number, i: number) => !more ? tip.why : sameAsBefore(i) ? 'Los minutos de más van al mismo ritmo.' : 'Los minutos de más van suaves, al final.';
+export const sayMore = (tip: MoreAdvice, more: number, i: number) => !more ? tip.why : more < 0 ? 'La versión corta: cuenta igual para la semana.' : sameAsBefore(i) ? 'Los minutos de más van al mismo ritmo.' : 'Los minutos de más van suaves, al final.';
 // Lo elegido para hoy en pocas palabras o, si no se ha elegido nada, lo que se propone. total: los minutos de la sesión.
 export function sayFit(time: MoreAdvice, vest: VestAdvice, total: number, more: number, kg: number) {
-  const say = (x: (string | false)[]) => x.filter(Boolean).join(' y '), first = (x: string) => x.charAt(0).toUpperCase() + x.slice(1), chosen = say([more > 0 && `${total} min`, kg > 0 && `chaleco de ${kg} kg`]), tip = say([time.min > 0 && `${time.min} min más`, vest.kg > 0 && `chaleco de ${vest.kg} kg`]);
+  const say = (x: (string | false)[]) => x.filter(Boolean).join(' y '), first = (x: string) => x.charAt(0).toUpperCase() + x.slice(1), chosen = say([more !== 0 && `${total} min`, kg > 0 && `chaleco de ${kg} kg`]), tip = say([time.min > 0 && `${time.min} min más`, vest.kg > 0 && `chaleco de ${vest.kg} kg`]);
   return chosen ? first(chosen) : tip ? `¿${first(tip)}?` : 'Más tiempo o chaleco';
 }
 
@@ -168,7 +168,7 @@ const asSession = ({ work, sec }: Done, now: Date): Session => ({ d: +now, s: se
 export interface Month { hards: number; longs: number; strength: number; reached: number; from: number; to: number }   // from y to: la cuesta de los días duros, al principio y ahora
 export function monthOf(me: Coached & AllDays, now: Date): Month {
   const first = new Date(now.getFullYear(), now.getMonth(), 1), month = dayKey(first).slice(0, 7), log = me.log.filter(x => x.d >= +first && x.d <= +now), marks = list(me.marks).filter(x => x.key.startsWith(month));
-  const hard = log.filter(x => { const d = kindOf(x); return d !== null && (d === ANY || HARD_DAYS.includes(d)); }), slopes = hard.map(x => Math.max(0, ...legsOf(x).filter(y => y[0] >= 1).map(y => y[2]))).filter(Boolean);
+  const hard = log.filter(x => { const d = kindOf(x); return d !== null && (d === ANY || HARD_DAYS.includes(d)); }), slopes = hard.map(x => { const t = legsOf(x).filter(y => y[0] >= 1 && zoneOf(y[1], y[2]) !== 'easy'), time = t.reduce((a, y) => a + y[0], 0); return time ? Math.round(t.reduce((a, y) => a + y[0] * y[2], 0) / time) : 0; }).filter(Boolean);   // de media: la forma elegida no es progreso
   const reached = Array.from({ length: now.getDate() }, (_, j) => dayOf(me, dayKey(new Date(now.getFullYear(), now.getMonth(), j + 1))).steps).filter(x => x >= GOAL).length;
   return { hards: hard.length, longs: log.filter(x => kindOf(x) === LONG).length + marks.filter(x => x.kind === 'L').length, strength: marks.filter(x => x.kind === 'F').length, reached, from: slopes[0] ?? 0, to: slopes.at(-1) ?? 0 };
 }

@@ -25,7 +25,7 @@ function Slopes({ route, from, to, climb }: { route: Silhouette; from: number; t
   const [i, pick] = usePicked(route.k.join('|')), told = i === null ? null : describeSlope(route, i, climb), top = describeSlope(route, route.k.reduce((a, x, j) => x[1] > (route.k[a]?.[1] ?? 0) ? j : a, 0), climb);
   return <Stack gap="s">
     <Pickable label="Rampas de la ruta" count={route.k.length} picked={i} onPick={pick} say={told ? `${told.title}. ${told.text}` : 'Ninguna elegida'}><Ridge route={route} from={from} to={to} picked={i} label="Perfil de altitud de la ruta entera, con esta etapa resaltada" large /></Pickable>
-    <Detail tall told={told} hint={top ? `La rampa más dura: ${top.title}` : ''} name="Rampa" picked={i} count={route.k.length} onPick={pick} /><Keys items={STEEP} />
+    <Detail tall told={told} hint={top ? `La rampa más dura: ${top.title.replace(' %', '\u00a0%')}` : ''} name="Rampa" picked={i} count={route.k.length} onPick={pick} /><Keys items={STEEP} />
   </Stack>;
 }
 

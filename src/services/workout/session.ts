@@ -9,6 +9,7 @@ import type { Feel } from '../../domain/progress.ts';
 import { finish } from '../../domain/coach.ts';
 import { half } from '../../domain/progress.ts';
 import type { Session } from '../../domain/saved.ts';
+import type { Shape } from '../../domain/shape.ts';
 import type { Pace } from '../../domain/week.ts';
 import type { Leg, Workout } from '../../domain/workout.ts';
 import { goal, HARD, total, tough } from '../../domain/workout.ts';
@@ -35,13 +36,14 @@ function tell(run: Run, text: string) {
 
 // Kilos del chaleco para la próxima sesión, y si la cuesta se ajusta a él. Cada una empieza sin él y vuelve a preguntar.
 export const wear = (vest: number) => { runs.setState(vest ? { vest } : { vest, eased: null }); };
+export const pickShape = (shape: Shape) => { runs.setState({ shape }); };
 export const lengthen = (more: number) => { runs.setState({ more }); };
 export const easeSlope = (eased: boolean) => { runs.setState({ eased }); };
 
 // i: qué sesión del plan es. custom: un entreno pegado.
 export function begin(work: Workout, { i = me().i, custom = false }: { i?: number; custom?: boolean } = {}) {
   prepare(); void awake(); belt.setState({ pickAny: false }); const { vest } = runs.getState();
-  runs.setState({ said: '', vest: 0, eased: null, more: 0, run: { work, ...vest && { vest }, start: Date.now(), p: [], real: false, el: 0, sec: 0, km: 0, up: 0, kcal: 0, steps: 0, counts: false, loose: null, last: Date.now(), seg: -1, warned: -1, custom, i, paused: false } });
+  runs.setState({ said: '', vest: 0, eased: null, more: 0, shape: 'down', run: { work, ...vest && { vest }, start: Date.now(), p: [], real: false, el: 0, sec: 0, km: 0, up: 0, kcal: 0, steps: 0, counts: false, loose: null, last: Date.now(), seg: -1, warned: -1, custom, i, paused: false } });
   tick(); keep();
 }
 

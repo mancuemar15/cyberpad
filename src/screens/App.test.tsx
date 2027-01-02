@@ -61,7 +61,7 @@ describe('subir o bajar de nivel a mitad de sesión', () => {
   test('si la cinta no va a lo que toca, Ajustar abre los mandos, y desde ahí se llega al nivel', async () => { const w = await open(); await w.connect(5); await w.walk(); await w.tap('Ajustar'); expect(button('Subir velocidad')).toBeTruthy(); await w.tap('Nivel'); expect(button('Subir nivel')).toBeTruthy(); expect(button('Subir velocidad')).toBeNull(); });
   test('trabajando no se ofrece', async () => { const w = await open(); await w.connect(3); await w.tap('Trabajar'); await w.tap('Empezar'); await w.pass(600); await w.tap('Ajustar'); expect(button('Subir velocidad')).toBeTruthy(); expect(button('Nivel')).toBeNull(); expect(button('Subir nivel')).toBeNull(); });
   test('el plan aprende: subir y que vaya bien se queda para la próxima', async () => {
-    const w = await open({ i: 1, log: [made(8, 'Base')] }); await w.tap('Empezar'); await w.pass(600); act(() => { w.session.setLevel(3); w.runs.setState(s => ({ run: s.run && { ...s.run, el: 2400, sec: 2400, over: true } })); }); await w.pass(600); expect(text('valorar')).toMatch(/Has subido de nivel/); await w.tap('En su punto'); expect(w.me().steep).toBe(2);
+    const w = await open({ i: 1, log: [made(8, 'Base')] }); await w.tap('Empezar'); await w.pass(600); act(() => { w.session.setLevel(4); w.runs.setState(s => ({ run: s.run && { ...s.run, el: 2400, sec: 2400, over: true } })); }); await w.pass(600); expect(text('valorar')).toMatch(/Has subido de nivel/); await w.tap('En su punto'); expect(w.me().steep).toBe(2);
   });
 });
 describe('si se pierde la conexión caminando', () => {
@@ -78,7 +78,7 @@ describe('al terminar', () => {
 });
 describe('ver los ajustes de un tramo', () => {
   const choose = (name: RegExp, n: number) => { act(() => { fireEvent.change(screen.getAllByRole('slider', { name })[0]!, { target: { value: String(n) } }); }); };
-  test('en Hoy, sin cambiar el entreno ni mandar nada a la cinta', async () => { const w = await open({ i: 1 }); await w.connect(3); const before = { saved: w.stored().i, orders: w.orders().length }; expect(text('ajustes-tramo')).toMatch(/^(Lo más duro|Todo en llano)/); choose(/Tramos/, 3); expect(text('ajustes-tramo')).toBe('4,0 km/h y 10 %Tramo 3 de 12. 4 min, del 6 al 10. Fuerte.'); await w.pass(2000); expect({ saved: w.stored().i, orders: w.orders().length }).toEqual(before); });
+  test('en Hoy, sin cambiar el entreno ni mandar nada a la cinta', async () => { const w = await open({ i: 1 }); await w.connect(3); const before = { saved: w.stored().i, orders: w.orders().length }; expect(text('ajustes-tramo')).toMatch(/^(Lo más duro|Todo en llano)/); choose(/Tramos/, 3); expect(text('ajustes-tramo')).toBe('4,0 km/h y 11 %Tramo 3 de 12. 4 min, del 6 al 10. Fuerte.'); await w.pass(2000); expect({ saved: w.stored().i, orders: w.orders().length }).toEqual(before); });
   test('al cambiar de entreno se suelta', async () => { const w = await open(); await w.tap('Trabajar'); choose(/Tramos/, 2); expect(text('ajustes-tramo')).toMatch(/^2,4 km\/h/); act(() => { fireEvent.click(screen.getByRole('radio', { name: 'Revisar' })); }); expect(text('ajustes-tramo')).toMatch(/^(Lo más duro|Todo en llano)/); });
   test('en una sesión hecha, el ritmo que se llevó', async () => { const w = await open({ log: [{ d: Date.now(), a: 1, n: 'Base', s: 600, km: .6, p: [[0, 3, 0], [90, 4.2, 6]] }] }); await w.tap('Datos'); act(() => { fireEvent.click(within(screen.getByTestId('sesiones')).getAllByRole('button')[0]!); }); choose(/Tramos/, 2); expect(text('ajustes-tramo')).toBe('4,2 km/h y 6 %Tramo 2 de 2. 8:30 min, de 1:30 a 10:00. Medio.'); });
   test('en una ruta, la rampa y a qué velocidad', async () => { const w = await open(); await w.tap('Rutas'); await w.tap(/^O Cebreiro/); choose(/Rampas/, 1); expect(text('ajustes-tramo')).toBe('4,8 km/h y 2 %Del km 0,0 al 0,6. Sube un 2 % de media. Suave.'); });
@@ -124,7 +124,7 @@ describe('objetivo de 10.000 pasos', () => {
 });
 
 test('el desplegable de tramos los lista y explica, sin repetir la gráfica', async () => {
-  const w = await open({ i: 1 }); await w.tap('Cómo es esta sesión'); expect(screen.getAllByText('4,0 km/h y 10 %')).toHaveLength(4); expect(text('por-que')).toMatch(/inclinado/);
+  const w = await open({ i: 1 }); await w.tap('Cómo es esta sesión'); expect(screen.getAllByText(/^4,0 km\/h y (9|10|11) %$/)).toHaveLength(4); expect(text('por-que')).toMatch(/inclinado/);
   expect(screen.queryByRole('button', { name: 'Previsualizar' })).toBeNull(); expect(screen.getAllByRole('img', { name: 'Perfil de la sesión' })).toHaveLength(1); expect(document.querySelectorAll('[data-testid=por-dentro] [data-i]')).toHaveLength(0);
 });
 
@@ -132,7 +132,7 @@ describe('textos que dependen de lo que pasa', () => {
   test.each([['un día duro', 1, 2400, /cuesta de tus días duros/], ['uno suave', 0, 3000, /cuesta de tus días suaves/], ['media sesión', 1, 5, /^Se guarda con la sesión\.$/]] as const)('al terminar %s dice qué cambia tu respuesta', async (_, i, el, says) => {
     const w = await open({ i }); await w.walk(); act(() => { w.runs.setState(s => ({ run: s.run && { ...s.run, el, sec: el, over: true } })); }); await w.pass(600); expect(screen.getByRole('heading', { name: '¿Cómo ha ido?' }).nextElementSibling?.textContent).toMatch(says);
   });
-  test('sin tocar la gráfica, el hueco da el tramo más duro', async () => { await open({ i: 1 }); expect(text('ajustes-tramo')).toBe('Lo más duro: 4,0 km/h y 10 %'); });
+  test('sin tocar la gráfica, el hueco da el tramo más duro', async () => { await open({ i: 1 }); expect(text('ajustes-tramo')).toBe('Lo más duro: 4,0 km/h y 11 %'); });
   test('el esfuerzo de una ruta va con palabras', async () => { const w = await open(); await w.tap('Rutas'); await w.tap(/^O Cebreiro/); const group = screen.getByRole('group', { name: 'esfuerzo' }), seen = [group.querySelector('output')?.textContent]; for (let n = 0; n < 4; n++) { await w.tap('Subir esfuerzo'); seen.push(group.querySelector('output')?.textContent); } expect(seen).toEqual(['Normal', 'Un poco más duro', 'Más duro', 'Bastante más duro', 'Mucho más duro']); });
 });
 
@@ -140,13 +140,13 @@ describe('caminar con chaleco', () => {
   const kilos = (n: string) => { act(() => { screen.getByRole('radio', { name: n }).click(); }); }, kcal = () => Number(/(\d+)$/.exec(text('previsto'))?.[1]), no = 'Más tiempo o chaleco', hills = { i: 1, kg: 80, log: [made(8, 'Base')] };
   const pick = (name: RegExp) => { act(() => { screen.getByRole('radio', { name }).click(); }); }, on = (name: RegExp) => screen.getByRole('radio', { name }).getAttribute('aria-checked') === 'true';
   test('dice si conviene y por qué; si te lo pones, pregunta si ajustar la cuesta y lo recalcula todo', async () => {
-    const w = await open(hills), plain = kcal(); expect(text('ajustes-tramo')).toMatch(/4,0 km\/h y 10 %/); await w.tap(no); expect(text('chaleco')).toMatch(/^Aún puedes subir la cuesta/); expect(screen.queryByText('¿Ajustar la cuesta al chaleco?')).toBeNull(); kilos('8');
+    const w = await open(hills), plain = kcal(); expect(text('ajustes-tramo')).toMatch(/4,0 km\/h y 11 %/); await w.tap(no); expect(text('chaleco')).toMatch(/^Aún puedes subir la cuesta/); expect(screen.queryByText('¿Ajustar la cuesta al chaleco?')).toBeNull(); kilos('8');
     expect(button('Chaleco de 8 kg')).toBeTruthy(); expect(screen.getByText('¿Ajustar la cuesta al chaleco?')).toBeTruthy(); expect(on(/^Sí, al 9/)).toBe(true); expect(text('chaleco')).toBe('Te costará lo mismo que sin chaleco.'); expect(text('ajustes-tramo')).toMatch(/4,0 km\/h y 9 %/); expect(Math.abs(kcal() / plain - 1)).toBeLessThan(.04);
-    pick(/^No, al 10/); expect(text('chaleco')).toBe('Te costará más de lo previsto.'); expect(text('ajustes-tramo')).toMatch(/y 10 %/); expect(kcal() / plain).toBeGreaterThan(1.05); await w.tap('Empezar'); expect(Math.max(...w.run()!.work.t.map(x => x[2]))).toBe(10);
+    pick(/^No, al 11/); expect(text('chaleco')).toBe('Te costará más de lo previsto.'); expect(text('ajustes-tramo')).toMatch(/y 11 %/); expect(kcal() / plain).toBeGreaterThan(1.05); await w.tap('Empezar'); expect(Math.max(...w.run()!.work.t.map(x => x[2]))).toBe(11);
   });
   test('pregunta en cada sesión: la respuesta no se queda para la siguiente', async () => { const w = await open(hills); await w.tap(no); kilos('8'); pick(/^No/); await w.walk(); act(() => { w.runs.setState(s => ({ run: s.run && { ...s.run, over: true } })); }); await w.tap('No guardar esta sesión'); await w.tap(no); kilos('8'); expect(on(/^Sí/)).toBe(true); });
   test('se camina con lo recalculado, sigue siendo un día duro y queda en la sesión', async () => {
-    const w = await open({ ...hills, i: 6 }); await w.tap(no); kilos('10'); await w.tap('Empezar'); expect(w.run()).toMatchObject({ vest: 10 }); expect(Math.max(...w.run()!.work.t.map(x => x[2]))).toBe(10);
+    const w = await open({ ...hills, i: 6 }); await w.tap(no); kilos('10'); await w.tap('Empezar'); expect(w.run()).toMatchObject({ vest: 10 }); expect(Math.max(...w.run()!.work.t.map(x => x[2]))).toBe(12);
     act(() => { w.runs.setState(s => ({ run: s.run && { ...s.run, el: 2700, sec: 2700, over: true } })); }); await w.pass(600); expect(document.body.textContent).toMatch(/Sesión completa, con 10 kg de chaleco\./); await w.tap('En su punto'); expect(w.me().log.at(-1)).toMatchObject({ v: 10, n: 'Cuestas de fuerza', hard: true });
   });
   test('en el tope de cuesta lo recomienda, y entonces lo marcado es no bajarla', async () => { const w = await open({ ...hills, steep: 6 }); await w.tap('¿Chaleco de 6 kg?'); expect(text('chaleco')).toBe('Ya no hay más cuesta que subir: toca sumar peso.'); expect(screen.getByRole('radio', { name: 'Sin' }).getAttribute('aria-checked')).toBe('true'); kilos('6'); expect(on(/^No, al 14/)).toBe(true); expect(text('chaleco')).toBe('Te costará más que sin él: es lo que toca.'); expect(text('ajustes-tramo')).toMatch(/y 14 %/); pick(/^Sí, al 13/); expect(text('ajustes-tramo')).toMatch(/y 13 %/); });
@@ -155,6 +155,20 @@ describe('caminar con chaleco', () => {
   test('en la sesión guardada se lee', async () => { const w = await open({ log: [{ d: +new Date(2026, 5, 9), s: 1800, n: 'Base', r: 0, v: 7 }] }); await w.tap('Datos'); await w.tap(/^Base/); expect(text('sesion')).toMatch(/Con 7 kg de chaleco\./); });
 });
 
+describe('tres formas de la misma sesión', () => {
+  const pick = (name: string) => { act(() => { screen.getByRole('radio', { name }).click(); }); }, slopes = () => within(screen.getByTestId('por-dentro')).getAllByText(/km\/h y/).map(x => Number(/y (\d+)/.exec(x.textContent ?? '')?.[1])).filter(x => x > 5);
+  test('se elige encima de la gráfica, cambia al momento y cuesta lo mismo; por defecto, la que va de más a menos', async () => {
+    const w = await open({ i: 1, kg: 75, log: [made(8, 'Base')] }); await w.tap('Cómo es esta sesión'); expect(screen.getByRole('radio', { name: 'Bajando' }).getAttribute('aria-checked')).toBe('true'); expect(slopes()).toEqual([11, 10, 10, 9]); expect(text('por-que')).toMatch(/^Lo más duro, al principio\. Luego afloja\./); const plain = text('previsto');
+    pick('Pirámide'); expect(slopes()).toEqual([9, 11, 11, 9]); expect(text('por-que')).toMatch(/^Sube hasta la mitad/); expect(text('previsto').slice(0, 5)).toBe(plain.slice(0, 5)); pick('Alterna'); expect(slopes()).toEqual([9, 13, 8, 12]); await w.tap('Empezar'); expect(w.run()!.work.t.map(x => x[2]).filter(x => x > 5)).toEqual([9, 13, 8, 12]); expect(w.run()!.work.n).toBe('Cuestas de fuerza');
+  });
+  test('la siguiente vuelve a la de siempre, y el paseo y trabajar no tienen', async () => {
+    const w = await open({ i: 1 }); pick('Alterna'); await w.walk(); act(() => { w.runs.setState(s => ({ run: s.run && { ...s.run, over: true } })); }); await w.tap('No guardar esta sesión'); expect(screen.getByRole('radio', { name: 'Bajando' }).getAttribute('aria-checked')).toBe('true'); await w.tap('Trabajar'); expect(screen.queryByRole('radio', { name: 'Bajando' })).toBeNull();
+  });
+  test('la corta dura 20 minutos y cuenta para la semana', async () => {
+    const w = await open({ i: 1, log: [made(8, 'Base')] }); await w.tap('Más tiempo o chaleco'); pick('20'); expect(button('20 min')).toBeTruthy(); expect(text('previsto')).toMatch(/^min20/); expect(text('mas-tiempo')).toBe('La versión corta: cuenta igual para la semana.'); await w.tap('Empezar');
+    act(() => { w.runs.setState(s => ({ run: s.run && { ...s.run, el: 1200, sec: 1200, over: true } })); }); await w.pass(600); expect(document.body.textContent).toMatch(/Llevas 1 de 2 días duros/);
+  });
+});
 describe('más tiempo', () => {
   const pick = (name: string) => { act(() => { screen.getByRole('radio', { name }).click(); }); };
   test('si esta semana no se ha entrenado, lo propone; al elegirlo cambia la sesión y se camina así', async () => {

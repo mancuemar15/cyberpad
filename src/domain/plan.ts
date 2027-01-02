@@ -28,17 +28,21 @@ export const SESSIONS: readonly [Session, Session, Session, Session, Session] = 
       return times<Leg>(n, i => [[4, 4.5, up(i % 2 ? (i === peak ? top : 5 + Math.floor(x() * (top - 5))) : 2 + Math.floor(x() * 3))]]);
     } },
 ];
-export const LONG = 4;                                     // la única con un recorrido al azar
+export const LONG = 4, WALK = 2;                           // la única con un recorrido al azar, y la única toda suave
 export const HARD_DAYS: readonly number[] = [1, 3];        // cuestas e intervalos: aquí la intensidad es lo que mejora la forma
 const REST = 11;                                           // cuesta máxima de los días duros en la semana de descarga
 export const WEEKS = ['Semana 1: coger ritmo', 'Semana 2: subir un poco', 'Semana 3: la más dura', 'Semana 4: descarga'] as const;
 export const SIZE = WEEKS.length * SESSIONS.length;
 
 // Minutos de más, en bloques de 5. La base y la ruta larga siguen igual. Lo demás se alarga en suave, al final: más rato, no más dureza.
-export const MORE = [0, 15, 30, 45] as const, sameAsBefore = (i: number) => i % 5 === 0 || i % 5 === LONG;
+export const SHORT = -1, SHORTEST = 20, MORE = [0, 15, 30, 45] as const, sameAsBefore = (i: number) => i % 5 === 0 || i % 5 === LONG;
+// La corta: 20 minutos justos, con los primeros tramos de la de siempre.
+function cut(t: readonly Leg[], left = 10): readonly Leg[] { return t.flatMap((x): Leg[] => { const min = Math.min(x[0], left); left -= min; return min > 0 ? [[min, x[1], x[2]]] : []; }); }
 const longer = (i: number, more: number, up: Up) => times<Leg>(more / 5, j => [!sameAsBefore(i) ? [5, 4, 1] : [5, i % 5 === LONG ? 4.5 : 4.8, up(j % 2 ? 3 : 5)]]);
 
+// La cuesta más alta de cada sesión: la semana de descarga no aprieta ni en los días duros.
+export const ceiling = (i: number) => HARD_DAYS.includes(i % 5) && Math.floor(i / 5) % 4 === 3 ? REST : LIMIT.inc[1];
 export function build(i: number, off: number, seed: number, steep: Steep = null, more = 0): Workout {
-  const w = Math.floor(i / 5) % 4 as Week, s = SESSIONS[i % 5 as 0 | 1 | 2 | 3 | 4], hard = HARD_DAYS.includes(i % 5), up: Up = x => clamp(x + (hard ? steep ?? off : off), hard && w === 3 ? [LIMIT.inc[0], REST] : LIMIT.inc);
-  return { n: s.n, why: s.why, t: [...WARM, ...s.t(w, up, seed + i), ...longer(i, more, up), ...COOL], ...more > 0 && { more } };
+  const w = Math.floor(i / 5) % 4 as Week, s = SESSIONS[i % 5 as 0 | 1 | 2 | 3 | 4], up: Up = x => clamp(x + (HARD_DAYS.includes(i % 5) ? steep ?? off : off), [LIMIT.inc[0], ceiling(i)]);
+  return { n: s.n, why: s.why, t: [...WARM, ...more === SHORT ? cut(s.t(w, up, seed + i)) : [...s.t(w, up, seed + i), ...longer(i, more, up)], ...COOL], ...more > 0 && { more } };
 }

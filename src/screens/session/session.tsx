@@ -18,8 +18,7 @@ export function Chart({ legs, label, vest }: { legs: readonly Leg[]; label: stri
   const [i, pick] = usePicked(legs.join('|')), load = useLoad(vest), told = i === null ? null : describeLeg(legs, i, load);
   return <Stack gap="s">
     <Pickable label="Tramos de la sesión" count={legs.length} picked={i} onPick={pick} say={told ? `${told.title}. ${told.text}` : NONE}><Profile legs={legs} label={label} picked={i} load={load} /></Pickable>
-    <Detail told={told} hint={hardest(legs)} name="Tramo" picked={i} count={legs.length} onPick={pick} />
-    <Legend zones={byZone(legs, load)} />
+    <Detail told={told} hint={hardest(legs)} name="Tramo" picked={i} count={legs.length} onPick={pick}><Legend zones={byZone(legs, load)} /></Detail>
   </Stack>;
 }
 
@@ -34,10 +33,10 @@ export function AutoSwitch({ desk }: { desk: boolean }) {
 }
 
 // Por qué es así, tramo a tramo. onReroute: cuando el recorrido es al azar y se puede cambiar.
-export function Inside({ work, vest, onReroute }: { work: Workout; vest?: number; onReroute?: () => void }) {
+export function Inside({ work, vest, note, onReroute }: { work: Workout; vest?: number; note?: string; onReroute?: () => void }) {   // note: cómo es la forma elegida
   const load = useLoad(vest), keys = (x: Leg) => { const z = zoneOf(x[1], x[2], load); return [[z, ZONES[z].name]] as const; };
   return <Fold title="Cómo es esta sesión" id="por-dentro">
-    <Text id="por-que">{work.why}</Text>
+    <Text id="por-que">{note ? `${note} ` : ''}{work.why}</Text>
     <Rows label="Tramos">{work.t.map((x, i) => <Row key={i} title={goal(x)} hint={`${dec(x[0], x[0] % 1 ? 1 : 0)} min`}><Keys items={keys(x)} /></Row>)}</Rows>
     {onReroute && <Inline><Button kind="quiet" onPress={onReroute}>Otro recorrido</Button></Inline>}
   </Fold>;
