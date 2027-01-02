@@ -34,3 +34,5 @@ describe('marcas de lo que la cinta no ve', () => {
 });
 
 test('los kilos del chaleco de una sesión se conservan, y los imposibles no entran', () => { const log = (v: unknown) => clean({ log: [{ d: 1000, s: 60, v }] }, 'esteeste').log[0]; expect(log(8)).toMatchObject({ v: 8 }); for (const v of [0, 5, 11, 7.5, '8']) expect(log(v)).not.toHaveProperty('v'); });
+
+test('el viaje se guarda y se vuelve a leer, y uno imposible no entra', () => { const trip = 'teide@2027-01-05,sarria@2027-02-20', o = restore({ trip, at: { trip: 9 } }, 'esteeste'); expect([o.trip, o.at.trip]).toEqual([trip, 9]); expect(restore(JSON.parse(pack(o)), 'esteeste').trip).toBe(trip); expect(restore({ i: 3, at: { i: 5 } }, 'esteeste')).toMatchObject({ trip: '' }); for (const x of ['luna@2027-01-05', 'teide', 7]) expect(restore({ trip: x }, 'esteeste').trip).toBe(''); });

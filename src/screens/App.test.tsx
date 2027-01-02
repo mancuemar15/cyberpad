@@ -105,7 +105,7 @@ describe('lo que conviene hoy', () => {
     const w = await open({ log: log.slice(0, 1), min: 30, h: 3 }); await on(w, 9); await w.tap(/^Trabajando, 90 min en llano/); expect(w.me()).toMatchObject({ min: 90, h: 0 }); expect(screen.getByRole('heading', { name: 'Trabajar' })).toBeTruthy(); expect(text('consejo-trabajo')).toBe('Es lo que te conviene hoy. Con el entreno llegas a 10.000 pasos.'); expect(w.run()).toBeNull();
   });
   test('en Trabajar, si tienes puesto otra cosa, ofrece usarlo', async () => { const w = await open({ log: log.slice(0, 1), min: 30, h: 3 }); await on(w, 9); await w.tap('Trabajar'); expect(text('consejo-trabajo')).toBe('Hoy te conviene: 90 min en llano.'); await w.tap('Ponerlo'); expect(w.me()).toMatchObject({ min: 90, h: 0 }); expect(button('Ponerlo')).toBeNull(); });
-  test('si la semana anterior fue corta, la repite y lo dice', async () => { const w = await open({ i: 7, log: [made(3, 'Cuestas de fuerza', true)] }); await on(w, 8); expect(title()).toBe('Base'); expect(text('consejo')).toBe('Repites la semana 2: la última fue corta.'); });
+  test('si la semana anterior fue corta, la repite y lo dice', async () => { const w = await open({ i: 7, log: [made(5, 'Cuestas de fuerza', true)] }); await on(w, 8); expect(title()).toBe('Base'); expect(text('consejo')).toBe('Repites la semana 2: la última fue corta.'); });
   test('en Datos, cómo va el mes', async () => { const w = await open({ log, marks: '2026-06-05F' }); await w.tap('Datos'); expect(text('mes')).toBe('días duros1rutas largas0días de fuerza1días de 10.0000'); });
 });
 test('responder a un día duro cambia los duros y deja igual los suaves', async () => { const w = await open({ i: 3, off: 1 }); await w.walk(); act(() => { w.runs.setState(s => ({ run: s.run && { ...s.run, el: 2400, sec: 2400 } })); }); await w.pass(1000); await w.tap('Fácil'); expect(w.me()).toMatchObject({ off: 1, steep: 2 }); });
@@ -155,6 +155,23 @@ describe('caminar con chaleco', () => {
   test('en la sesión guardada se lee', async () => { const w = await open({ log: [{ d: +new Date(2026, 5, 9), s: 1800, n: 'Base', r: 0, v: 7 }] }); await w.tap('Datos'); await w.tap(/^Base/); expect(text('sesion')).toMatch(/Con 7 kg de chaleco\./); });
 });
 
+describe('el viaje', () => {
+  const days = (up: number) => ({ '2026-06-10': { s: 3600, km: 3, steps: 0, up, k: 0 } });
+  test('se elige en Hoy, cuenta desde ese día y se puede cambiar', async () => {
+    const w = await open({ log: [made(8, 'Base')], days: days(640) }); expect(text('viaje')).toBe(''); await w.tap(/^El Mulhacén desde Capileira/); expect(w.me().trip).toBe('mulhacen@2026-06-10'); expect(text('viaje')).toBe('640 de 2.043 mTe faltan 74 m para la Hoya del Portillo.');
+    await w.tap('Cambiar de viaje'); await w.tap(/^El Camino desde Sarria/); expect(w.me().trip).toBe('mulhacen@2026-06-10,sarria@2026-06-10'); expect(text('viaje')).toBe('3,0 de 114 kmTe faltan 19,0 km para Portomarín.');
+  });
+  test('al caminar, arriba dice lo que falta; al terminar, lo que has pasado', async () => {
+    const w = await open({ log: [made(8, 'Base')], days: days(700), trip: 'mulhacen@2026-06-10' }); await w.walk(); expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('A 14 m de la Hoya del Portillo');
+    act(() => { w.runs.setState(s => ({ run: s.run && { ...s.run, el: 180, sec: 180, up: 30, over: true } })); w.storage.setState(s => ({ me: { ...s.me, days: days(730) } })); }); await w.pass(600); expect(document.body.textContent).toMatch(/Has pasado la Hoya del Portillo\. Te faltan 334 m para el Refugio Poqueira\./);
+  });
+  test('sin viaje, al caminar sale el nombre de la sesión', async () => { const w = await open(); await w.walk(); expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Corta'); });
+  test('volver tras unos días cuenta doble, sin reproches ni rachas', async () => {
+    const w = await open({ log: [made(3, 'Base')], days: days(0), trip: 'teide@2026-06-01' }); expect(text('consejo')).toBe('Vuelves tras 7 días: hoy lo que camines cuenta doble en tu viaje.'); expect(document.body.textContent).not.toMatch(/racha/i);
+    await w.walk(); act(() => { w.runs.setState(s => ({ run: s.run && { ...s.run, el: 180, sec: 180, up: 50, over: true } })); w.storage.setState(s => ({ me: { ...s.me, days: days(50) } })); }); await w.pass(600); expect(document.body.textContent).toMatch(/Hoy cuenta doble\. Te faltan 900 m/); await w.tap('En su punto'); expect(text('viaje')).toMatch(/^100 de 3\.715 m/);
+  });
+  test('y sin viaje elegido, recuerda que 20 minutos ya cuentan', async () => { await open({ log: [made(3, 'Base')] }); expect(text('consejo')).toBe('Vuelves tras 7 días: hoy, con 20 minutos ya cuenta.'); });
+});
 describe('tres formas de la misma sesión', () => {
   const pick = (name: string) => { act(() => { screen.getByRole('radio', { name }).click(); }); }, slopes = () => within(screen.getByTestId('por-dentro')).getAllByText(/km\/h y/).map(x => Number(/y (\d+)/.exec(x.textContent ?? '')?.[1])).filter(x => x > 5);
   test('se elige encima de la gráfica, cambia al momento y cuesta lo mismo; por defecto, la que va de más a menos', async () => {

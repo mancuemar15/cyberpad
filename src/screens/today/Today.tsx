@@ -6,6 +6,7 @@ import { dayKey, dec, hours, num } from '../../domain/format.ts';
 import { GOAL } from '../../domain/goal.ts';
 import { LONG, SESSIONS, WALK, WEEKS } from '../../domain/plan.ts';
 import { shaped, SHAPES } from '../../domain/shape.ts';
+import { comeback, sayDays } from '../../domain/trip.ts';
 import { sumWeek, weekOf } from '../../domain/week.ts';
 import type { Workout } from '../../domain/workout.ts';
 import { HARD, level, total, tough } from '../../domain/workout.ts';
@@ -16,11 +17,12 @@ import { begin, pickShape } from '../../services/workout/session.ts';
 import { runs } from '../../services/workout/state.ts';
 import { Button, Facts, Fold, Inline, Meter, Page, Profile, Row, Rows, Section, Segmented, Sides, Stack, Text, Title } from '../../ui/index.ts';
 import { ConnectButton, useStatus } from '../belt/belt.tsx';
-import { useAdvice, useCoached, useDays, useFlash, useGoal, useLoad, useMe, useMore, useNow, useShape, useVest, useWorkAdvice } from '../hooks.ts';
+import { useAdvice, useCoached, useDays, useFlash, useGoal, useLoad, useMe, useMore, useNow, useShape, useTrip, useVest, useWorkAdvice } from '../hooks.ts';
 import { AutoSwitch, Chart, Forecast, Inside } from '../session/session.tsx';
 import type { Fit } from '../session/Start.tsx';
 import { Note, Start, VestPicker } from '../session/Start.tsx';
 import { WeekChart } from '../session/Week.tsx';
+import { TripBox } from './Trip.tsx';
 
 const dayAt = (ms: number) => dayKey(new Date(ms)), block = (i: number) => Math.floor(i / 5) % WEEKS.length;
 
@@ -88,8 +90,8 @@ function useFitted(work: Workout, i: number | null, base: number): { work: Worko
   }, [work, i, base, more, me, plan, kg, vest, answer, now]);
 }
 function Session({ fitted: { work, fit }, i, hint }: { fitted: ReturnType<typeof useFitted>; i: number | null; hint: string }) {   // i vacío: entreno a medida
-  const me = useCoached(), now = new Date(useNow()), vest = useVest(), shape = useShape(), load = useLoad(vest), { again, plan } = useAdvice(), soon = tough(work.t, load) >= HARD && tooSoon(me, now);
-  const note = soon ? 'Tu último día duro fue hace menos de dos días. Hoy te conviene más algo suave.' : again && hint ? `Repites la semana ${block(plan.i) + 1}: la última fue corta.` : '';
+  const me = useCoached(), now = new Date(useNow()), vest = useVest(), shape = useShape(), trip = useTrip(), load = useLoad(vest), { again, plan } = useAdvice(), soon = tough(work.t, load) >= HARD && tooSoon(me, now);
+  const away = comeback(me.log, me.marks, now), note = away ? sayDays(away, !!trip && !trip.over) : soon ? 'Tu último día duro fue hace menos de dos días. Hoy te conviene más algo suave.' : again && hint ? `Repites la semana ${block(plan.i) + 1}: la última fue corta.` : '';
   return <>
     <Title id="entreno" hint={<span data-testid="cual">{hint || `${i === null ? 'Entreno a medida' : WEEKS[block(i)] ?? ''}. ${level(work.t, load)}.`}</span>}>{work.n}</Title>
     <Stack gap="s">{i !== null && i % 5 !== WALK && <Segmented label="Forma de la sesión" options={SHAPES.map(({ id, n }) => ({ id, label: n }))} value={shape} onChange={pickShape} />}<Chart legs={work.t} label="Perfil de la sesión" vest={vest} /></Stack>
@@ -108,6 +110,6 @@ export function Today() {
       {off ? <Off kind={kind} why={why} /> : <Session fitted={fitted} i={custom ? null : i} hint={own ? why : ''} />}
       {longLeft && <Outdoors />}
     </Stack>} side={<Steps />} beside={<Week />}
-      below={<div>{guest && <Inline><Text soft small id="invitado">Solo se guarda en este aparato.</Text><Button kind="quiet" onPress={() => { go('more'); }}>Entrar</Button></Inline>}{!off && <><AutoSwitch desk={false} /><Inside work={fitted.work} vest={vest} {...!custom && { note: SHAPES.find(x => x.id === shape)?.why ?? '' }} {...!custom && i % 5 === LONG && shape === 'mix' && { onReroute: () => { change({ seed: Math.floor(Math.random() * 1e6) }); } }} /></>}<PlanList current={custom || off ? -1 : i} /></div>} />
+      below={<Stack gap="l"><TripBox /><div>{guest && <Inline><Text soft small id="invitado">Solo se guarda en este aparato.</Text><Button kind="quiet" onPress={() => { go('more'); }}>Entrar</Button></Inline>}{!off && <><AutoSwitch desk={false} /><Inside work={fitted.work} vest={vest} {...!custom && { note: SHAPES.find(x => x.id === shape)?.why ?? '' }} {...!custom && i % 5 === LONG && shape === 'mix' && { onReroute: () => { change({ seed: Math.floor(Math.random() * 1e6) }); } }} /></>}<PlanList current={custom || off ? -1 : i} /></div></Stack>} />
   </Page>;
 }

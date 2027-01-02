@@ -25,6 +25,7 @@ export const WALKING = {
   'entreno-aviso': [running(766), p => connect(p, 3.5, 2)],
   'entreno-ajustar': [running(461), async p => { await connect(p, 4, 10); if (await p.evaluate(() => innerWidth < 900)) { await press(p, 'Ajustar'); await p.clock.runFor(200); } }],
   'entreno-nivel': [running(461), async p => { await connect(p, 4, 12); if (await p.evaluate(() => innerWidth < 900)) { await press(p, 'Ajustar'); await p.clock.runFor(200); if (!await p.$('[data-testid=nivel]')) { await press(p, 'Nivel'); await p.clock.runFor(200); } } await press(p, 'Subir nivel'); await p.clock.runFor(200); }],
+  'entreno-viaje': [o => ({ ...running(461)(o), trip: 'mulhacen@2026-12-28' }), p => connect(p, 4, 10)],
   'entreno-pausa': [running(640, { paused: true }), async p => { await press(p, 'Seguir'); await p.clock.runFor(100); await connect(p, 0, 2); await press(p, 'Pausa'); await p.clock.runFor(300); }],
   'entreno-parada': [running(640), async p => { await connect(p, 0, 2); await p.clock.runFor(4000); }],
   'entreno-sin-conexion': [running(461), async p => { await connect(p, 4, 10); await cut(p); }],
@@ -32,6 +33,8 @@ export const WALKING = {
 export const PAGES = {
   'hoy': [same, none], 'hoy-vacio': [() => null, none], 'hoy-conectada': [same, p => connect(p, 0, 0)], 'hoy-en-marcha': [same, p => connect(p, 3.2, 5)], 'hoy-sin-conexion': [same, async p => { await connect(p, 3.2, 5); await cut(p); }],
   'hoy-chaleco': [same, async p => { await press(p, 'Más tiempo'); await p.clock.runFor(100); await press(p, '60'); await press(p, '8'); }], 'hoy-chaleco-si': [o => ({ ...o, steep: 6 }), async p => { await press(p, '¿Chaleco'); }], 'hoy-mas-tiempo': [o => ({ ...o, steep: 6, log: o.log.filter(x => x.d < NOW - 5 * 864e5) }), async p => { await press(p, '¿15 min más'); }], 'hoy-fuerza': [strength('2026-12-23F6,2026-12-25F6'), none], 'hoy-fuerza-hecha': [strength('2026-12-31F10'), none],
+  'hoy-viaje': [o => ({ ...o, trip: 'teide@2026-12-01' }), none], 'hoy-vuelta': [o => ({ ...o, trip: 'leon@2026-12-01', log: o.log.filter(x => x.d < NOW - 5 * 864e5) }), none],
+  'terminado-viaje': [o => ({ ...running(2400, { over: true, up: 180 })(o), trip: 'mulhacen@2026-12-28' }), none],
   'terminado': [running(2400, { over: true }), none], 'terminado-chaleco': [running(2400, { over: true, vest: 8 }), none], 'rutas': [same, tab('route')], 'ruta': [same, async p => { await tab('route')(p); await p.clock.runFor(100); await press(p, 'Collado'); }], 'ruta-seguidas': [same, async p => { await tab('route')(p); await p.clock.runFor(100); await press(p, 'O Cebreiro'); await p.clock.runFor(100); await press(p, 'Subir etapas'); }], 'ruta-web': [same, async p => { await tab('route')(p); await p.clock.runFor(100); await press(p, 'O Cebreiro'); }], 'reto': [same, async p => { await tab('route')(p); await p.clock.runFor(100); await press(p, 'Pirámide'); }],
   'trabajar': [same, tab('desk')], 'trabajar-2-horas': [o => ({ ...o, min: 120, h: 3 }), tab('desk')], 'datos': [same, tab('data')], 'datos-vacio': [() => null, tab('data')],
   'datos-pasos': [same, async p => { await tab('data')(p); await p.clock.runFor(100); await p.evaluate(() => [...document.querySelectorAll('[role=radio]')].find(x => x.textContent === 'Pasos').click()); }],

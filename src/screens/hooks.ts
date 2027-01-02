@@ -14,7 +14,9 @@ import { dayKey } from '../domain/format.ts';
 import { sayGoal } from '../domain/goal.ts';
 import type { BeltState } from '../services/belt/state.ts';
 import { belt, isMoving } from '../services/belt/state.ts';
+import { tripOf } from '../domain/trip.ts';
 import { storage } from '../services/storage/state.ts';
+import type { Run } from '../services/workout/state.ts';
 import { runs } from '../services/workout/state.ts';
 
 export const useBelt = <T,>(pick: (s: BeltState) => T) => useStore(belt, useShallow(pick));
@@ -32,6 +34,8 @@ export const useLoad = (vest = 0) => useMe(me => load(me.kg, vest));
 // Lo que falta para el objetivo de hoy.
 export function useGoal() { const kmh = useWorkSpeed(), steps = useSteps(), log = useMe(me => me.log); return sayGoal(steps, log, kmh); }
 // Lo que miran las recomendaciones, y lo que aconsejan hoy.
+// El viaje elegido y por dónde va. run: la sesión en marcha.
+export function useTrip(run?: Run) { const me = useMe(({ trip, days, far, log, marks }) => ({ trip, days, far, log, marks })), now = useNow(), up = run?.up, km = run?.km; return useMemo(() => tripOf(me, new Date(now), up === undefined || km === undefined ? undefined : { up, km }), [me, now, up, km]); }
 export const useCoached = (): Coached => useMe(({ i, off, seed, steep, log, marks }) => ({ i, off, seed, steep, log, marks }));
 export function useAdvice() { const me = useCoached(), now = useNow(); return useMemo(() => { const d = new Date(now); return { ...advise(me, d), plan: planAt(me, d) }; }, [me, now]); }
 export function useWorkAdvice() { const me = useCoached(), now = useNow(), steps = useSteps(), kmh = useMe(x => DESK[x.d]?.k ?? 0); return adviseWork(me, new Date(now), steps, kmh); }
