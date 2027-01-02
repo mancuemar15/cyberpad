@@ -11,7 +11,7 @@
 
 | Momento | Cuándo | Qué dice el suelo |
 |---|---|---|
-| `go` | Caminando | Zona de esfuerzo, pasos y lo que viene después. Si no vas a lo que toca, qué poner |
+| `go` | Caminando | Zona de esfuerzo, tiempo que llevas, pasos y lo que viene después. Si no vas a lo que toca, qué poner |
 | `soon` | Los 10 segundos antes de un cambio | A qué cambia, y si lo hace la cinta o tú |
 | `held` | En pausa | Lo que llevas |
 | `wait` | La banda está parada | Cómo arrancar |

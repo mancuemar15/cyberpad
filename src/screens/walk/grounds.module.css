@@ -3,6 +3,8 @@
 .clamp { display: -webkit-box; overflow: hidden; font: var(--t-small); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .heading { font: var(--t-heading); font-stretch: var(--wide); }
 
+.time { font: var(--t-small); white-space: nowrap; }
+.time b { font: var(--f-s); font-stretch: var(--wide); }
 .steps { font: var(--t-small); text-align: right; }
 .steps b { display: block; min-width: 4.05em; font: var(--f-l); font-size: min(11.4cqw, 60cqh); font-stretch: var(--wider); letter-spacing: var(--tighter); }
 
